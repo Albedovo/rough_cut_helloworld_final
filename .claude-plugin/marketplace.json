@@ -1,0 +1,11 @@
+{
+  "name": "jianying-cut",
+  "owner": {"name": "Albedovo"},
+  "plugins": [
+    {
+      "name": "jianying-cut",
+      "source": "./",
+      "description": "Claude 粗剪 → 剪映草稿：口播干货 / 第一人称体验 / Vlog 卡点，支持批量。"
+    }
+  ]
+}
