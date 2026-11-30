@@ -14,6 +14,24 @@
 
 **批量**：给一个文件夹即可。口播按文件逐个出草稿；第一人称和 Vlog 按子文件夹逐个出草稿。
 
+## 分层剪辑台（可视化界面，v0.2 新增）
+
+[`board/index.html`](board/index.html) 是一个可视化剪辑页面，作为 Claude artifact 运行：
+
+```
+选素材 + 视频类型 → Claude 粗剪成时间线（每段写着理由）→ 你拖动 / 和 Claude 对话修改 → 转剪映草稿，或直接出片
+```
+
+- **新建项目**：选原始视频；视频类型选口播干货、第一人称体验、Vlog 卡点，或选「其他」直接描述，也可以给一个参考视频，照着它的节奏剪。
+- **左侧 Claude 抽屉**：在页面里直接和 Claude 说要改什么，Claude 改的就是这条时间线。选中某一段，点「问 Claude」，会自动带上这段的信息。
+- **时间轴**：拖动、裁剪、剪开，支持双指捏合或 ⌘+滚轮缩放。
+- **输出**：「转剪映草稿」按时间线原样生成草稿，同名会自动加 _v2，不会覆盖；「直接出片」直接生成 mp4。
+- **两种工作方式**（在设置里切换）：
+  - **装成桌面 App**：本机直接运行转写、写草稿、出片。
+  - **在 Claude App 里分屏**：这些本机操作交给旁边的 Claude Code。
+
+**自己部署一个剪辑台**：在 Claude Code 里说「把 board/index.html 发布成 artifact，capabilities 设为 assets、db、downloads、user（profile）、desktop、sample（images）」。发布后，把文件里的 `ARTIFACT_URL` 改成你自己 artifact 的链接，再发布一次。
+
 ## 环境要求
 
 - Apple 芯片（M 系列）的 Mac

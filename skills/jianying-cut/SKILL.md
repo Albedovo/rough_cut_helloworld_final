@@ -45,7 +45,9 @@ description: 把视频素材粗剪成剪映草稿（不直接渲染成片），�
 | `$PY $SK/scripts/transcribe.py <文件...> -o <目录> [--each]` | 语音转写 → `transcript.json`、`transcript.md`（带编号的短句字幕） |
 | `$PY $SK/scripts/analyze_visual.py <文件或文件夹...> -o <目录> [--max-shot 3]` | 切分片刻、打分 → `scenes.json`、`scenes.md`、`sheets/*.jpg`（缩略图拼图，**用 Read 工具看图**） |
 | `$PY $SK/scripts/bgm.py index` | 导入剪映里用过的音乐，扫描 `~/Music/剪辑BGM`，输出曲库表格（BPM、能量、时长） |
-| `$PY $SK/scripts/build_draft.py <cutlist.json> [--replace]` | 生成剪映草稿，并输出 `edl.md`、`subtitles.srt` |
+| `$PY $SK/scripts/build_draft.py <cutlist.json> [--replace] [--plan-only] [--timeline-out t.json]` | 生成剪映草稿，并输出 `edl.md`、`subtitles.srt`；`--plan-only` 只出方案，`--timeline-out` 输出剪辑台时间线 |
+| `$PY $SK/scripts/timeline_to_draft.py <timeline.json> [--name 名字]` | 把剪辑台时间线原样转成剪映草稿 |
+| `$PY $SK/scripts/render_timeline.py <timeline.json> -o out.mp4` | 把剪辑台时间线直接渲染成 mp4 |
 
 ## cutlist.json 字段
 
@@ -79,6 +81,28 @@ description: 把视频素材粗剪成剪映草稿（不直接渲染成片），�
 - `clip_volume` 设置原声音量，0 为静音；单个片段可以用 `volume` 覆盖。
 - 字幕会自动从转写结果映射到成片时间；`subtitle_overrides` 改字，`drop_subtitles` 删除条目。
 - `music.end` 为 null 表示到成片结尾；音乐不够长时自动循环（卡点模式除外）。
+
+## 分层剪辑台（可视化界面）的请求
+
+用户说「用 jianying-cut 处理剪辑台的请求：<artifact 链接>」时，说明他在用「分层剪辑台」页面（Claude App 里分屏，或浏览器打开），页面把任务交给你。数据在该 artifact 的共享数据库里（用 ToolSearch 加载 `ArtifactData`，collection 写 `project`）：
+
+| 文档 | 内容 |
+|---|---|
+| `project/job` | 当前任务 `{id, action: rough_cut \| jianying \| render, status: pending \| running \| done \| error, message, result, runner}` |
+| `project/setup` | 新建项目的选择 `{title, media:[{name,path}], style: koubo \| pov \| vlog \| other, theme, mood, other:{text}, template:{name,path,assetId,url}, aspect: 9:16 \| 16:9 \| auto, target, work}` |
+| `project/timeline` | 剪辑台的时间线 `{doc, rev, updatedBy, updatedAt}`，`doc` 的格式就是 `build_draft.py --timeline-out` 的输出 |
+| `changes` | 修改记录：每条 `{at, actor: "claude", layer, summary}` |
+
+步骤：
+1. 读取 `project/job`、`project/setup`，把 job 更新为 `{status: "running", message: "Claude Code 正在处理"}`。
+2. 按 `action` 执行：
+   - **rough_cut**：style 对应预设 koubo→口播干货、pov→第一人称体验、vlog→vlog卡点、other→按 `other.text` 描述剪（不套用预设）。工作目录设为 `<第一个素材所在目录>/_claude_work/<title>/`，写回 `setup.work`。按风格运行转写、画面分析、`bgm.py index`。如果有参考模板：本地有 `path` 就用 `analyze_visual.py` 分析它的节奏；只有 `assetId` 时，先用 Artifact 的 read（`url` 加 `path=<assetId>`）把它下载到本地。然后由你写 cutlist（**每个 clip、text、music 都要有 `why`**，说明为什么这样选）。画幅：9:16 用 `{"width":1080,"height":1920,"fps":30}`，16:9 用 `{"width":1920,"height":1080,"fps":30}`。最后运行 `build_draft.py cutlist.json --plan-only --timeline-out timeline.json`，把结果写进 `project/timeline`：`{doc: <timeline.json 的内容>, rev: <原 rev>+1, updatedBy: "claude", updatedAt: <毫秒时间戳>}`。**不要直接写剪映草稿**，用户会先在剪辑台里看、改。
+   - **jianying**：把 `project/timeline` 的 `doc` 存成 `<work>/timeline_board.json`，运行 `$PY $SK/scripts/timeline_to_draft.py <文件> --name "<title>_剪辑台"`。同名草稿已存在时，脚本会自动加 _v2，不会覆盖。
+   - **render**：把 `doc` 存成文件，运行 `$PY $SK/scripts/render_timeline.py <文件> -o <work>/out/final.mp4`。
+3. 在 `changes` 里加一条记录，然后把 job 更新为 `{status: "done", message: <一句话结果>, result: {...}}`；出错时写 `{status: "error", message: <原因>}`。页面会自动刷新。
+4. 在对话里用一两句话告诉用户结果（草稿名或成片路径）。
+
+剪辑台装成桌面 App 时会自己完成这些步骤，不经过你。
 
 ## 交付
 

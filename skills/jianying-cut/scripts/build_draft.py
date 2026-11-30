@@ -2,6 +2,9 @@
 """根据 cutlist.json 生成剪映草稿（不渲染视频）
 
 用法: build_draft.py <cutlist.json> [--transcript transcript.json] [--replace] [--draft-root 路径]
+                     [--plan-only] [--timeline-out timeline.json]
+
+--plan-only 只计算方案、不写剪映草稿；--timeline-out 输出「分层剪辑台」能打开的时间线（含每段理由 why）。
 
 cutlist.json 格式见 SKILL.md。输出:
   - 剪映草稿文件夹（打开剪映即可看到，可在时间线上继续精修）
@@ -12,6 +15,12 @@ import pyJianYingDraft as jy
 from pyJianYingDraft import TrackSpec, TrackType, Timerange
 
 US = 1_000_000
+
+
+class _NullScript:
+    """--plan-only 时代替剪映草稿对象，吞掉所有写操作"""
+    def __getattr__(self, name):
+        return lambda *a, **k: None
 DEFAULT_ROOT = os.path.expanduser("~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft")
 
 
@@ -70,6 +79,8 @@ def main():
     ap.add_argument("--transcript")
     ap.add_argument("--replace", action="store_true", help="覆盖同名草稿")
     ap.add_argument("--draft-root", default=DEFAULT_ROOT)
+    ap.add_argument("--plan-only", action="store_true", help="只出方案，不写剪映草稿")
+    ap.add_argument("--timeline-out", help="输出剪辑台时间线 JSON 的路径")
     a = ap.parse_args()
 
     workdir = os.path.dirname(os.path.abspath(a.cutlist))
@@ -108,7 +119,7 @@ def main():
         spans = speech_spans(lines, src, t0, t1, gap, pad) if (do_tight and lines) else [(t0, t1)]
         for s_, e_ in spans:
             if e_ - s_ > 0.05:
-                pieces.append({"src": src, "s": s_, "e": e_, "note": c.get("note", ""), "vol": vol, "beats": c.get("beats")})
+                pieces.append({"src": src, "s": s_, "e": e_, "note": c.get("why") or c.get("note", ""), "vol": vol, "beats": c.get("beats")})
     if not pieces:
         sys.exit("cutlist 里没有片段")
 
@@ -159,13 +170,19 @@ def main():
 
     # 2) 建草稿
     name = cl.get("draft_name", "Claude粗剪")
-    folder = jy.DraftFolder(a.draft_root)
-    if folder.has_draft(name) and not a.replace:
-        sys.exit(f"草稿「{name}」已存在。加 --replace 覆盖，或改 draft_name")
-    script = folder.create_draft(name, W, H, FPS, allow_replace=True)
+    if a.plan_only:
+        script = _NullScript()
+    else:
+        folder = jy.DraftFolder(a.draft_root)
+        if folder.has_draft(name) and not a.replace:
+            sys.exit(f"草稿「{name}」已存在。加 --replace 覆盖，或改 draft_name")
+        script = folder.create_draft(name, W, H, FPS, allow_replace=True)
+    board = {"version": 1, "title": name, "fps": FPS, "width": W, "height": H, "video": [], "text": [], "audio": []}
+    px = lambda size: round(size * H / 120)  # 剪映字号 → 画布像素（近似）
+    posof = lambda y: "bottom" if y < -0.3 else ("top" if y > 0.3 else "center")
     vtrack = script.append_track(TrackSpec(TrackType.video, "主视频"))
 
-    mats = {src: jy.VideoMaterial(src) for src in infos}
+    mats = {src: (None if a.plan_only else jy.VideoMaterial(src)) for src in infos}
     placed, t = [], 0
     for p_ in pieces:
         src, s = p_["src"], p_["s"]
@@ -174,11 +191,16 @@ def main():
         inf = infos[src]
         if cl.get("fill", False) and inf.get("width"):
             k = max(W / inf["width"], H / inf["height"]) / min(W / inf["width"], H / inf["height"])
+            k *= float(cl.get("zoom", 1.0))  # 放大裁边（如去水印）
             if k > 1.001:
                 cs = jy.ClipSettings(scale_x=k, scale_y=k)
-        script.add_segment(jy.VideoSegment(mats[src], Timerange(t, dur), source_timerange=Timerange(us(s), dur),
-                                           volume=p_["vol"], clip_settings=cs), vtrack)
+        if not a.plan_only:
+            script.add_segment(jy.VideoSegment(mats[src], Timerange(t, dur), source_timerange=Timerange(us(s), dur),
+                                               volume=p_["vol"], clip_settings=cs), vtrack)
         placed.append((src, s, s + dur / US, t / US, p_["note"]))
+        board["video"].append({"id": f"v{len(placed)}", "label": f"{len(placed)}. {os.path.basename(src)}", "file": src,
+                               "in": round(s, 3), "out": round(s + dur / US, 3), "start": round(t / US, 3),
+                               "why": p_["note"], "vol": p_["vol"], "fill": bool(cl.get("fill", False))})
         t += dur
     total = t / US
 
@@ -220,10 +242,16 @@ def main():
             if e0 - s0 < 30000:
                 continue
             script.add_segment(jy.TextSegment(x["text"], Timerange(s0, e0 - s0), style=style, border=border, clip_settings=clip), ttrack)
+            board["text"].append({"id": f"s{x['id']}", "text": x["text"], "start": round(s0 / US, 3), "dur": round((e0 - s0) / US, 3),
+                                  "pos": posof(st.get("y", -0.75)), "y": st.get("y", -0.75), "size": px(st.get("size", 6.0)),
+                                  "kind": "subtitle", "bold": st.get("bold", False), "why": f"转写第 {x['id']} 句"})
             last_end = e0
 
     # 4) 额外文字（标题等）
     for i, tx in enumerate(cl.get("texts", [])):
+        board["text"].append({"id": f"t{i+1}", "text": tx["text"], "start": tx["start"], "dur": round(tx["end"] - tx["start"], 3),
+                              "pos": posof(tx.get("y", 0.6)), "y": tx.get("y", 0.6), "size": px(tx.get("size", 10)),
+                              "kind": "title", "bold": True, "why": tx.get("why", "标题")})
         tr = script.append_track(TrackSpec(TrackType.text, f"文字{i+1}"))
         script.add_segment(jy.TextSegment(tx["text"], Timerange(us(tx["start"]), us(tx["end"]) - us(tx["start"])),
                                           style=jy.TextStyle(size=tx.get("size", 10), bold=True, align=1, color=tuple(tx.get("color", [1, 1, 1]))),
@@ -237,14 +265,21 @@ def main():
         start, end = m.get("start", 0), min(m.get("end") or total, total)
         src_in = m.get("source_in", 0)
         atrack = script.append_track(TrackSpec(TrackType.audio, m.get("name", f"配乐{i+1}")))
-        amat = jy.AudioMaterial(mpath)
+        amat = None if a.plan_only else jy.AudioMaterial(mpath)
         pos, segs = start, []
         while end - pos > 0.1:
             length = min(end - pos, mdur - src_in)
-            seg = jy.AudioSegment(amat, Timerange(us(pos), us(length)), source_timerange=Timerange(us(src_in), us(length)),
-                                  volume=m.get("volume", 0.3))
-            segs.append(seg); pos += length; src_in = 0
-        if segs:
+            seg = None if a.plan_only else jy.AudioSegment(amat, Timerange(us(pos), us(length)), source_timerange=Timerange(us(src_in), us(length)),
+                                                            volume=m.get("volume", 0.3))
+            segs.append(seg)
+            board["audio"].append({"id": f"a{i+1}_{len(segs)}", "label": m.get("name") or os.path.basename(mpath), "file": mpath,
+                                   "in": round(src_in, 3), "out": round(src_in + length, 3), "start": round(pos, 3),
+                                   "gain": m.get("volume", 0.3), "why": m.get("why", "配乐")})
+            pos += length; src_in = 0
+        mine = [x for x in board["audio"] if x["id"].startswith(f"a{i+1}_")]
+        if mine:
+            mine[0]["fadeIn"] = m.get("fade_in", 0); mine[-1]["fadeOut"] = m.get("fade_out", 0)
+        if segs and not a.plan_only:
             fi, fo = us(m.get("fade_in", 0)), us(m.get("fade_out", 0))
             if len(segs) == 1:
                 if fi or fo: segs[0].add_fade(fi, fo)
@@ -254,10 +289,15 @@ def main():
             for seg in segs:
                 script.add_segment(seg, atrack)
 
-    script.save()
-    draft_dir = os.path.join(a.draft_root, name)
-    # Mac 版剪映读 draft_info.json，Windows 版读 draft_content.json，两份都写
-    shutil.copy(os.path.join(draft_dir, "draft_content.json"), os.path.join(draft_dir, "draft_info.json"))
+    draft_dir = None
+    if not a.plan_only:
+        script.save()
+        draft_dir = os.path.join(a.draft_root, name)
+        # Mac 版剪映读 draft_info.json，Windows 版读 draft_content.json，两份都写
+        shutil.copy(os.path.join(draft_dir, "draft_content.json"), os.path.join(draft_dir, "draft_info.json"))
+    if a.timeline_out:
+        with open(a.timeline_out, "w", encoding="utf-8") as f:
+            json.dump(board, f, ensure_ascii=False, indent=1)
 
     # 6) 输出 srt 和剪辑清单
     with open(os.path.join(workdir, "subtitles.srt"), "w", encoding="utf-8") as f:
