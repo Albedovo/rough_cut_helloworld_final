@@ -1,0 +1,157 @@
+// Local server for the Layered Cut Board. No npm packages needed (Node 18+).
+//   node server/server.js      then open http://127.0.0.1:5173
+//
+// It does three jobs:
+//   1. serves src/ and data/ as a website
+//   2. /api/complete  -> asks an AI model (Codex CLI or GPT API) and returns text
+//   3. /api/fs, /api/exec, /api/spawn -> lets the page read files and run FFmpeg/Python on this Mac
+//
+// Safety: it only listens on 127.0.0.1, and every /api call needs a random token
+// that is created at start-up and only handed to pages this server itself serves.
+
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const fsp = fs.promises;
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const { spawn } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const PORT = Number(process.env.PORT || 5173);
+const HOST = '127.0.0.1';
+const TOKEN = crypto.randomBytes(24).toString('hex');
+
+// ---- tiny .env reader (OPENAI_API_KEY, OPENAI_MODEL, CODEX_MODEL) ----
+try {
+  for (const line of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+} catch (e) { /* no .env is fine */ }
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': type || 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(body); };
+const sendJson = (res, code, obj) => send(res, code, JSON.stringify(obj));
+const readBody = (req) => new Promise((resolve, reject) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => resolve(Buffer.concat(b))); req.on('error', reject); });
+
+// ---- AI providers -------------------------------------------------------
+function which(cmd) {
+  return new Promise((resolve) => { const p = spawn('/bin/zsh', ['-lc', 'command -v ' + cmd]); let o = ''; p.stdout.on('data', (c) => (o += c)); p.on('close', (code) => resolve(code === 0 ? o.trim() : '')); });
+}
+
+async function askGPT(prompt, images) {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw Object.assign(new Error('OPENAI_API_KEY is not set. Put it in rough-cut/.env'), { code: 'no_key' });
+  const model = process.env.OPENAI_MODEL || 'gpt-5';
+  const content = [{ type: 'input_text', text: prompt }];
+  for (const im of images) content.push({ type: 'input_image', image_url: 'data:' + im.mime + ';base64,' + im.b64 });
+  const r = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+    body: JSON.stringify({ model, input: [{ role: 'user', content }] }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || 'OpenAI error ' + r.status), { code: 'openai_' + r.status });
+  if (typeof j.output_text === 'string') return j.output_text;
+  return (j.output || []).flatMap((o) => o.content || []).map((c) => c.text || '').join('');
+}
+
+async function askCodex(prompt, images) {
+  const bin = await which('codex');
+  if (!bin) throw Object.assign(new Error('Codex CLI not found. Install it and run `codex login`.'), { code: 'no_codex' });
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'lcb-codex-'));
+  try {
+    const out = path.join(dir, 'answer.txt');
+    const args = ['exec', '--skip-git-repo-check', '--ephemeral', '--sandbox', 'read-only', '-C', dir, '--output-last-message', out];
+    if (process.env.CODEX_MODEL) args.push('-m', process.env.CODEX_MODEL);
+    let n = 0;
+    for (const im of images) { const f = path.join(dir, 'img' + n++ + '.jpg'); await fsp.writeFile(f, Buffer.from(im.b64, 'base64')); args.push('-i', f); }
+    args.push('-'); // prompt comes from stdin
+    await new Promise((resolve, reject) => {
+      const p = spawn(bin, args, { cwd: dir });
+      let err = '';
+      p.stderr.on('data', (c) => (err += c));
+      p.on('error', reject);
+      p.on('close', (code) => (code === 0 ? resolve() : reject(Object.assign(new Error(err.trim().split('\n').slice(-3).join(' ') || 'codex exited ' + code), { code: 'codex_' + code }))));
+      p.stdin.end(prompt);
+    });
+    return (await fsp.readFile(out, 'utf8')).trim();
+  } finally { fsp.rm(dir, { recursive: true, force: true }).catch(() => {}); }
+}
+
+// ---- request handlers ---------------------------------------------------
+async function api(req, res, route) {
+  const raw = await readBody(req);
+  const body = raw.length && req.headers['content-type'] !== 'application/octet-stream' ? JSON.parse(raw.toString('utf8')) : {};
+
+  if (route === 'status') {
+    return sendJson(res, 200, { codex: !!(await which('codex')), gpt: !!process.env.OPENAI_API_KEY, gptModel: process.env.OPENAI_MODEL || 'gpt-5', home: os.homedir(), root: ROOT });
+  }
+  if (route === 'complete') {
+    const images = Array.isArray(body.images) ? body.images : [];
+    const text = body.provider === 'gpt' ? await askGPT(String(body.prompt || ''), images) : await askCodex(String(body.prompt || ''), images);
+    return sendJson(res, 200, { text });
+  }
+  if (route === 'fs/read') { const b = await fsp.readFile(body.path); return send(res, 200, b, 'application/octet-stream'); }
+  if (route === 'fs/readdir') {
+    const ents = await fsp.readdir(body.path, { withFileTypes: true });
+    return sendJson(res, 200, ents.map((e) => ({ name: e.name, isFile: e.isFile(), isDirectory: e.isDirectory() })));
+  }
+  if (route === 'fs/exists') return sendJson(res, 200, { exists: fs.existsSync(body.path) });
+  if (route === 'fs/mkdir') { await fsp.mkdir(body.path, { recursive: !!body.recursive }); return sendJson(res, 200, {}); }
+  if (route === 'fs/write') { await fsp.mkdir(path.dirname(body.path), { recursive: true }); await fsp.writeFile(body.path, Buffer.from(body.b64, 'base64')); return sendJson(res, 200, {}); }
+  if (route === 'reveal') { spawn('open', ['-R', body.path]); return sendJson(res, 200, {}); }
+  if (route === 'exec') {
+    const p = spawn('/bin/zsh', ['-lc', body.cmd], { cwd: body.cwd || undefined });
+    let o = '', e = '';
+    p.stdout.on('data', (c) => (o += c)); p.stderr.on('data', (c) => (e += c));
+    p.on('error', (er) => sendJson(res, 200, { code: -1, stdout: o, stderr: e + er.message }));
+    return p.on('close', (code) => sendJson(res, 200, { code, stdout: o, stderr: e }));
+  }
+  if (route === 'spawn') {
+    // streams newline-delimited JSON: {t:'o'|'e', d:text} ... {t:'x', code}
+    res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' });
+    const p = spawn(body.cmd, body.args || [], { cwd: body.cwd || undefined });
+    const w = (o) => res.write(JSON.stringify(o) + '\n');
+    p.stdout.on('data', (c) => w({ t: 'o', d: c.toString() }));
+    p.stderr.on('data', (c) => w({ t: 'e', d: c.toString() }));
+    p.on('error', (er) => { w({ t: 'e', d: er.message }); w({ t: 'x', code: -1 }); res.end(); });
+    p.on('close', (code) => { w({ t: 'x', code }); res.end(); });
+    res.on('close', () => { try { p.kill(); } catch (e) { /* already done */ } });
+    return;
+  }
+  sendJson(res, 404, { error: 'unknown route' });
+}
+
+async function serveStatic(req, res, urlPath) {
+  let rel = decodeURIComponent(urlPath);
+  if (rel === '/') rel = '/index.html';
+  let file = path.join(ROOT, 'src', rel);
+  if (rel.startsWith('/data/')) file = path.join(ROOT, rel);
+  if (!file.startsWith(path.join(ROOT, 'src')) && !file.startsWith(path.join(ROOT, 'data'))) return send(res, 403, 'forbidden', 'text/plain');
+  try {
+    let buf = await fsp.readFile(file);
+    const ext = path.extname(file);
+    if (rel === '/index.html') buf = Buffer.from(buf.toString('utf8').replace('</head>', '<meta name="lcb-token" content="' + TOKEN + '">\n</head>'));
+    send(res, 200, buf, MIME[ext] || 'application/octet-stream');
+  } catch (e) { send(res, 404, 'not found', 'text/plain'); }
+}
+
+http.createServer(async (req, res) => {
+  try {
+    const host = String(req.headers.host || '');
+    if (host !== HOST + ':' + PORT && host !== 'localhost:' + PORT) return send(res, 403, 'bad host', 'text/plain');
+    const u = new URL(req.url, 'http://x');
+    if (u.pathname.startsWith('/api/')) {
+      if (req.method !== 'POST' || req.headers['x-lcb-token'] !== TOKEN) return sendJson(res, 403, { error: 'bad token' });
+      return await api(req, res, u.pathname.slice(5));
+    }
+    await serveStatic(req, res, u.pathname);
+  } catch (e) {
+    if (!res.headersSent) sendJson(res, 500, { error: String(e && e.message), code: e && e.code });
+    else res.end();
+  }
+}).listen(PORT, HOST, () => console.log('Layered Cut Board: http://' + HOST + ':' + PORT));

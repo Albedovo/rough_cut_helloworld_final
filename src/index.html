@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Layered Cut Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><h1 data-i18n="appName">Layered Cut Board</h1><input id="projTitle" class="ptitle" data-i18n-aria="projName" data-i18n-ph="projName"></div>
+    <div class="top-actions">
+      <span id="sync" class="sync"></span>
+      <button id="btnNew" class="btn primary" type="button" data-i18n="newProj">New project</button>
+      <button id="btnClaude" class="btn alt" type="button" aria-controls="drawer">AI</button>
+      <label class="btn" for="mediaIn" data-i18n="bind">Bind local media</label>
+      <input id="mediaIn" type="file" multiple accept="video/*,audio/*" hidden>
+      <button id="btnImport" class="btn" type="button" data-i18n="import">Import JSON</button>
+      <button id="btnExport" class="btn" type="button" data-i18n="export">Export JSON</button>
+      <button id="btnSettings" class="btn" type="button" data-i18n="settings">Settings</button>
+      <button id="btnGuide" class="btn" type="button" data-i18n="guideBtn">How to use</button>
+      <button id="btnLang" class="btn lang" type="button" aria-label="Switch language / 切换语言">中文</button>
+    </div>
+  </header>
+
+  <section id="jobbar" class="jobbar" hidden>
+    <div class="job-top"><b id="jobTitle"></b><span id="jobMsg" class="note"></span><span class="spacer"></span>
+      <button class="mini" id="jobCopy" type="button" hidden data-i18n="copyAsk">Copy message for Claude</button>
+      <button class="mini" id="jobLogBtn" type="button" data-i18n="log">Log</button>
+      <button class="mini" id="jobClose" type="button" aria-label="Close">×</button></div>
+    <pre id="jobLog" hidden></pre>
+  </section>
+
+  <main class="work">
+    <div class="viewer">
+      <div class="screen" id="screen">
+        <canvas id="cv" width="960" height="540" data-i18n-aria="previewAria"></canvas>
+        <div id="empty" class="empty">
+          <h2 id="emptyTitle"></h2>
+          <p id="emptyText"></p>
+          <div class="row" id="emptyBtns" hidden>
+            <button class="btn primary" id="btnNew2" type="button" data-i18n="newProj">New project</button>
+            <button class="btn" id="btnSample" type="button" data-i18n="fromSample">Start from the example</button>
+            <button class="btn" id="btnBlank" type="button" data-i18n="blank">Blank timeline</button>
+            <button class="btn" id="btnImport2" type="button" data-i18n="import">Import JSON</button>
+          </div>
+        </div>
+      </div>
+      <div class="transport">
+        <button class="play" id="btnPlay" type="button"><svg viewBox="0 0 16 16"><path id="playIcon" d="M4 2.5v11l9-5.5z"/></svg></button>
+        <button class="mini" id="btnBack" type="button" data-i18n="back1">−1 frame</button>
+        <button class="mini" id="btnFwd" type="button" data-i18n="fwd1">+1 frame</button>
+        <span class="tc" id="tc">00:00:00:00 <small>/ 00:00:00:00</small></span>
+        <span class="spacer"></span>
+        <span class="zoom"><label for="zoom" data-i18n="zoom">Zoom</label><input id="zoom" type="range" min="4" max="400" value="40"><button class="mini" id="btnFit" type="button" data-i18n="fit">Fit</button></span>
+      </div>
+    </div>
+    <aside class="side">
+      <div class="card" id="inspector"></div>
+      <div class="card"><h3 data-i18n="history">Change history</h3><ol class="log" id="log"></ol><p class="log-empty" id="logEmpty" data-i18n="historyEmpty"></p></div>
+    </aside>
+  </main>
+
+  <section class="tl-wrap" data-i18n-aria="timeline">
+    <div class="tl-tools">
+      <button class="mini" data-add="video" type="button" data-i18n="addVideo">+ Picture</button>
+      <button class="mini" data-add="text" type="button" data-i18n="addText">+ Text</button>
+      <button class="mini" data-add="audio" type="button" data-i18n="addAudio">+ Sound</button>
+      <span class="sep"></span>
+      <button class="mini" id="btnSplit" type="button" data-i18n="split">Split at playhead</button>
+      <button class="mini" id="btnDel" type="button" data-i18n="del">Delete</button>
+      <button class="mini" id="btnUndo" type="button" data-i18n="undo">Undo</button>
+      <span class="keys" data-i18n="keys"></span>
+    </div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="flow" id="flow" data-i18n-aria="pipeline"></section>
+  <section class="cmd" id="cmdPanel" hidden>
+    <div class="cmd-head"><b id="cmdTitle"></b><button class="mini" id="btnCopyCmd" type="button" data-i18n="copy">Copy</button></div>
+    <pre id="cmdText"></pre>
+    <p class="note" data-i18n-html="cmdNote"></p>
+  </section>
+
+  <section class="guide" id="guide">
+    <div class="guide-head"><h2 data-i18n="gTitle">How to use it</h2><span class="note" data-i18n="gSub"></span></div>
+    <ol class="steps">
+      <li><b data-i18n="s1t"></b><p data-i18n-html="s1p"></p></li>
+      <li><b data-i18n="s2t"></b><p data-i18n-html="s2p"></p></li>
+      <li><b data-i18n="s3t"></b><p data-i18n-html="s3p"></p></li>
+      <li><b data-i18n="s4t"></b><p data-i18n-html="s4p"></p></li>
+      <li><b data-i18n="s5t"></b><p data-i18n-html="s5p"></p></li>
+      <li><b data-i18n="s6t"></b><p data-i18n-html="s6p"></p></li>
+    </ol>
+    <div class="guide-cols">
+      <div>
+        <h3 data-i18n="gFolder">Your project folder</h3>
+        <p data-i18n-html="gFolderP"></p>
+        <pre data-i18n="gFolderPre"></pre>
+      </div>
+      <div>
+        <h3 data-i18n="gClaude">Working with Claude</h3>
+        <p data-i18n-html="gClaudeP"></p>
+        <pre id="gPrompt"></pre>
+        <p data-i18n-html="gClaudeP2"></p>
+        <details class="tech"><summary data-i18n="gTech"></summary><p class="note">The timeline is stored in this page’s shared data at <code>project/timeline</code> as <code>{doc, rev, updatedBy, updatedAt}</code>. <code>doc</code> holds <code>video[]</code> (label, file, in, out, start), <code>text[]</code> (text, start, dur, pos, size) and <code>audio[]</code> (label, file, in, out, start, gain), in seconds. Write it back with rev + 1 and updatedBy "claude", and add a <code>changes</code> entry {at, actor:"claude", layer, summary}. Mark a part done by writing <code>project/renders</code> as {"video": {"hash": "…"}}; each card’s hash is in its tooltip.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <textarea id="modalText" aria-label="JSON" spellcheck="false"></textarea>
+    <div class="modal-foot">
+      <span class="err" id="modalErr"></span>
+      <label class="btn" for="jsonIn" id="modalFileLbl" data-i18n="pickJson">Choose a .json file</label>
+      <input id="jsonIn" type="file" accept=".json,application/json" hidden>
+      <button class="btn" id="modalDl" type="button" hidden data-i18n="download">Download</button>
+      <button class="btn" id="modalCancel" type="button" data-i18n="close">Close</button>
+      <button class="btn primary" id="modalOk" type="button"></button>
+    </div>
+  </div>
+</div>
+<aside id="drawer" class="drawer" aria-label="AI">
+  <div class="drawer-head"><b>AI</b><span class="note" id="drawerSub"></span><button class="mini" id="drawerClose" type="button" data-i18n="drawerClose">Hide</button></div>
+  <div id="claudeCard" class="drawer-body"></div>
+</aside>
+<button id="drawerTab" class="drawer-tab" type="button" aria-controls="drawer">AI</button>
+
+<div id="wiz" class="modal" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+    <h3 id="wizTitle" data-i18n="w_title">New project</h3>
+    <div class="wiz-body">
+      <section class="wsec">
+        <h4 data-i18n="w_s1"></h4>
+        <div class="row"><button class="btn" id="wPickFiles" type="button" data-i18n="w_pickFiles"></button><button class="btn" id="wPickFolder" type="button" data-i18n="w_pickFolder"></button><input id="wFiles" type="file" multiple accept="video/*" hidden></div>
+        <ul class="flist" id="wList"></ul>
+        <div class="f wide" id="wFolderRow"><label for="wFolder" data-i18n="w_folder"></label><input id="wFolder" type="text" data-i18n-ph="w_folderPh"><p class="note" data-i18n="w_folderHint"></p></div>
+      </section>
+      <section class="wsec">
+        <h4 data-i18n="w_s2"></h4>
+        <div class="types" id="wTypes">
+          <button class="type" type="button" data-style="koubo"><b data-i18n="ty_koubo"></b><span data-i18n="tyd_koubo"></span></button>
+          <button class="type" type="button" data-style="pov"><b data-i18n="ty_pov"></b><span data-i18n="tyd_pov"></span></button>
+          <button class="type" type="button" data-style="vlog"><b data-i18n="ty_vlog"></b><span data-i18n="tyd_vlog"></span></button>
+          <button class="type" type="button" data-style="other"><b data-i18n="ty_other"></b><span data-i18n="tyd_other"></span></button>
+        </div>
+        <div class="fields" id="wVlog" hidden>
+          <div class="f"><label for="wTheme" data-i18n="w_theme"></label><input id="wTheme" type="text" data-i18n-ph="w_themePh"></div>
+          <div class="f"><label for="wMood" data-i18n="w_mood"></label><select id="wMood"><option value="auto" data-i18n="mood_auto"></option><option value="欢快" data-i18n="mood_happy"></option><option value="治愈" data-i18n="mood_calm"></option><option value="热血" data-i18n="mood_hype"></option></select></div>
+        </div>
+        <div class="fields" id="wOther" hidden>
+          <div class="f wide"><label for="wDesc" data-i18n="w_desc"></label><textarea id="wDesc" rows="3" data-i18n-ph="w_descPh"></textarea></div>
+          <div class="f wide"><label data-i18n="w_tpl"></label><div class="row"><button class="btn" id="wPickTpl" type="button" data-i18n="w_pickTpl"></button><input id="wTplFile" type="file" accept="video/*" hidden><code id="wTplName" class="note"></code></div><p class="note" data-i18n="w_tplHint"></p></div>
+        </div>
+      </section>
+      <section class="wsec">
+        <h4 data-i18n="w_s3"></h4>
+        <div class="seg-row"><span data-i18n="w_aspect"></span><div class="seg" id="wAspect"><button type="button" data-v="9:16" data-i18n="asp_v"></button><button type="button" data-v="16:9" data-i18n="asp_h"></button><button type="button" data-v="auto" data-i18n="asp_auto"></button></div>
+        <span data-i18n="w_target"></span><div class="seg" id="wTarget"><button type="button" data-v="30">30s</button><button type="button" data-v="60">60s</button><button type="button" data-v="90">90s</button></div></div>
+      </section>
+    </div>
+    <div class="modal-foot"><span class="err" id="wErr"></span><span class="note" id="wRunner"></span><button class="btn" id="wCancel" type="button" data-i18n="cancel"></button><button class="btn primary" id="wGo" type="button" data-i18n="w_go"></button></div>
+  </div>
+</div>
+
+<div id="setModal" class="modal" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h3 id="setTitle" data-i18n="s_title">Settings</h3>
+    <div class="wiz-body">
+      <section class="wsec"><h4 data-i18n="s_where"></h4><p class="note" id="sEnv"></p><div class="row" id="sInstallRow" hidden><button class="btn primary" id="sInstall" type="button" data-i18n="s_install"></button><span class="note" data-i18n="s_installHint"></span></div></section>
+      <section class="wsec"><h4 data-i18n="s_ai"></h4>
+        <div class="seg" id="sAi"><button type="button" data-v="codex" data-i18n="ai_codex"></button><button type="button" data-v="gpt" data-i18n="ai_gpt"></button></div>
+        <p class="note" data-i18n="s_aiHint"></p></section>
+      <section class="wsec"><h4 data-i18n="s_layout"></h4>
+        <div class="types" id="sLayout">
+          <button class="type" type="button" data-v="inside"><b data-i18n="lay_in"></b><span data-i18n="layd_in"></span><div class="lay"><i data-i18n="lay_board"></i><i class="c">Claude</i></div></button>
+          <button class="type" type="button" data-v="split"><b data-i18n="lay_split"></b><span data-i18n="layd_split"></span><div class="lay"><i class="c" data-i18n="lay_chat"></i><i data-i18n="lay_board"></i></div></button>
+        </div></section>
+      <section class="wsec"><h4 data-i18n="s_runner"></h4>
+        <div class="seg" id="sRunner"><button type="button" data-v="auto" data-i18n="run_auto"></button><button type="button" data-v="app" data-i18n="run_app"></button><button type="button" data-v="claude" data-i18n="run_claude"></button></div>
+        <p class="note" data-i18n="s_runnerHint"></p></section>
+      <section class="wsec"><h4 data-i18n="s_paths"></h4>
+        <div class="fields"><div class="f wide"><label for="sSkill" data-i18n="s_skill"></label><input id="sSkill" type="text"></div><div class="f wide"><label for="sPy" data-i18n="s_py"></label><input id="sPy" type="text"></div></div>
+        <div class="row"><button class="btn" id="sCheck" type="button" data-i18n="s_check"></button><span class="note" id="sCheckNote"></span></div>
+        <ul class="files checks" id="sCheckOut"></ul></section>
+    </div>
+    <div class="modal-foot"><button class="btn primary" id="sClose" type="button" data-i18n="done"></button></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="runtime.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

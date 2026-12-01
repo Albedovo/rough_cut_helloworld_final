@@ -1,0 +1,10 @@
+.env
+.DS_Store
+node_modules/
+# large media stays on your computer; list it in data/videos.json instead
+videos/*
+music/*
+out/
+layers/
+!videos/.gitkeep
+!music/.gitkeep

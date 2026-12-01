@@ -1,0 +1,12 @@
+{
+  "_note": "One entry per raw video. Paths are relative to the project folder. Claude/Codex read this instead of probing each file.",
+  "videos": [
+    {
+      "id": "example-1",
+      "path": "videos/example-1.mp4",
+      "durationSec": 0,
+      "about": "Describe what happens in this clip in one line",
+      "keep": true
+    }
+  ]
+}
