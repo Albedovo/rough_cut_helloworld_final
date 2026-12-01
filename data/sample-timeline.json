@@ -1,0 +1,111 @@
+{
+ "version": 1,
+ "title": "Example: a 60-second short",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "video": [
+  {
+   "id": "v1",
+   "label": "Intro",
+   "file": "media/intro.mp4",
+   "in": 0,
+   "out": 5,
+   "start": 0
+  },
+  {
+   "id": "v2",
+   "label": "Clip A",
+   "file": "media/clip-a.mp4",
+   "in": 2,
+   "out": 14,
+   "start": 5
+  },
+  {
+   "id": "v3",
+   "label": "Clip B",
+   "file": "media/clip-b.mp4",
+   "in": 0,
+   "out": 15,
+   "start": 17
+  },
+  {
+   "id": "v4",
+   "label": "Clip C",
+   "file": "media/clip-c.mp4",
+   "in": 4,
+   "out": 22,
+   "start": 32
+  },
+  {
+   "id": "v5",
+   "label": "Outro",
+   "file": "media/outro.mp4",
+   "in": 0,
+   "out": 8,
+   "start": 50
+  }
+ ],
+ "text": [
+  {
+   "id": "t1",
+   "text": "Example title",
+   "start": 1,
+   "dur": 3,
+   "pos": "center",
+   "size": 96
+  },
+  {
+   "id": "t2",
+   "text": "Part one",
+   "start": 6,
+   "dur": 3,
+   "pos": "bottom",
+   "size": 64
+  },
+  {
+   "id": "t3",
+   "text": "Part two",
+   "start": 18,
+   "dur": 3,
+   "pos": "bottom",
+   "size": 64
+  },
+  {
+   "id": "t4",
+   "text": "Part three",
+   "start": 33,
+   "dur": 3,
+   "pos": "bottom",
+   "size": 64
+  },
+  {
+   "id": "t5",
+   "text": "Thanks for watching",
+   "start": 51,
+   "dur": 5,
+   "pos": "center",
+   "size": 96
+  }
+ ],
+ "audio": [
+  {
+   "id": "a1",
+   "label": "Music",
+   "file": "music/bgm.mp3",
+   "in": 0,
+   "out": 58,
+   "start": 0,
+   "gain": 0.5
+  },
+  {
+   "id": "a2",
+   "label": "Clip A sound",
+   "file": "media/clip-a.mp4",
+   "in": 2,
+   "out": 14,
+   "start": 5,
+   "gain": 0.9
+  }
+ ]
+}
