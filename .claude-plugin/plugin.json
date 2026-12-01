@@ -1,0 +1,17 @@
+{
+  "name": "jianying-cut",
+  "version": "0.2.0",
+  "description": "Claude 粗剪 → 分层剪辑台（可视化时间线，内置 Claude）→ 剪映草稿或直接出片。口播干货 / 第一人称体验 / Vlog 卡点 / 自定义，支持批量。",
+  "keywords": [
+    "video",
+    "剪映",
+    "jianying",
+    "capcut",
+    "whisper",
+    "editing"
+  ],
+  "author": {
+    "name": "Albedovo"
+  },
+  "repository": "https://github.com/Albedovo/jianying-cut-plugin"
+}

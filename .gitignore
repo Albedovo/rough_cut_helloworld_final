@@ -8,3 +8,5 @@ out/
 layers/
 !videos/.gitkeep
 !music/.gitkeep
+__pycache__/
+.venv/
