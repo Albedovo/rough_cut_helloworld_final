@@ -173,6 +173,9 @@ def main():
     if a.plan_only:
         script = _NullScript()
     else:
+        if not os.path.isdir(a.draft_root):
+            sys.exit("没找到剪映草稿文件夹：写剪映草稿需要先安装剪映专业版并打开一次。"
+                     "不用剪映的话，加 --plan-only --timeline-out 出时间线，再用 render_timeline.py 直接出片。")
         folder = jy.DraftFolder(a.draft_root)
         if folder.has_draft(name) and not a.replace:
             sys.exit(f"草稿「{name}」已存在。加 --replace 覆盖，或改 draft_name")

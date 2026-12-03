@@ -8,7 +8,7 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - `src/index.html`  the page (structure)
 - `src/style.css`   look and feel
 - `src/app.js`      the board: timeline, inspector, wizard, jobs, AI chat tools
-- `src/runtime.js`  adapter: AI provider switch (Codex / GPT) and local file/command access
+- `src/runtime.js`  adapter: AI provider switch (Codex / Claude Code / GPT) and local file/command access
 - `server/server.js` local server (Node, no packages): serves the page, calls the AI, runs FFmpeg/Python
 - `data/`           `videos.json` (clip metadata: path, length, size, `about`), `sample-timeline.json`
 - `server/make-metadata.js` rebuilds `data/videos.json` from `videos/` (keeps hand-written `about`)

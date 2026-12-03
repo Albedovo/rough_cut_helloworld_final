@@ -7,6 +7,8 @@ description: 把视频素材粗剪成剪映草稿（不直接渲染成片），�
 
 原则：**不渲染成片**。Claude 只产出剪映草稿，用户在剪映时间线上拖动、改字幕、调音乐，最后在剪映里导出。
 
+**剪映是可选的**：写剪映草稿前先检查 `~/Movies/JianyingPro/User Data/Projects/com.lveditor.draft` 是否存在。不存在时不要让用户去装剪映，改为输出剪辑台时间线（`--plan-only --timeline-out`），并用 `render_timeline.py` 直接出片；告诉用户以后装了剪映也可以再转草稿。
+
 ## 路径
 
 - `PY=~/.local/share/jianying-cut/venv/bin/python`

@@ -11,10 +11,11 @@ The rough cut is the final product: it picks clips, orders them, trims, and adds
 node server/server.js
 # open http://127.0.0.1:5173
 ```
-Needs Node 18+. For the full pipeline also FFmpeg, Python, and the `jianying-cut` skill (Settings → Check setup).
+Needs Node 18+. For the full pipeline also FFmpeg, Python, and the `jianying-cut` skill (Settings → Check setup). JianYing (剪映) is optional: “Render video” makes the mp4 without it; only “To JianYing draft” needs it.
 
 ## Choose the AI (Settings → AI model)
 - **Codex**: uses the Codex CLI on this computer. Run `codex login` once.
+- **Claude Code**: uses Claude Code on this computer (your own Claude subscription, no API key). It also finds the copy bundled with the Claude desktop app. Sign in once: `claude auth login`.
 - **GPT**: uses the OpenAI API. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`.
 
 ## Video metadata
@@ -25,7 +26,7 @@ node server/make-metadata.js
 This writes `data/videos.json` (path, length, size, frame rate, audio). Fill in each clip's one-line `about`; re-running keeps what you wrote. The AI reads this file instead of searching your computer for paths.
 
 ## How it works
-person → browser page (`src/`) → local server (`server/server.js`) → AI (Codex or GPT) / FFmpeg / Python → timeline JSON → JianYing draft or mp4.
+person → browser page (`src/`) → local server (`server/server.js`) → AI (Codex, Claude Code or GPT) / FFmpeg / Python → timeline JSON → JianYing draft or mp4.
 See `docs/system.md` for the system map.
 
 ## Folders
@@ -43,4 +44,4 @@ See `docs/system.md` for the system map.
 `skills/jianying-cut` turns raw footage into a JianYing draft you can fine-tune: it transcribes speech (mlx-whisper), analyses frames, picks music and beats, and writes the draft. Three styles: talking head, first-person experience, vlog beat-sync. Install with `setup.sh`; details are in `skills/jianying-cut/SKILL.md` and in the Chinese README.
 
 ## Status
-Week 12 final project: exported from a Claude artifact into a project folder, with a switchable AI provider (Codex / GPT) and clip metadata.
+Week 12 final project: exported from a Claude artifact into a project folder, with a switchable AI provider (Codex / Claude Code / GPT) and clip metadata.

@@ -11,10 +11,11 @@
 node server/server.js
 # 打开 http://127.0.0.1:5173
 ```
-需要 Node 18+。完整流程还需要 FFmpeg、Python 和 `jianying-cut` 技能（设置 → 检测环境）。
+需要 Node 18+。完整流程还需要 FFmpeg、Python 和 `jianying-cut` 技能（设置 → 检测环境）。**剪映是可选的**：“直接出片”不需要剪映，只有“转剪映草稿”才需要。
 
 ## 选择 AI（设置 → 粗剪和对话用的 AI）
 - **Codex**：使用本机的 Codex 命令行，先运行一次 `codex login`。
+- **Claude Code**：使用本机的 Claude Code，算你自己的 Claude 订阅，不需要 API key。也能找到 Claude 桌面 App 自带的那份。第一次先登录：`claude auth login`。
 - **GPT**：使用 OpenAI API。把 `.env.example` 复制成 `.env`，填入 `OPENAI_API_KEY`。
 
 ## 视频元数据
@@ -25,7 +26,7 @@ node server/make-metadata.js
 会生成 `data/videos.json`（路径、时长、大小、帧率、是否有声音）。请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读这个文件，不用再到电脑里找路径。
 
 ## 工作原理
-人 → 浏览器页面（`src/`）→ 本地服务器（`server/server.js`）→ AI（Codex 或 GPT）/ FFmpeg / Python → 时间线 JSON → 剪映草稿或 mp4。
+人 → 浏览器页面（`src/`）→ 本地服务器（`server/server.js`）→ AI（Codex、Claude Code 或 GPT）/ FFmpeg / Python → 时间线 JSON → 剪映草稿或 mp4。
 系统图见 `docs/system.md`。
 
 ## 文件夹
@@ -40,7 +41,7 @@ node server/make-metadata.js
 | `board/` | 剪辑台最初的 Claude artifact 版本（留作历史） |
 
 ## 当前状态
-第 12 周期末项目：从 Claude artifact 导出为项目文件夹，AI 可在 Codex 和 GPT 之间切换，并加入了视频元数据。
+第 12 周期末项目：从 Claude artifact 导出为项目文件夹，AI 可在 Codex、Claude Code 和 GPT 之间切换，并加入了视频元数据。
 
 ---
 
@@ -65,13 +66,13 @@ node server/make-metadata.js
 [`board/index.html`](board/index.html) 是一个可视化剪辑页面，作为 Claude artifact 运行：
 
 ```
-选素材 + 视频类型 → Claude 粗剪成时间线（每段写着理由）→ 你拖动 / 和 Claude 对话修改 → 转剪映草稿，或直接出片
+选素材 + 视频类型 → Claude 粗剪成时间线（每段写着理由）→ 你拖动 / 和 Claude 对话修改 → 直接出片，或转剪映草稿
 ```
 
 - **新建项目**：选原始视频；视频类型选口播干货、第一人称体验、Vlog 卡点，或选「其他」直接描述，也可以给一个参考视频，照着它的节奏剪。
 - **左侧 Claude 抽屉**：在页面里直接和 Claude 说要改什么，Claude 改的就是这条时间线。选中某一段，点「问 Claude」，会自动带上这段的信息。
 - **时间轴**：拖动、裁剪、剪开，支持双指捏合或 ⌘+滚轮缩放。
-- **输出**：「转剪映草稿」按时间线原样生成草稿，同名会自动加 _v2，不会覆盖；「直接出片」直接生成 mp4。
+- **输出**：「直接出片」直接生成 mp4，不需要剪映；「转剪映草稿」（可选）按时间线原样生成草稿，同名会自动加 _v2，不会覆盖。
 - **两种工作方式**（在设置里切换）：
   - **装成桌面 App**：本机直接运行转写、写草稿、出片。
   - **在 Claude App 里分屏**：这些本机操作交给旁边的 Claude Code。
@@ -81,7 +82,7 @@ node server/make-metadata.js
 ## 环境要求
 
 - Apple 芯片（M 系列）的 Mac
-- [剪映专业版](https://www.capcut.cn/)（已在 11.8 上测试）
+- [剪映专业版](https://www.capcut.cn/)：**可选**，只有“转剪映草稿”才需要（已在 11.8 上测试）。没装也能直接出片。
 - [Claude Code](https://claude.com/claude-code)（命令行或桌面 App 都可以）
 - [Homebrew](https://brew.sh)（用来安装 ffmpeg）
 

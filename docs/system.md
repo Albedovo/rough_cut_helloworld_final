@@ -3,11 +3,11 @@
 | Step | What |
 |---|---|
 | Comes in | raw videos (`videos/`), your request (kind of video, length, aspect) |
-| Handles it | `src/app.js` builds a prompt → `server/server.js` → Codex CLI **or** GPT API → returns a cutlist (JSON) |
+| Handles it | `src/app.js` builds a prompt → `server/server.js` → Codex CLI, Claude Code CLI **or** GPT API → returns a cutlist (JSON) |
 | Changes | the timeline (`video[]`, `text[]`, `audio[]`); you drag/trim, or the AI chat edits it with tools |
-| Goes out | JianYing draft, or `out/final.mp4` (FFmpeg) |
+| Goes out | `out/final.mp4` (FFmpeg), or a JianYing draft (optional, only if JianYing is installed) |
 
-Where each part runs: page = your browser; server, FFmpeg, Python, Codex CLI = your computer; GPT = OpenAI's servers (needs `OPENAI_API_KEY`, kept in `.env` on the server, never in the page).
+Where each part runs: page = your browser; server, FFmpeg, Python, Codex / Claude Code CLI = your computer; GPT = OpenAI's servers (needs `OPENAI_API_KEY`, kept in `.env` on the server, never in the page).
 A model runs while someone uses it: yes (rough cut and chat).
 
 ## One piece of code to explain
