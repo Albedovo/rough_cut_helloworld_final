@@ -60,7 +60,7 @@ const L10N = {
     gClaudeP2: 'When Claude is done, this page updates on its own, and “Change history” on the right shows what it changed.',
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
     newProj: 'New project', settings: 'Settings', copyAsk: 'Copy message for Claude', log: 'Log', cancel: 'Cancel', done: 'Done',
-    w_title: 'New project', w_s1: '1 · Raw videos', w_pickFiles: 'Choose videos…', w_pickFolder: 'Choose a folder…', w_folder: 'Folder these files are in (needed when Claude Code does the work)', w_folderHint: 'In Finder select the folder and press ⌥⌘C to copy its path, then paste here.',
+    w_title: 'New project', w_s1: '1 · Raw videos', w_pickFiles: 'Choose videos…', w_pickFolder: 'Choose a folder…', w_folder: 'Folder these files are in (needed when Claude Code does the work)', w_folderHint: 'In Finder select the folder and press ⌥⌘C to copy its path, then paste here.', w_folderApp: 'Or paste the footage folder path (uses every video in it)', w_errNoFolder: 'Could not open that folder. Check the path.',
     w_s2: '2 · What kind of video', ty_koubo: 'Talking head', tyd_koubo: '~1 min. Hook first, cut filler words and pauses, proofread captions.', ty_pov: 'First-person experience', tyd_pov: '~1 min. Claude picks highlights by looking at the footage, keeps live sound.', ty_vlog: 'Vlog beat-sync', tyd_vlog: '~1 min. Cuts land on the music beats; music picked by theme.', ty_other: 'Other', tyd_other: 'Describe what you want, or give a reference video to copy its pace.',
     w_theme: 'Theme', w_themePh: 'e.g. weekend camping', w_mood: 'Mood', mood_auto: 'Pick by theme', mood_happy: 'Happy', mood_calm: 'Calm', mood_hype: 'Hype',
     w_desc: 'Describe the video you want', w_descPh: 'e.g. a 45 s product intro, fast cuts, big captions', w_tpl: 'Reference video (optional)', w_pickTpl: 'Choose reference video…', w_tplHint: 'Claude copies its pace: shot length and rhythm.',
@@ -74,16 +74,16 @@ const L10N = {
     m_draftDone: 'Draft “{0}” is in JianYing. Open JianYing to see it.', m_missing: '{0} files had no path and were left out', m_renderDone: 'Saved to out/final.mp4', m_roughDone: '{0} s · {1} pieces',
     st_transcribe: 'Transcribing speech', st_visual: 'Looking at the footage', st_tpl: 'Studying the reference video', st_bgm: 'Reading the music library', st_proxy: 'Making preview copies', st_plan: 'Claude is choosing pieces', st_layout: 'Laying out the timeline', st_draft: 'Writing the JianYing draft', st_textpng: 'Drawing captions', st_vlayer: 'Picture layer', st_alayer: 'Sound layer', st_final: 'Putting it together',
     c_title: 'AI', c_hint: 'Edits this timeline', c_ph: 'What should change? e.g. faster pace, a stronger opening line', c_send: 'Send', c_stop: 'Stop', c_empty: 'Type something first', c_think: 'Thinking…',
-    c_err: 'Could not reach Claude ({0}). Try again in a moment.', c_noTools: 'Claude can only advise here, not edit.',
+    c_err: 'Could not reach Claude ({0}). Try again in a moment.', e_aiSetup: 'The AI is not ready yet. Do this once: {0}', c_noTools: 'Claude can only advise here, not edit.',
     sug1: 'Make the pace faster', sug2: 'Open with a stronger line', sug3: 'Check captions for typos', sug4: 'Make the JianYing draft',
     c_splitT: 'Talk to Claude in the chat on the left', c_splitP: 'The board has no chat box. Say what to change in the Claude chat beside it; Claude edits this timeline and the board updates by itself.', c_split1: 'Tap an example below to copy it, paste it in the chat, add your details.', c_split2: 'For one piece: select it on the timeline, then “Ask Claude” on the right to copy its details.', c_split3: 'For drafts and renders, a task bar appears at the top; send its copied message the same way.', c_splitTip: 'The copied text includes this board’s link, so a new chat knows which board you mean.', askAbout: 'Ask Claude', drawerClose: 'Hide', c_noSample: 'Built-in Claude is not available in this view; use the Claude app side by side.',
     s_title: 'Settings', s_where: 'Where this board is running', env_app: 'Desktop app: it can run the tools on this Mac directly.', env_panel: 'Claude app panel or browser: it cannot run local tools; Claude Code does that part.', env_none: 'Opened outside Claude: local mode only.',
     s_install: 'Install as desktop app', s_installHint: 'Then open it from the Dock; it asks once for full access.',
     s_layout: 'Where Claude sits', lay_in: 'Built into the board', layd_in: 'Recommended. Chat with Claude in the drawer on the left; it edits the timeline directly.', lay_split: 'Side by side in the Claude app', layd_split: 'Claude Code chat on the left, this board on the right. Claude does the local work.', lay_board: 'Board', lay_chat: 'Claude chat',
-    s_ai: 'AI model for the rough cut and chat', ai_codex: 'Codex', ai_gpt: 'GPT', s_aiHint: 'Codex uses the Codex CLI you are logged in to. GPT uses OPENAI_API_KEY from the .env file (see README).',
+    s_ai: 'AI model for the rough cut and chat', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex and Claude Code use the command-line tool you are signed in to on this Mac (your own subscription). GPT uses OPENAI_API_KEY from the .env file (see README).',
     s_runner: 'Who runs drafts and renders', run_auto: 'Automatic', run_app: 'This app', run_claude: 'Claude Code', s_runnerHint: 'Automatic = this app when installed, otherwise Claude Code.',
     s_paths: 'Paths', s_skill: 'jianying-cut folder', s_py: 'Python', s_check: 'Check setup', s_checkNeedApp: 'Only works in the desktop app', s_fix: 'Fix: ask Claude Code to run setup.sh in the jianying-cut folder',
-    ck_py: 'Python environment', ck_skill: 'jianying-cut scripts', ck_ff: 'FFmpeg', ck_jy: 'JianYing drafts folder', ck_found: 'Found jianying-cut at {0}',
+    ck_py: 'Python environment', ck_skill: 'jianying-cut scripts', ck_ff: 'FFmpeg', ck_jy: 'JianYing (only needed for “To JianYing draft”)', ck_jyNone: 'not installed, that is fine', e_noJianying: 'JianYing was not found. To make a JianYing draft, install JianYing Pro and open it once. Without it, use “Render video” to get the finished video.', ck_found: 'Found jianying-cut at {0}',
   },
   zh: {
     gTech: '技术说明（给 Claude 看的）',
@@ -140,7 +140,7 @@ const L10N = {
     gClaudeP2: 'Claude 改完，这个页面会自己更新，右边的“修改记录”会写上它改了什么。',
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
     newProj: '新建项目', settings: '设置', copyAsk: '复制给 Claude 的话', log: '日志', cancel: '取消', done: '完成',
-    w_title: '新建剪辑项目', w_s1: '① 原始视频', w_pickFiles: '选择视频…', w_pickFolder: '选择文件夹…', w_folder: '这些视频所在的文件夹（交给 Claude Code 处理时需要）', w_folderHint: '在访达里选中文件夹，按 ⌥⌘C 复制路径，粘贴到这里。',
+    w_title: '新建剪辑项目', w_s1: '① 原始视频', w_pickFiles: '选择视频…', w_pickFolder: '选择文件夹…', w_folder: '这些视频所在的文件夹（交给 Claude Code 处理时需要）', w_folderHint: '在访达里选中文件夹，按 ⌥⌘C 复制路径，粘贴到这里。', w_folderApp: '或者直接粘贴素材文件夹路径（会用里面所有视频）', w_errNoFolder: '打不开这个文件夹，检查一下路径',
     w_s2: '② 想要的视频类型', ty_koubo: '口播干货', tyd_koubo: '约 1 分钟。开头放钩子，去口头禅和停顿，校对字幕。', ty_pov: '第一人称体验', tyd_pov: '约 1 分钟。Claude 看画面挑高光，保留现场原声。', ty_vlog: 'Vlog 卡点', tyd_vlog: '约 1 分钟。按音乐节拍切换画面，按主题选 BGM。', ty_other: '其他', tyd_other: '直接描述你想要的效果，或者给一个参考视频，照着它的节奏剪。',
     w_theme: '主题', w_themePh: '比如：周末露营', w_mood: '音乐情绪', mood_auto: '按主题自动选', mood_happy: '欢快', mood_calm: '治愈', mood_hype: '热血',
     w_desc: '描述你想要的视频', w_descPh: '比如：45 秒产品介绍，快切，大字幕', w_tpl: '参考视频模板（可选）', w_pickTpl: '选择参考视频…', w_tplHint: 'Claude 会模仿它的节奏：镜头长短和切换频率。',
@@ -154,16 +154,16 @@ const L10N = {
     m_draftDone: '草稿「{0}」已在剪映里，打开剪映就能看到', m_missing: '{0} 个文件没有路径，没放进去', m_renderDone: '已保存到 out/final.mp4', m_roughDone: '{0} 秒 · {1} 段',
     st_transcribe: '转写语音', st_visual: '分析画面', st_tpl: '分析参考视频', st_bgm: '读取曲库', st_proxy: '生成预览小样', st_plan: 'Claude 正在挑片段', st_layout: '排时间线', st_draft: '写入剪映草稿', st_textpng: '绘制字幕', st_vlayer: '画面层', st_alayer: '声音层', st_final: '合成成片',
     c_title: 'AI', c_hint: '改的就是这条时间线', c_ph: '想改什么？比如：节奏快一点、开头换句更抓人的', c_send: '发送', c_stop: '停止', c_empty: '先输入要改的内容', c_think: '思考中…',
-    c_err: '没连上 Claude（{0}），稍后再试。', c_noTools: '这里的 Claude 只能给建议，不能直接改。',
+    c_err: '没连上 Claude（{0}），稍后再试。', e_aiSetup: 'AI 还不能用，先按这个做一次：{0}', c_noTools: '这里的 Claude 只能给建议，不能直接改。',
     sug1: '节奏再快一点', sug2: '开头换成更抓人的一句', sug3: '检查字幕错别字', sug4: '生成剪映草稿',
     c_splitT: '在左边的对话里跟 Claude 说', c_splitP: '剪辑台里没有对话框。想改什么，就在 Claude App 左边的对话里说，Claude 会直接改这条时间线，改完这里自动更新。', c_split1: '点下面的例句复制，粘贴到左边对话框，再补上你的要求。', c_split2: '只改某一段：先在时间线上点选它，再点右边的「问 Claude」，会复制这段的信息。', c_split3: '转剪映草稿、出片时，顶部会出现任务条，同样把复制的话发到左边。', c_splitTip: '复制的内容里带着剪辑台链接，新开的对话也知道你说的是哪个剪辑台。', askAbout: '问 Claude', drawerClose: '收起', c_noSample: '这里用不了内置 Claude，请在 Claude App 里分屏使用。',
     s_title: '设置', s_where: '剪辑台现在在哪里运行', env_app: '桌面 App：可以直接运行这台 Mac 上的工具。', env_panel: 'Claude App 面板或浏览器：不能运行本机工具，这部分交给 Claude Code。', env_none: '在 Claude 之外打开：只有本地模式。',
     s_install: '安装为桌面 App', s_installHint: '装好后从程序坞打开，第一次会请求完全访问权限。',
     s_layout: 'Claude 放在哪里', lay_in: '内置在剪辑台', layd_in: '推荐。页面左侧的抽屉里直接和 Claude 对话，它直接改时间线。', lay_split: 'Claude App 里分屏', layd_split: '在 Claude App 左边的对话里说，剪辑台在右边跟着更新。本机的活交给 Claude Code。', lay_board: '剪辑台', lay_chat: 'Claude 对话',
-    s_ai: '粗剪和对话用的 AI', ai_codex: 'Codex', ai_gpt: 'GPT', s_aiHint: 'Codex：用你已登录的 Codex 命令行。GPT：用 .env 文件里的 OPENAI_API_KEY（见 README）。',
+    s_ai: '粗剪和对话用的 AI', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex 和 Claude Code：用这台 Mac 上已登录的命令行工具，算你自己的订阅。GPT：用 .env 文件里的 OPENAI_API_KEY（见 README）。',
     s_runner: '谁来执行转草稿和出片', run_auto: '自动', run_app: '本机 App', run_claude: 'Claude Code', s_runnerHint: '自动：装成桌面 App 时本机运行，否则交给 Claude Code。',
     s_paths: '路径', s_skill: 'jianying-cut 目录', s_py: 'Python', s_check: '检测环境', s_checkNeedApp: '只能在桌面 App 里检测', s_fix: '修复：让 Claude Code 运行 jianying-cut 目录里的 setup.sh',
-    ck_py: 'Python 环境', ck_skill: 'jianying-cut 脚本', ck_ff: 'FFmpeg', ck_jy: '剪映草稿目录', ck_found: '在 {0} 找到了 jianying-cut',
+    ck_py: 'Python 环境', ck_skill: 'jianying-cut 脚本', ck_ff: 'FFmpeg', ck_jy: '剪映（只有转剪映草稿时才需要）', ck_jyNone: '没装，可以先不装', e_noJianying: '没找到剪映。转剪映草稿需要先安装剪映专业版并打开一次；不用剪映的话，点“直接出片”就能得到成片。', ck_found: '在 {0} 找到了 jianying-cut',
   },
 };
 let LANG = 'zh';
@@ -404,7 +404,7 @@ function renderFlow() {
       '<div class="node-meta">' + meta(k) + '</div><div class="node-btns"><button class="mini" type="button" data-act="cmd" data-k="' + k + '">' + tr(open ? 'hideCmd' : 'showCmd') + '</button>' +
       (k === 'text' ? '<button class="mini" type="button" data-act="png"' + (s.cls === 'skip' ? ' disabled' : '') + '>' + tr('exportPng') + '</button>' :
         '<button class="mini" type="button" data-act="mark" data-k="' + k + '"' + (s.cls === 'ok' || s.cls === 'skip' ? ' disabled' : '') + '>' + tr('markDone') + '</button>') + '</div></div>' + (i < 3 ? '<div class="link" aria-hidden="true"></div>' : '');
-  }).join('') + '<div class="flow-all"><button class="btn primary" type="button" data-act="jianying">' + tr('out_jy') + '</button><button class="btn alt" type="button" data-act="render">' + tr('out_render') + '</button><button class="btn" type="button" data-act="dirty">' + tr('copyDirty') + '</button>' + (st.dl ? '<button class="btn" type="button" data-act="sh">' + tr('dlSh') + '</button>' : '') + '<span class="hint">' + tr('flowHint') + '</span></div>';
+  }).join('') + '<div class="flow-all"><button class="btn primary" type="button" data-act="render">' + tr('out_render') + '</button><button class="btn" type="button" data-act="jianying">' + tr('out_jy') + '</button><button class="btn" type="button" data-act="dirty">' + tr('copyDirty') + '</button>' + (st.dl ? '<button class="btn" type="button" data-act="sh">' + tr('dlSh') + '</button>' : '') + '<span class="hint">' + tr('flowHint') + '</span></div>';
 }
 function renderCmd() {
   const p = $('#cmdPanel');
@@ -865,7 +865,7 @@ window.addEventListener('drop', (e) => {
 });
 
 // ---------- settings (per viewer, this computer) ----------
-const ARTIFACT_URL = 'https://claude.ai/artifact/EMEf97WEm1ifS7P4PxZgjF';
+const ARTIFACT_URL = location.origin; // this board, served by server/server.js
 const SKEY = 'cutboard-settings';
 const SET = Object.assign({ ai: 'codex', runner: 'auto', claudeWhere: 'inside', skillDir: '~/.claude/skills/jianying-cut', py: '~/.local/share/jianying-cut/venv/bin/python' },
   (() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } })());
@@ -1028,7 +1028,7 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
   if (images.length) opts.images = images;
   let cut;
   try { cut = await st.sample.json(prompt, opts); }
-  catch (e) { throw new Error(tr('c_err', (e && e.code) || '?')); }
+  catch (e) { throw new Error(aiErr(e)); }
   if (!cut || !Array.isArray(cut.clips) || !cut.clips.length) throw new Error(tr('e_badPlan'));
   return cut;
 }
@@ -1078,6 +1078,7 @@ async function roughCutApp() {
 async function jianyingApp() {
   const fs = st.desk.fs, py = await xp(SET.py), sk = await xp(SET.skillDir), work = await workDir();
   if (!(await fs.exists(py)) || !(await fs.exists(sk + '/scripts/timeline_to_draft.py'))) throw new Error(tr('e_noSkill'));
+  if (!(await fs.exists((await home()) + '/Movies/JianyingPro/User Data/Projects/com.lveditor.draft'))) throw new Error(tr('e_noJianying'));
   await fs.mkdir(work, { recursive: true });
   const p = work + '/timeline_board.json';
   await fs.writeFile(p, JSON.stringify(st.doc), 'utf8');
@@ -1102,6 +1103,13 @@ async function renderApp() {
   st.desk.shell.showItemInFolder(outp).catch(() => {});
 }
 
+// AI errors the person can fix themselves (not signed in, tool missing) show the server's instructions.
+function aiErr(e) {
+  const code = String((e && e.code) || '');
+  if (/(_login|^no_claude|^no_codex|^no_key)$/.test(code)) return tr('e_aiSetup', str(e.message));
+  return tr('c_err', code || '?');
+}
+
 // ---------- new project wizard ----------
 const wz = { media: [], style: null, aspect: '9:16', target: 60, template: null };
 async function osa(lines) {
@@ -1109,7 +1117,8 @@ async function osa(lines) {
   return r.code === 0 ? r.stdout.split('\n').map((x) => x.trim()).filter(Boolean) : [];
 }
 function openWiz() {
-  $('#wFolderRow').hidden = appMode();
+  $('#wFolderRow').hidden = false;
+  $('#wFolderRow label').textContent = tr(appMode() ? 'w_folderApp' : 'w_folder');
   $('#wRunner').textContent = tr(appMode() ? 'w_runApp' : 'w_runClaude') + (st.doc && (st.doc.video.length || st.doc.text.length) ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
   if (st.setup && !wz.media.length) {
@@ -1166,8 +1175,14 @@ $('#wTplFile').addEventListener('change', async (e) => {
   if (st.assets && f.size <= 20 * 1024 * 1024) { try { const a = await st.assets.upload(f); wz.template.assetId = a.id; wz.template.url = a.url; } catch (err) { /* keep the name; Claude Code can use the folder path */ } }
 });
 $('#wCancel').addEventListener('click', () => { $('#wiz').hidden = true; });
-$('#wGo').addEventListener('click', () => {
+$('#wGo').addEventListener('click', async () => {
   const folder = $('#wFolder').value.trim().replace(/\/$/, '');
+  if (appMode() && !wz.media.length && folder) {
+    try {
+      const ents = await st.desk.fs.readdir(folder);
+      addMedia(ents.filter((e) => e.isFile && VIDEO_RE.test(e.name) && !e.name.startsWith('.')).map((e) => ({ name: e.name, path: folder + '/' + e.name })));
+    } catch (e) { $('#wErr').textContent = tr('w_errNoFolder'); return; }
+  }
   const media = wz.media.map((m) => ({ name: m.name, path: m.path || (folder ? folder + '/' + m.name : '') }));
   const desc = $('#wDesc').value.trim();
   const err = !media.length ? 'w_errMedia' : !wz.style ? 'w_errStyle' : (wz.style === 'other' && !desc && !wz.template) ? 'w_errOther' : (!appMode() && media.some((m) => !m.path)) ? 'w_errFolder' : '';
@@ -1227,7 +1242,8 @@ $('#sCheck').addEventListener('click', async () => {
     const py = await xp(SET.py);
     add((await run(sh(py) + ' -c "import pyJianYingDraft, mlx_whisper, librosa"', { quiet: true })).code === 0, tr('ck_py'));
     add((await run('ffmpeg -version', { quiet: true })).code === 0, tr('ck_ff'), 'brew install ffmpeg');
-    add(await st.desk.fs.exists((await home()) + '/Movies/JianyingPro/User Data/Projects/com.lveditor.draft'), tr('ck_jy'), '');
+    const hasJy = await st.desk.fs.exists((await home()) + '/Movies/JianyingPro/User Data/Projects/com.lveditor.draft');
+    add(true, tr('ck_jy') + (hasJy ? '' : ' · ' + tr('ck_jyNone')));
   } catch (e) { add(false, 'full access', str(e && e.message)); }
 });
 
@@ -1355,7 +1371,7 @@ async function sendChat(textIn) {
     const { text: ans } = await st.sample(turns, opts);
     st.chat.push({ role: 'assistant', content: ans });
   } catch (e) {
-    if (e && e.code !== 'cancelled') st.chat.push({ role: 'assistant', content: (e.text ? e.text + '\n' : '') + tr('c_err', e.code || '?') });
+    if (e && e.code !== 'cancelled') st.chat.push({ role: 'assistant', content: (e.text ? e.text + '\n' : '') + aiErr(e) });
     if (e && (e.code === 'not_granted' || e.code === 'sampling_disabled')) { st.sample = null; }
   } finally { st.chatCtl = null; st.chatDraft = ''; renderMsgs(); if (!st.sample) renderClaude(); }
 }

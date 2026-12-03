@@ -11,7 +11,7 @@ echo "检查环境…"
 ok "Apple 芯片 Mac"
 
 DRAFTS="$HOME/Movies/JianyingPro/User Data/Projects/com.lveditor.draft"
-if [ -d "$DRAFTS" ]; then ok "剪映草稿目录"; else echo "  ! 没找到剪映草稿目录：请先安装剪映专业版并打开一次"; fi
+if [ -d "$DRAFTS" ]; then ok "剪映（可选）：已安装，可以转剪映草稿"; else echo "  · 剪映（可选）：没装也能用，直接出片不需要它；要转剪映草稿时再安装"; fi
 
 if ! command -v brew >/dev/null 2>&1; then
   command -v ffmpeg >/dev/null && command -v uv >/dev/null || fail "需要 Homebrew 来安装 ffmpeg 和 uv：https://brew.sh"

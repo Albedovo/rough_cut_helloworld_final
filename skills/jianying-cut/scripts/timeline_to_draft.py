@@ -53,6 +53,9 @@ def main():
     d = json.load(open(a.timeline, encoding="utf-8"))
     d = d.get("doc", d)
     W, H, FPS = int(d.get("width", 1080)), int(d.get("height", 1920)), int(d.get("fps", 30))
+    if not os.path.isdir(a.draft_root):
+        sys.exit("没找到剪映草稿文件夹：转剪映草稿需要先安装剪映专业版并打开一次。"
+                 "不用剪映的话，用 render_timeline.py 直接出片。")
     folder = jy.DraftFolder(a.draft_root)
     name = free_name(folder, a.name or d.get("title") or "剪辑台草稿", a.replace)
     script = folder.create_draft(name, W, H, FPS, allow_replace=True)

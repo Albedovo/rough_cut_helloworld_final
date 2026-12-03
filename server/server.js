@@ -82,17 +82,68 @@ async function askCodex(prompt, images) {
   } finally { fsp.rm(dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
+// Claude Code CLI: uses the Claude subscription of whoever is logged in on this Mac.
+// Finds `claude` on PATH, or the copy bundled with the Claude desktop app.
+async function claudeBin() {
+  const onPath = await which('claude');
+  if (onPath) return onPath;
+  const base = path.join(os.homedir(), 'Library/Application Support/Claude/claude-code');
+  try {
+    const found = [];
+    for (const v of await fsp.readdir(base)) for (const h of await fsp.readdir(path.join(base, v)).catch(() => [])) {
+      const b = path.join(base, v, h, 'claude.app/Contents/MacOS/claude');
+      if (fs.existsSync(b)) found.push(b);
+    }
+    return found.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).pop() || '';
+  } catch (e) { return ''; }
+}
+
+async function askClaude(prompt, images) {
+  const bin = await claudeBin();
+  if (!bin) throw Object.assign(new Error('Claude Code not found. Install the Claude desktop app or Claude Code.'), { code: 'no_claude' });
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'lcb-claude-'));
+  try {
+    const args = ['-p', '--output-format', 'json', '--no-session-persistence',
+      '--system-prompt', 'You are called from a local video-editing web page, not a chat. Answer exactly what the prompt asks, in the format it asks for. Do not ask questions back.'];
+    const files = [];
+    let n = 0;
+    for (const im of images) { const f = path.join(dir, 'img' + n++ + '.jpg'); await fsp.writeFile(f, Buffer.from(im.b64, 'base64')); files.push(f); }
+    if (files.length) {
+      prompt += '\n\nLook at these images with the Read tool before answering (they are part of the input):\n' + files.join('\n');
+      args.push('--tools', 'Read', '--allowedTools', 'Read', '--max-turns', String(files.length + 4));
+    } else args.push('--tools', '', '--max-turns', '1');
+    const out = await new Promise((resolve, reject) => {
+      const p = spawn(bin, args, { cwd: dir });
+      let o = '', err = '';
+      p.stdout.on('data', (c) => (o += c));
+      p.stderr.on('data', (c) => (err += c));
+      p.on('error', reject);
+      p.on('close', () => resolve(o || err));
+      p.stdin.end(prompt);
+    });
+    let j;
+    try { j = JSON.parse(out.trim().split('\n').pop()); } catch (e) { throw Object.assign(new Error(out.trim().slice(-300) || 'Claude Code returned nothing'), { code: 'claude_output' }); }
+    if (j.is_error) {
+      const msg = String(j.result || 'Claude Code error');
+      const login = /auth|log ?in|sign in/i.test(msg);
+      throw Object.assign(new Error(login ? 'Claude Code is not signed in. In Terminal run: "' + bin + '" auth login' : msg), { code: login ? 'claude_login' : 'claude_error' });
+    }
+    return String(j.result || '').trim();
+  } finally { fsp.rm(dir, { recursive: true, force: true }).catch(() => {}); }
+}
+
 // ---- request handlers ---------------------------------------------------
 async function api(req, res, route) {
   const raw = await readBody(req);
   const body = raw.length && req.headers['content-type'] !== 'application/octet-stream' ? JSON.parse(raw.toString('utf8')) : {};
 
   if (route === 'status') {
-    return sendJson(res, 200, { codex: !!(await which('codex')), gpt: !!process.env.OPENAI_API_KEY, gptModel: process.env.OPENAI_MODEL || 'gpt-5', home: os.homedir(), root: ROOT });
+    return sendJson(res, 200, { codex: !!(await which('codex')), claude: !!(await claudeBin()), gpt: !!process.env.OPENAI_API_KEY, gptModel: process.env.OPENAI_MODEL || 'gpt-5', home: os.homedir(), root: ROOT });
   }
   if (route === 'complete') {
     const images = Array.isArray(body.images) ? body.images : [];
-    const text = body.provider === 'gpt' ? await askGPT(String(body.prompt || ''), images) : await askCodex(String(body.prompt || ''), images);
+    const ask = body.provider === 'gpt' ? askGPT : body.provider === 'claude' ? askClaude : askCodex;
+    const text = await ask(String(body.prompt || ''), images);
     return sendJson(res, 200, { text });
   }
   if (route === 'fs/read') { const b = await fsp.readFile(body.path); return send(res, 200, b, 'application/octet-stream'); }

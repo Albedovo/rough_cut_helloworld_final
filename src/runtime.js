@@ -1,7 +1,7 @@
 // Adapter: gives app.js the same `window.claude.use(...)` interface it was written for,
 // but backed by server/server.js on this computer instead of the Claude desktop app.
 //
-//   use('sample')    -> AI text/JSON. Provider is "codex" or "gpt" (Settings -> AI model)
+//   use('sample')    -> AI text/JSON. Provider is "codex", "claude" or "gpt" (Settings -> AI model)
 //   use('desktop')   -> read/write files and run FFmpeg/Python through the local server
 //   use('downloads') -> save a file through the browser
 //   use('db'/'user'/'assets') -> not available here, so the board saves to localStorage
@@ -25,7 +25,7 @@
   // ---------- AI provider ----------
   const SKEY = 'cutboard-settings';
   function provider() {
-    try { const p = JSON.parse(localStorage.getItem(SKEY) || '{}').ai; return p === 'gpt' ? 'gpt' : 'codex'; } catch (e) { return 'codex'; }
+    try { const p = JSON.parse(localStorage.getItem(SKEY) || '{}').ai; return p === 'gpt' || p === 'claude' ? p : 'codex'; } catch (e) { return 'codex'; }
   }
   const toB64 = (blob) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
 
