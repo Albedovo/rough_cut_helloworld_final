@@ -25,3 +25,13 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - Never commit `.env` or media files.
 - All AI calls go through `src/runtime.js` (`sample`). To add a provider, add it to `server/server.js` (`askX`) and `provider()` in runtime.js.
 - Timeline times are in seconds. Timeline JSON: `video[]`, `text[]`, `audio[]`.
+
+## Git workflow
+Solo project, but the history should read clearly: one change = one branch = one PR = one commit on `main`.
+
+- **Branch per change.** Do not work on `main`. Branch from an up-to-date `main`, named `<type>/<short-kebab-name>`, e.g. `feat/export-progress`, `fix/trim-overflow`.
+- **Open a PR when done** (`gh pr create`) and merge with **squash**, so `main` gets exactly one commit per change. Delete the branch after merging.
+- **Direct commit to `main` is allowed only for tiny changes**: docs/comments/README edits, typo fixes, or an obvious one- or two-line fix. When unsure, use a branch.
+- **Commit message format:** `type: short summary`, imperative, no trailing period. Types: `feat`, `fix`, `refactor`, `docs`, `style` (look only), `chore` (config, tooling, metadata). Write in English.
+- **PR title = the squash commit message** (same format).
+- Never merge a PR or push to `main` unless the user asked for it.
