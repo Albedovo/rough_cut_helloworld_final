@@ -1,6 +1,6 @@
 # Storage design: where user data lives
 
-Status: design only. No code implements this yet.
+Status: branch 1 (`feat/workspace-storage`) is implemented: `workspace/`, `prefs.json`, `projects/default/project.json`. Uploaded videos still go to `videos/` until branch 2.
 
 ## Principle
 
@@ -17,7 +17,8 @@ Same pattern as `.env.example` -> `.env`: the repo ships a template, the user's 
 workspace/                    (gitignored, created on first run)
   videos.json                 clip list: path, length, about, keep
   music.json                  music list (same idea)
-  prefs.json                  AI provider, language, last opened project
+  prefs.json                  AI provider, skill and Python paths, last opened project
+                              (display language and panel state stay in the browser)
   media/                      only if the user chose "copy"
   projects/<name>/
     project.json              timeline + wizard settings
@@ -26,7 +27,7 @@ workspace/                    (gitignored, created on first run)
 
 examples/                     (tracked)
   videos.example.json
-  project.example.json
+  sample-timeline.json
 ```
 
 On first run, if `workspace/` is missing, copy `examples/` into it. Migrate any project still in browser localStorage into `workspace/projects/default/`.
