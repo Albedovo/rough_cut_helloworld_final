@@ -19,11 +19,14 @@ node server/server.js
 - **GPT**：使用 OpenAI API。把 `.env.example` 复制成 `.env`，填入 `OPENAI_API_KEY`。
 
 ## 视频元数据
-把视频放进 `videos/`（或运行 `node server/make-metadata.js ~/视频文件夹 --copy` 复制进来），然后：
-```bash
-node server/make-metadata.js
-```
-会生成 `workspace/videos.json`（路径、时长、大小、帧率、是否有声音）。请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读这个文件，不用再到电脑里找路径。
+导入视频有两种方式，行为不同：
+
+- **拖入（或点击拖放区）：** 视频会**复制**一份到 `workspace/media/`，需要更多磁盘空间。
+- **「选择已有文件…」：** 直接使用素材文件，**不复制**。如果之后移动或删除了原文件，剪辑台会提示，并让你重新连接。
+
+两种方式都会把素材登记到 `workspace/videos.json`（路径、时长、大小、帧率、是否有声音）。命令行里 `node server/make-metadata.js ~/视频文件夹 [--copy]` 效果一样。导出成片后，剪辑台会问你要不要删除复制的素材和中间文件（成片和直接使用的原文件会保留）。
+
+请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读 `workspace/videos.json`，不用再到电脑里找路径。
 
 ## 工作原理
 人 → 浏览器页面（`src/`）→ 本地服务器（`server/server.js`）→ AI（Codex、Claude Code 或 GPT）/ FFmpeg / Python → 时间线 JSON → 剪映草稿或 mp4。
@@ -36,7 +39,7 @@ node server/make-metadata.js
 | `server/` | 本地小服务器（API key 不放在网页里）、元数据脚本 |
 | `workspace/` | 你自己的数据：素材简介、项目、设置（第一次运行时自动创建，不进 Git） |
 | `examples/` | 模板：示例素材清单和示例时间线 |
-| `videos/`、`music/` | 你的素材（只在你电脑上，不进 Git） |
+| `music/` | 你的音乐（只在你电脑上，不进 Git） |
 | `docs/` | 笔记和系统图 |
 | `skills/`、`.claude-plugin/` | `jianying-cut` Claude 插件（转写、分析画面、生成剪映草稿） |
 | `board/` | 剪辑台最初的 Claude artifact 版本（留作历史） |

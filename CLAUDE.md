@@ -12,8 +12,9 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - `server/server.js` local server (Node, no packages): serves the page, calls the AI, runs FFmpeg/Python
 - `workspace/`      the user's own data, never in Git: `videos.json` (clip metadata: path, length, size, `about`), `prefs.json`, `projects/<name>/project.json`
 - `examples/`       templates that ship with the code: `videos.example.json`, `sample-timeline.json`
-- `server/make-metadata.js` rebuilds `workspace/videos.json` from `videos/` (keeps hand-written `about`)
-- `videos/`, `music/` raw media (not in Git)
+- `server/clips.js` reads, probes (ffprobe) and writes `workspace/videos.json`; `server/make-metadata.js` is its command line (keeps hand-written `about`)
+- `workspace/media/` clips copied in by drag and drop; clips chosen with "use existing files" stay where they are (`mode: "link"`, absolute path)
+- `music/` raw music (not in Git)
 - `docs/`           system diagram, notes
 
 ## Run
@@ -22,7 +23,7 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 ## Rules
 - Read `workspace/videos.json` first to learn what each clip is and how long it is; do not probe files or ask for paths.
 - `workspace/` is private to each user. Never commit it, and never put personal data in `examples/`.
-- After adding videos run `node server/make-metadata.js`, then fill in each `about`.
+- Videos added in the board are registered in `workspace/videos.json` automatically. For files added by hand run `node server/make-metadata.js [folder] [--copy]`. Then fill in each `about`.
 - Work in small steps: one change, then commit.
 - Never commit `.env` or media files.
 - All AI calls go through `src/runtime.js` (`sample`). To add a provider, add it to `server/server.js` (`askX`) and `provider()` in runtime.js.
