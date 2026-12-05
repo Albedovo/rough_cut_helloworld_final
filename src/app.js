@@ -61,6 +61,7 @@ const L10N = {
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
     newProj: 'New project', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
     w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
+    clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
     w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
@@ -150,6 +151,7 @@ const L10N = {
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
     newProj: '新建项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
     w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
+    clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
     w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
@@ -1185,6 +1187,7 @@ async function renderApp() {
   await setJob({ status: 'done', result: { file: outp }, message: tr('m_renderDone') });
   logChange(tr('m_renderDone'), 'final');
   st.desk.shell.showItemInFolder(outp).catch(() => {});
+  offerCleanup();
 }
 
 // AI errors the person can fix themselves (not signed in, tool missing) show the server's instructions.
@@ -1227,6 +1230,25 @@ $('#wLink').addEventListener('click', async () => {
   if (!window.lcb) { $('#wErr').textContent = tr('w_noServer'); return; }
   try { for (const c of await window.lcb.clips.link()) addLinked(c); $('#wErr').textContent = ''; renderWiz(); }
   catch (e) { $('#wErr').textContent = tr('w_errPick', (e && (e.code || e.message)) || '?'); }
+});
+// ---------- after the final video: offer to delete the drafts in the workspace ----------
+async function offerCleanup() {
+  if (!window.lcb) return;
+  let p;
+  try { p = await window.lcb.cleanup(false); } catch (e) { return; }
+  if (!p.totalBytes) return;
+  const ul = $('#cleanList'); ul.textContent = '';
+  const row = (t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); };
+  if (p.clips.length) row(tr('clean_clips', p.clips.length, fmtMB(p.clips.reduce((s, c) => s + c.bytes, 0))));
+  if (p.referenceBytes) row(tr('clean_ref', fmtMB(p.referenceBytes)));
+  if (p.workBytes) row(tr('clean_work', fmtMB(p.workBytes)));
+  $('#cleanKeep').textContent = tr('clean_keep', p.keep.replace(/^.*\/workspace\//, 'workspace/') + '/final.mp4');
+  $('#cleanErr').textContent = ''; $('#cleanModal').hidden = false;
+}
+$('#cleanKeepBtn').addEventListener('click', () => { $('#cleanModal').hidden = true; });
+$('#cleanGo').addEventListener('click', async () => {
+  try { const r = await window.lcb.cleanup(true); $('#cleanModal').hidden = true; toast(tr('clean_done', fmtMB(r.totalBytes))); checkClips(); }
+  catch (e) { $('#cleanErr').textContent = tr('clean_fail', (e && (e.code || e.message)) || '?'); }
 });
 // ---------- clips whose files are gone: tell the person, and let them point at the new location ----------
 st.missing = [];

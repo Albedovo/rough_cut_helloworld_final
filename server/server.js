@@ -186,6 +186,40 @@ async function registerLinked(paths) {
   return out;
 }
 
+// ---- clean up drafts after the final video is made ----
+// Removes the copies in workspace/media and the intermediate files in the project's work/ folder.
+// Never touches work/out/ (the finished video) or files that are only linked.
+async function sizeOf(p) {
+  let st;
+  try { st = await fsp.lstat(p); } catch (e) { return 0; }
+  if (!st.isDirectory()) return st.size;
+  let n = 0;
+  for (const name of await fsp.readdir(p)) n += await sizeOf(path.join(p, name));
+  return n;
+}
+async function cleanup(project, confirm) {
+  const proj = String(project || 'default').replace(/[^A-Za-z0-9_-]/g, '') || 'default';
+  const work = path.join(clipList.WORKSPACE, 'projects', proj, 'work');
+  const copies = [];
+  for (const c of await clipList.list()) {
+    if (c.mode !== 'copy' || c.missing || !c.abs.startsWith(clipList.MEDIA + path.sep)) continue;
+    copies.push({ id: c.id, name: path.basename(c.abs), file: c.abs, bytes: await sizeOf(c.abs) });
+  }
+  const tpl = path.join(clipList.MEDIA, '_templates');
+  const tplBytes = await sizeOf(tpl);
+  const items = [];
+  try { for (const n of await fsp.readdir(work)) if (n !== 'out') items.push(path.join(work, n)); } catch (e) { /* no work folder yet */ }
+  let workBytes = 0;
+  for (const it of items) workBytes += await sizeOf(it);
+  const out = { clips: copies.map(({ id, name, bytes }) => ({ id, name, bytes })), referenceBytes: tplBytes, workBytes, totalBytes: copies.reduce((s, c) => s + c.bytes, 0) + tplBytes + workBytes, keep: path.join(work, 'out') };
+  if (!confirm) return out;
+  for (const c of copies) await fsp.rm(c.file, { force: true });
+  await fsp.rm(tpl, { recursive: true, force: true });
+  for (const it of items) await fsp.rm(it, { recursive: true, force: true });
+  await clipList.markCleaned(copies.map((c) => c.id));
+  return { ...out, deleted: true };
+}
+
 // ---- request handlers ---------------------------------------------------
 async function api(req, res, route) {
   const raw = await readBody(req);
@@ -205,6 +239,7 @@ async function api(req, res, route) {
     catch (e) { if (e.code === 'ENOENT') return sendJson(res, 200, { exists: false }); throw e; }
   }
   if (route === 'ws/write') { await wsWrite(wsPath(body.file), JSON.stringify(body.data, null, 2) + '\n'); return sendJson(res, 200, {}); }
+  if (route === 'workspace/cleanup') return sendJson(res, 200, await cleanup(body.project, body.confirm === true));
   if (route === 'clips/list') return sendJson(res, 200, { clips: await clipList.list() });
   if (route === 'clips/register') return sendJson(res, 200, { clips: await registerLinked(Array.isArray(body.paths) ? body.paths : []) });
   if (route === 'clips/link') return sendJson(res, 200, { clips: await registerLinked(await pickFiles(true)) });
