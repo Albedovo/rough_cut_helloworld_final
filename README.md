@@ -18,6 +18,8 @@ Needs Node 18+. For the full pipeline also FFmpeg, Python, and the `jianying-cut
 - **Claude Code**: uses Claude Code on this computer (your own Claude subscription, no API key). It also finds the copy bundled with the Claude desktop app. Sign in once: `claude auth login`.
 - **GPT**: uses the OpenAI API. Copy `.env.example` to `.env` and set `OPENAI_API_KEY`.
 
+Under the provider, **Model** picks the model (empty = the tool's own default; for Claude Code: `opus`, `sonnet`, `haiku`). It is saved in `workspace/prefs.json` and shown next to the AI's name.
+
 ## Video metadata
 There are two ways to bring clips in, and they behave differently:
 

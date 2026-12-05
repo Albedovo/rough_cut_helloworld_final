@@ -1,6 +1,6 @@
 # Storage design: where user data lives
 
-Status: branches 1, 2 and 4 are implemented: `workspace/`, `prefs.json`, one folder per project under `projects/<id>/`, automatic clip registration, link or copy import, reconnecting lost clips, cleanup after the final video, reopening the last project, and Continue after an interruption.
+Status: branches 1, 2, 3 and 4 are implemented: `workspace/`, `prefs.json`, one folder per project under `projects/<id>/`, automatic clip registration, link or copy import, reconnecting lost clips, cleanup after the final video, reopening the last project, and Continue after an interruption. The rough cut and chat read the clip list (branch 3).
 
 ## Principle
 
@@ -83,6 +83,13 @@ On startup:
 Writing: the server writes the files (the page only sends requests). Write to a temp file, then rename, so a crash never leaves half a file. Autosave is debounced.
 
 Implemented in branch 4: the open project is `prefs.json` → `project`. The job status is saved in `project.json`; a job still marked running when the page opens is shown as interrupted, with **从中断处继续 / Continue**. Continue (also after an error) skips transcription, footage analysis, the reference video and the AI plan when `transcript.json`, `scenes.json`, `template/scenes.json` or `cutlist.json` is already in the work folder; preview copies were already skipped. Clips that are missing are flagged by the notice bar from branch 2.
+
+## What the AI reads (branch 3)
+
+- The rough-cut prompt lists each clip from `videos.json` as `id | path | length | size | sound | about`.
+- Chat has `get_clips` (the clip list, with `used` for clips on the timeline) and `add_clip` (put part of a clip on the picture track by id). `get_timeline` pieces carry `clip`, the clip's id.
+- The chat rules say to read the clip list instead of asking for paths.
+- `prefs.json` → `models.<provider>` is the model passed to Claude Code (`--model`), Codex (`-m`) or GPT; empty keeps the tool's default.
 
 ## Several projects
 
