@@ -211,7 +211,9 @@
     <div class="wiz-body">
       <section class="wsec"><h4 data-i18n="s_ai"></h4>
         <div class="seg" id="sAi"><button type="button" data-v="codex" data-i18n="ai_codex"></button><button type="button" data-v="claude" data-i18n="ai_claude"></button><button type="button" data-v="gpt" data-i18n="ai_gpt"></button></div>
-        <p class="note" data-i18n="s_aiHint"></p></section>
+        <p class="note" data-i18n="s_aiHint"></p>
+        <div class="fields"><div class="f wide"><label for="sModel" data-i18n="s_model"></label><input id="sModel" type="text" list="sModelList" autocomplete="off" spellcheck="false"><datalist id="sModelList"></datalist></div></div>
+        <p class="note" id="sModelNote"></p></section>
       <section class="wsec"><h4 data-i18n="s_paths"></h4>
         <div class="fields"><div class="f wide"><label for="sSkill" data-i18n="s_skill"></label><input id="sSkill" type="text"></div><div class="f wide"><label for="sPy" data-i18n="s_py"></label><input id="sPy" type="text"></div></div>
         <div class="row"><button class="btn" id="sCheck" type="button" data-i18n="s_check"></button><span class="note" id="sCheckNote"></span></div>

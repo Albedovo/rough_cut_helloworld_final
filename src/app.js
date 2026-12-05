@@ -90,7 +90,7 @@ const L10N = {
     s_title: 'Settings', s_where: 'Where this board is running', env_app: 'Desktop app: it can run the tools on this Mac directly.', env_panel: 'Claude app panel or browser: it cannot run local tools; Claude Code does that part.', env_none: 'Opened outside Claude: local mode only.',
     s_install: 'Install as desktop app', s_installHint: 'Then open it from the Dock; it asks once for full access.',
     s_layout: 'Where Claude sits', lay_in: 'Built into the board', layd_in: 'Recommended. Chat with Claude in the drawer on the left; it edits the timeline directly.', lay_split: 'Side by side in the Claude app', layd_split: 'Claude Code chat on the left, this board on the right. Claude does the local work.', lay_board: 'Board', lay_chat: 'Claude chat',
-    s_ai: 'AI model for the rough cut and chat', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex and Claude Code use the command-line tool you are signed in to on this Mac (your own subscription). GPT uses OPENAI_API_KEY from the .env file (see README).',
+    s_ai: 'AI model for the rough cut and chat', s_model: 'Model', s_modelDef: 'default', s_modelHint_claude: 'Empty = Claude Code’s own default. opus is the strongest and slowest, sonnet is faster, haiku the fastest. A model that needs extra usage credits on your plan stops with a message.', s_modelHint_codex: 'Empty = Codex’s own default (or CODEX_MODEL in .env). Any model name Codex accepts.', s_modelHint_gpt: 'Empty = OPENAI_MODEL in .env, or gpt-5. Any OpenAI model name.', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex and Claude Code use the command-line tool you are signed in to on this Mac (your own subscription). GPT uses OPENAI_API_KEY from the .env file (see README).',
     s_runner: 'Who runs drafts and renders', run_auto: 'Automatic', run_app: 'This app', run_claude: 'Claude Code', s_runnerHint: 'Automatic = this app when installed, otherwise Claude Code.',
     s_paths: 'Paths', s_skill: 'jianying-cut folder', s_py: 'Python', s_check: 'Check setup', s_checkNeedApp: 'Only works in the desktop app', s_fix: 'Fix: ask Claude Code to run setup.sh in the jianying-cut folder',
     ck_py: 'Python environment', ck_skill: 'jianying-cut scripts', ck_ff: 'FFmpeg', ck_jy: 'JianYing (only needed for “To JianYing draft”)', ck_jyNone: 'not installed, that is fine', e_noJianying: 'JianYing was not found. To make a JianYing draft, install JianYing Pro and open it once. Without it, use “Render video” to get the finished video.', ck_found: 'Found jianying-cut at {0}',
@@ -180,7 +180,7 @@ const L10N = {
     s_title: '设置', s_where: '剪辑台现在在哪里运行', env_app: '桌面 App：可以直接运行这台 Mac 上的工具。', env_panel: 'Claude App 面板或浏览器：不能运行本机工具，这部分交给 Claude Code。', env_none: '在 Claude 之外打开：只有本地模式。',
     s_install: '安装为桌面 App', s_installHint: '装好后从程序坞打开，第一次会请求完全访问权限。',
     s_layout: 'Claude 放在哪里', lay_in: '内置在剪辑台', layd_in: '推荐。页面左侧的抽屉里直接和 Claude 对话，它直接改时间线。', lay_split: 'Claude App 里分屏', layd_split: '在 Claude App 左边的对话里说，剪辑台在右边跟着更新。本机的活交给 Claude Code。', lay_board: '剪辑台', lay_chat: 'Claude 对话',
-    s_ai: '粗剪和对话用的 AI', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex 和 Claude Code：用这台 Mac 上已登录的命令行工具，算你自己的订阅。GPT：用 .env 文件里的 OPENAI_API_KEY（见 README）。',
+    s_ai: '粗剪和对话用的 AI', s_model: '模型', s_modelDef: '默认', s_modelHint_claude: '留空 = 用 Claude Code 自己的默认模型。opus 最强也最慢，sonnet 快一些，haiku 最快。需要额外用量额度的模型会直接报错提示。', s_modelHint_codex: '留空 = 用 Codex 自己的默认模型（或 .env 里的 CODEX_MODEL）。可以填 Codex 支持的任何模型名。', s_modelHint_gpt: '留空 = 用 .env 里的 OPENAI_MODEL，没有就是 gpt-5。可以填任何 OpenAI 模型名。', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex 和 Claude Code：用这台 Mac 上已登录的命令行工具，算你自己的订阅。GPT：用 .env 文件里的 OPENAI_API_KEY（见 README）。',
     s_runner: '谁来执行转草稿和出片', run_auto: '自动', run_app: '本机 App', run_claude: 'Claude Code', s_runnerHint: '自动：装成桌面 App 时本机运行，否则交给 Claude Code。',
     s_paths: '路径', s_skill: 'jianying-cut 目录', s_py: 'Python', s_check: '检测环境', s_checkNeedApp: '只能在桌面 App 里检测', s_fix: '修复：让 Claude Code 运行 jianying-cut 目录里的 setup.sh',
     ck_py: 'Python 环境', ck_skill: 'jianying-cut 脚本', ck_ff: 'FFmpeg', ck_jy: '剪映（只有转剪映草稿时才需要）', ck_jyNone: '没装，可以先不装', e_noJianying: '没找到剪映。转剪映草稿需要先安装剪映专业版并打开一次；不用剪映的话，点“直接出片”就能得到成片。', ck_found: '在 {0} 找到了 jianying-cut',
@@ -921,7 +921,10 @@ function saveSet() {
   try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) {}
 }
 const AI_NAME = { codex: 'Codex', claude: 'Claude Code', gpt: 'GPT' };
-const aiName = () => AI_NAME[SET.ai] || 'AI';
+// Model per provider, chosen in Settings; '' = the tool's own default.
+const MODEL_SUGGEST = { claude: ['opus', 'sonnet', 'haiku'], codex: [], gpt: ['gpt-5'] };
+const aiModel = () => ((SET.models || {})[SET.ai] || '');
+const aiName = () => (AI_NAME[SET.ai] || 'AI') + (aiModel() ? ' · ' + aiModel() : '');
 const canLocal = () => !!(st.desk && st.desk.fs && st.desk.childProcess);
 const appMode = () => canLocal();
 const VIDEO_RE = /\.(mp4|mov|m4v|mkv|avi|mts|webm|insv)$/i;
@@ -1427,7 +1430,17 @@ async function openSettings() {
 }
 function renderSettings() {
   document.querySelectorAll('#sAi button').forEach((b) => b.classList.toggle('on', b.dataset.v === SET.ai));
+  const mi = $('#sModel'), dl = $('#sModelList');
+  if (document.activeElement !== mi) mi.value = aiModel();
+  mi.placeholder = tr('s_modelDef');
+  dl.textContent = '';
+  for (const m of MODEL_SUGGEST[SET.ai] || []) { const o = document.createElement('option'); o.value = m; dl.append(o); }
+  $('#sModelNote').textContent = tr('s_modelHint_' + SET.ai);
 }
+$('#sModel').addEventListener('input', () => {
+  SET.models = Object.assign({}, SET.models, { [SET.ai]: $('#sModel').value.trim() });
+  saveSet(); renderJob();
+});
 $('#btnSettings').addEventListener('click', openSettings);
 $('#sClose').addEventListener('click', () => { SET.skillDir = $('#sSkill').value.trim() || SET.skillDir; SET.py = $('#sPy').value.trim() || SET.py; saveSet(); $('#setModal').hidden = true; renderClaude(); });
 $('#sAi').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; SET.ai = b.dataset.v; SET.aiChosen = true; saveSet(); renderSettings(); });
