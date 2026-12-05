@@ -17,6 +17,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const clipList = require('./clips');
 
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 5173);
@@ -27,10 +28,7 @@ const TOKEN = crypto.randomBytes(24).toString('hex');
 const WORKSPACE = path.join(ROOT, 'workspace');
 function ensureWorkspace() {
   for (const d of ['', 'projects/default', '.cache']) fs.mkdirSync(path.join(WORKSPACE, d), { recursive: true });
-  const clips = path.join(WORKSPACE, 'videos.json');
-  if (!fs.existsSync(clips)) { // first run: start from the template
-    try { fs.copyFileSync(path.join(ROOT, 'examples', 'videos.example.json'), clips); } catch (e) { /* no template */ }
-  }
+  if (!fs.existsSync(clipList.FILE)) fs.writeFileSync(clipList.FILE, JSON.stringify({ _note: 'Your clip list. See examples/videos.example.json for the fields.', schemaVersion: 1, videos: [] }, null, 2) + '\n');
 }
 // Only .json files inside workspace/ may be read or written through the page.
 function wsPath(rel) {
