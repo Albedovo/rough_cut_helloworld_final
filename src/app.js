@@ -59,7 +59,7 @@ const L10N = {
     gPrompt: 'Make piece 2 one second shorter,\nthen make the final video again.',
     gClaudeP2: 'When Claude is done, this page updates on its own, and “Change history” on the right shows what it changed.',
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
-    newProj: 'New project', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
+    newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
     w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
     clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
@@ -149,7 +149,7 @@ const L10N = {
     gPrompt: '把第 2 段剪短 1 秒，\n然后重新生成成片。',
     gClaudeP2: 'Claude 改完，这个页面会自己更新，右边的“修改记录”会写上它改了什么。',
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
-    newProj: '新建项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
+    newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
     w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
     clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
@@ -1372,7 +1372,40 @@ $('#wGo').addEventListener('click', async () => {
   wz.media = []; wz.template = null;
   startJob('rough_cut');
 });
-$('#btnNew').addEventListener('click', () => openWiz());
+$('#btnNew').addEventListener('click', () => { $('#projMenu').open = false; openWiz(); });
+// ---------- project menu: every project in workspace/projects/, newest first ----------
+async function renderProjects() {
+  const ol = $('#projList'); ol.textContent = '';
+  $('#btnDup').hidden = !window.lcb || !st.doc; ol.hidden = !window.lcb;
+  if (!window.lcb) return;
+  let list = [];
+  try { list = await window.lcb.projects.list(); } catch (e) { return; }
+  const when = (ms) => new Date(ms).toLocaleString(LANG === 'zh' ? 'zh-CN' : 'en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  for (const p of list) {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'mi' + (p.id === st.project ? ' cur' : '');
+    const t = document.createElement('span'); t.textContent = p.id === st.project && st.doc ? st.doc.title : p.title;
+    const m = document.createElement('small');
+    m.append(when(p.updatedAt) + ' · ' + tr('pj_clips', p.clips) + (p.id === st.project ? ' · ' + tr('pj_now') : ''));
+    const js = p.id === st.project && st.job ? st.job.status : p.job && p.job.status;
+    if (js === 'running' || js === 'interrupted' || js === 'error') { const w = document.createElement('span'); w.className = 'warn'; w.textContent = ' · ' + tr(js === 'error' ? 'pj_err' : 'pj_int'); m.append(w); }
+    b.append(t, m);
+    if (p.id !== st.project) b.onclick = () => { $('#projMenu').open = false; switchProject(p.id); };
+    li.append(b); ol.append(li);
+  }
+  if (list.length < 2) { const li = document.createElement('li'); li.className = 'none'; li.textContent = tr('pj_none'); ol.append(li); }
+}
+$('#projMenu').addEventListener('toggle', () => { if ($('#projMenu').open) { $('#more').open = false; renderProjects(); } });
+document.addEventListener('click', (e) => { if (!e.target.closest('#projMenu')) $('#projMenu').open = false; });
+$('#btnDup').addEventListener('click', async () => {
+  $('#projMenu').open = false;
+  if (jobBusy()) { toast(tr('t_busy')); return; }
+  try {
+    await flushSave();
+    const r = await window.lcb.projects.duplicate(st.project, st.doc.title + ' ' + tr('copySuffix'));
+    await switchProject(r.id);
+  } catch (e) { toast(tr('t_projFail', (e && (e.code || e.message)) || '?')); }
+});
 $('#btnNew2').addEventListener('click', () => openWiz());
 
 // ---------- progress card ----------

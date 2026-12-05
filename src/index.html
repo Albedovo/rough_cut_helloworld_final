@@ -14,7 +14,13 @@
     <div class="brand"><h1 data-i18n="appName">Layered Cut Board</h1><input id="projTitle" class="ptitle" data-i18n-aria="projName" data-i18n-ph="projName"></div>
     <div class="top-actions">
       <span id="sync" class="sync"></span>
-      <button id="btnNew" class="btn" type="button" data-i18n="newProj">New project</button>
+      <details class="more proj" id="projMenu"><summary class="btn" data-i18n="projects">Projects</summary>
+        <div class="menu">
+          <button id="btnNew" class="mi" type="button" data-i18n="newProj">New project</button>
+          <button id="btnDup" class="mi" type="button" data-i18n="dupProj">Duplicate this project</button>
+          <ol class="proj-list" id="projList"></ol>
+        </div>
+      </details>
       <span class="sep-v" aria-hidden="true"></span>
       <button id="btnRender" class="btn primary" type="button" data-i18n="out_render">Render video</button>
       <button id="btnJy" class="btn" type="button" data-i18n="out_jy">To JianYing draft</button>
