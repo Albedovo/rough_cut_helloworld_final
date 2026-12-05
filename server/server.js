@@ -202,22 +202,35 @@ async function api(req, res, route) {
   sendJson(res, 404, { error: 'unknown route' });
 }
 
-// ---- dropped videos: saved into videos/ on this Mac, then played back from there ----
-const VIDEOS = path.join(ROOT, 'videos');
+// ---- dropped videos: copied into workspace/media/ on this Mac, registered in videos.json, played back from there ----
+const MEDIA = clipList.MEDIA;
 const safeName = (n) => path.basename(String(n || 'video')).replace(/[\/\\:*?"<>|\x00-\x1f]/g, '_').slice(0, 180) || 'video';
 
+// A different file with the same name gets "name (2).mp4", so nothing is overwritten.
+async function freeName(dir, name, size) {
+  const ext = path.extname(name), stem = name.slice(0, name.length - ext.length);
+  for (let n = 1; ; n++) {
+    const cand = n === 1 ? name : stem + ' (' + n + ')' + ext;
+    try { const st = await fsp.stat(path.join(dir, cand)); if (size && st.size === size) return { name: cand, same: true }; }
+    catch (e) { return { name: cand, same: false }; }
+  }
+}
 async function upload(req, res, u) {
-  await fsp.mkdir(VIDEOS, { recursive: true });
-  const name = safeName(u.searchParams.get('name'));
+  const template = u.searchParams.get('kind') === 'template'; // a reference video is stored but is not footage
+  const dir = template ? path.join(MEDIA, '_templates') : MEDIA;
+  await fsp.mkdir(dir, { recursive: true });
   const size = Number(req.headers['content-length'] || 0);
-  const dest = path.join(VIDEOS, name);
-  try { // same name and size already here: keep it, skip the copy
-    if (size && (await fsp.stat(dest)).size === size) { req.resume(); req.on('end', () => sendJson(res, 200, { path: dest, name, reused: true })); return; }
-  } catch (e) { /* not there yet */ }
+  const { name, same } = await freeName(dir, safeName(u.searchParams.get('name')), size);
+  const dest = path.join(dir, name);
+  const done = async (extra) => {
+    const clip = template ? null : await clipList.register(dest, 'copy');
+    sendJson(res, 200, { path: dest, name, clip, ...extra });
+  };
+  if (same) { req.resume(); req.on('end', () => done({ reused: true }).catch((e) => sendJson(res, 500, { error: String(e.message) }))); return; } // already copied: skip
   const tmp = dest + '.part';
   const out = fs.createWriteStream(tmp);
   req.pipe(out);
-  out.on('finish', async () => { await fsp.rename(tmp, dest); sendJson(res, 200, { path: dest, name }); });
+  out.on('finish', async () => { try { await fsp.rename(tmp, dest); await done(); } catch (e) { sendJson(res, 500, { error: String(e.message) }); } });
   out.on('error', (e) => sendJson(res, 500, { error: String(e.message) }));
   req.on('aborted', () => { out.destroy(); fsp.rm(tmp, { force: true }).catch(() => {}); });
 }

@@ -152,11 +152,12 @@
   };
 
   // ---------- dropped videos + playback ----------
-  // upload(file, onProgress) copies a dropped file into videos/ and resolves {path, name}.
-  function upload(file, onProgress) {
+  // upload(file, onProgress) copies a dropped file into workspace/media/, adds it to videos.json,
+  // and resolves {path, name, clip}.
+  function upload(file, onProgress, kind) { // kind 'template' = reference video, not footage
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest();
-      x.open('POST', '/api/upload?name=' + encodeURIComponent(file.name));
+      x.open('POST', '/api/upload?name=' + encodeURIComponent(file.name) + (kind ? '&kind=' + encodeURIComponent(kind) : ''));
       x.setRequestHeader('x-lcb-token', TOKEN);
       x.setRequestHeader('content-type', 'application/octet-stream');
       x.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
@@ -171,6 +172,7 @@
     status: () => json('status'),
     provider,
     ws, prefs, ready, savePrefs,
+    workspaceDir: async () => (await json('status')).workspace,
   };
 
   const parts = { sample, desktop, downloads };

@@ -617,7 +617,10 @@ function commit(before, summary, layer) {
   st.rev++; renderAll(); save(); logChange(summary, layer);
 }
 // ---------- local saving: workspace/projects/default/project.json (browser localStorage if there is no server) ----------
-const PROJECT_FILE = 'projects/default/project.json';
+const PROJECT_DIR = 'projects/default';
+const PROJECT_FILE = PROJECT_DIR + '/project.json';
+// Intermediate files (transcript, scene sheets, proxies, layers) live here; out/ inside it holds the finished video.
+const workspaceWork = async () => (await window.lcb.workspaceDir()) + '/' + PROJECT_DIR + '/work';
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 async function saveLocal() {
   if (!window.lcb) { try { localStorage.setItem(LKEY, JSON.stringify(st.doc)); } catch (e) {} setSync('s_local', [], 'warn'); return; }
@@ -1016,7 +1019,7 @@ const STYLE = {
 };
 async function workDir() {
   if (st.setup && st.setup.work) return st.setup.work;
-  return (await home()) + '/Movies/剪辑台/' + slug(st.doc ? st.doc.title : 'project');
+  return window.lcb ? workspaceWork() : (await home()) + '/Movies/剪辑台/' + slug(st.doc ? st.doc.title : 'project');
 }
 async function makeProxies(paths, work) {
   await st.desk.fs.mkdir(work + '/proxy', { recursive: true });
@@ -1114,7 +1117,7 @@ async function roughCutApp() {
   if (!(await fs.exists(py))) throw new Error(tr('e_noPy'));
   if (!(await fs.exists(sk + '/scripts/build_draft.py'))) throw new Error(tr('e_noSkill'));
   const paths = s.media.map((m) => m.path).filter(Boolean);
-  const work = paths[0].replace(/\/[^/]*$/, '') + '/_claude_work/' + slug(s.title);
+  const work = await workspaceWork();
   await fs.mkdir(work, { recursive: true });
   s.work = work; saveSetup(); setJob({ work });
   const S = STYLE[s.style] || STYLE.other, files = paths.map(sh).join(' '), PY = sh(py) + ' ', SC = (n) => sh(sk + '/scripts/' + n) + ' ';
@@ -1191,11 +1194,11 @@ function aiErr(e) {
 const wz = { media: [], style: null, aspect: '9:16', target: 60, template: null };
 st.uploads = [];
 const fmtMB = (b) => (b / 1048576 >= 1024 ? (b / 1073741824).toFixed(1) + ' GB' : Math.max(0.1, b / 1048576).toFixed(1) + ' MB');
-function importFile(f) {
+function importFile(f, kind) {
   const m = { name: f.name, size: f.size, url: URL.createObjectURL(f), path: '', progress: 0, state: 'up' };
   st.urls[f.name] = m.url;
   if (window.lcb) {
-    m.promise = window.lcb.upload(f, (p) => { m.progress = p; renderWiz(); })
+    m.promise = window.lcb.upload(f, (p) => { m.progress = p; renderWiz(); }, kind)
       .then((r) => { m.path = r.path; m.state = 'ok'; renderWiz(); return r.path; })
       .catch((e) => { m.state = 'fail'; renderWiz(); throw e; });
     m.promise.catch(() => {});
@@ -1244,7 +1247,7 @@ $('#wTarget').addEventListener('click', (e) => { const b = e.target.closest('but
 $('#wPickTpl').addEventListener('click', () => $('#wTplFile').click());
 $('#wTplFile').addEventListener('change', (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const m = importFile(f); wz.template = m; renderWiz();
+  const m = importFile(f, 'template'); wz.template = m; renderWiz();
 });
 $('#wCancel').addEventListener('click', () => { $('#wiz').hidden = true; });
 function probeFile(url) {
