@@ -27,6 +27,7 @@
   // Preferences live in workspace/prefs.json; `ready` resolves once they are loaded.
   const prefs = {};
   function provider() { return prefs.ai === 'gpt' || prefs.ai === 'claude' ? prefs.ai : 'codex'; }
+  const model = () => ((prefs.models || {})[provider()] || ''); // '' = the provider's default
   const ws = {
     async read(file) { const r = await json('ws/read', { file }); return r.exists ? r.data : null; },
     async write(file, data) { await json('ws/write', { file, data }); },
@@ -38,7 +39,7 @@
   async function complete(prompt, images, signal) {
     const imgs = [];
     for (const b of images || []) imgs.push({ mime: b.type || 'image/jpeg', b64: await toB64(b) });
-    return (await json('complete', { provider: provider(), prompt, images: imgs }, signal)).text;
+    return (await json('complete', { provider: provider(), model: model(), prompt, images: imgs }, signal)).text;
   }
   function extractJson(text) {
     const t = String(text).trim();
