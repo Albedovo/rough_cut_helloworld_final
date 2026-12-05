@@ -81,13 +81,16 @@ Writing: the server writes the files (the page only sends requests). Write to a 
 - Actions: new, switch, duplicate, export as zip (for backup or moving computers).
 - Users who want version history can run `git init` inside `workspace/` themselves. The tool does not require it.
 
-## Changes this implies (each is its own branch, PR and commit)
+## Work plan: 5 branches
 
-1. `.gitignore`: add `workspace/`; stop tracking `data/videos.json`. Update paths in `CLAUDE.md` and `AGENTS.md`.
-2. Server endpoints to read and write the workspace.
-3. Upload registers the clip automatically (ffprobe), with the link or copy choice.
-4. Board reads `videos.json` for the wizard and AI chat.
-5. Startup resume and "interrupted" job state.
-6. Project switcher.
-7. Clip list panel with editable `about` and `keep`.
-8. AI fills `about` from transcript and frames.
+Each branch is one direction: one PR, several small commits, merged without squashing.
+
+| # | Branch | Contents | Needs |
+|---|---|---|---|
+| 1 | `feat/workspace-storage` | `workspace/` and `examples/`; `.gitignore` adds `workspace/` and stops tracking `data/videos.json`; server read/write endpoints; migrate localStorage into the workspace; update paths in `CLAUDE.md`, `AGENTS.md`, README | none (do first) |
+| 2 | `feat/import-register` | upload runs ffprobe and registers the clip in `workspace/videos.json`; link/copy choice (default link); Relink for missing clips | 1 |
+| 3 | `feat/ai-reads-clips` | wizard and chat read `videos.json` (`id`, `about`, duration); chat summary carries `id`; rule "read the clip list first" | 1 (real data comes from 2) |
+| 4 | `feat/resume-projects` | restore last project on startup; check media; "interrupted" job with Continue; new, switch, duplicate project | 1 |
+| 5 | `feat/clip-library` | clip list panel with editable `about` and `keep`; AI fills `about` from transcript and frames | 3 (data from 2) |
+
+Order: 1 -> 2 -> 3 -> 5. Branch 4 can go anywhere after 1.
