@@ -10,8 +10,9 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - `src/app.js`      the board: timeline, inspector, wizard, jobs, AI chat tools
 - `src/runtime.js`  adapter: AI provider switch (Codex / Claude Code / GPT) and local file/command access
 - `server/server.js` local server (Node, no packages): serves the page, calls the AI, runs FFmpeg/Python
-- `data/`           `videos.json` (clip metadata: path, length, size, `about`), `sample-timeline.json`
-- `server/make-metadata.js` rebuilds `data/videos.json` from `videos/` (keeps hand-written `about`)
+- `workspace/`      the user's own data, never in Git: `videos.json` (clip metadata: path, length, size, `about`), `prefs.json`, `projects/<name>/project.json`
+- `examples/`       templates that ship with the code: `videos.example.json`, `sample-timeline.json`
+- `server/make-metadata.js` rebuilds `workspace/videos.json` from `videos/` (keeps hand-written `about`)
 - `videos/`, `music/` raw media (not in Git)
 - `docs/`           system diagram, notes
 
@@ -19,7 +20,8 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 `node server/server.js` then open http://127.0.0.1:5173
 
 ## Rules
-- Read `data/videos.json` first to learn what each clip is and how long it is; do not probe files or ask for paths.
+- Read `workspace/videos.json` first to learn what each clip is and how long it is; do not probe files or ask for paths.
+- `workspace/` is private to each user. Never commit it, and never put personal data in `examples/`.
 - After adding videos run `node server/make-metadata.js`, then fill in each `about`.
 - Work in small steps: one change, then commit.
 - Never commit `.env` or media files.

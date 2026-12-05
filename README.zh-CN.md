@@ -23,7 +23,7 @@ node server/server.js
 ```bash
 node server/make-metadata.js
 ```
-会生成 `data/videos.json`（路径、时长、大小、帧率、是否有声音）。请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读这个文件，不用再到电脑里找路径。
+会生成 `workspace/videos.json`（路径、时长、大小、帧率、是否有声音）。请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读这个文件，不用再到电脑里找路径。
 
 ## 工作原理
 人 → 浏览器页面（`src/`）→ 本地服务器（`server/server.js`）→ AI（Codex、Claude Code 或 GPT）/ FFmpeg / Python → 时间线 JSON → 剪映草稿或 mp4。
@@ -34,7 +34,8 @@ node server/make-metadata.js
 |---|---|
 | `src/` | 网页：HTML（结构）、CSS（外观）、JS（行为） |
 | `server/` | 本地小服务器（API key 不放在网页里）、元数据脚本 |
-| `data/` | 视频元数据和示例时间线 |
+| `workspace/` | 你自己的数据：素材简介、项目、设置（第一次运行时自动创建，不进 Git） |
+| `examples/` | 模板：示例素材清单和示例时间线 |
 | `videos/`、`music/` | 你的素材（只在你电脑上，不进 Git） |
 | `docs/` | 笔记和系统图 |
 | `skills/`、`.claude-plugin/` | `jianying-cut` Claude 插件（转写、分析画面、生成剪映草稿） |

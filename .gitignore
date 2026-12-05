@@ -1,7 +1,9 @@
 .env
 .DS_Store
 node_modules/
-# large media stays on your computer; list it in data/videos.json instead
+# your own data: videos, clip notes, projects. Never committed.
+workspace/
+# large media stays on your computer; list it in workspace/videos.json instead
 videos/*
 music/*
 out/
