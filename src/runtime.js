@@ -4,7 +4,8 @@
 //   use('sample')    -> AI text/JSON. Provider is "codex", "claude" or "gpt" (Settings -> AI model)
 //   use('desktop')   -> read/write files and run FFmpeg/Python through the local server
 //   use('downloads') -> save a file through the browser
-//   use('db'/'user'/'assets') -> not available here, so the board saves to localStorage
+//   use('db'/'user'/'assets') -> not available here; window.lcb.ws saves to workspace/ instead
+//                                (browser localStorage only if the page is opened without the server)
 //
 // If the page is opened without the server (double-clicking index.html) the token is
 // missing, so no AI and no local tools; the timeline editor still works.
@@ -23,10 +24,15 @@
   const json = async (route, body, signal) => (await post(route, body, signal)).json();
 
   // ---------- AI provider ----------
-  const SKEY = 'cutboard-settings';
-  function provider() {
-    try { const p = JSON.parse(localStorage.getItem(SKEY) || '{}').ai; return p === 'gpt' || p === 'claude' ? p : 'codex'; } catch (e) { return 'codex'; }
-  }
+  // Preferences live in workspace/prefs.json; `ready` resolves once they are loaded.
+  const prefs = {};
+  function provider() { return prefs.ai === 'gpt' || prefs.ai === 'claude' ? prefs.ai : 'codex'; }
+  const ws = {
+    async read(file) { const r = await json('ws/read', { file }); return r.exists ? r.data : null; },
+    async write(file, data) { await json('ws/write', { file, data }); },
+  };
+  const ready = ws.read('prefs.json').then((p) => { Object.assign(prefs, p || {}); }).catch(() => {});
+  const savePrefs = (p) => { Object.assign(prefs, p); return ws.write('prefs.json', prefs); };
   const toB64 = (blob) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
 
   async function complete(prompt, images, signal) {
@@ -164,6 +170,7 @@
     mediaUrl: (p) => '/media?t=' + encodeURIComponent(TOKEN) + '&p=' + encodeURIComponent(p),
     status: () => json('status'),
     provider,
+    ws, prefs, ready, savePrefs,
   };
 
   const parts = { sample, desktop, downloads };

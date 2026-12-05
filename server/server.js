@@ -23,6 +23,28 @@ const PORT = Number(process.env.PORT || 5173);
 const HOST = '127.0.0.1';
 const TOKEN = crypto.randomBytes(24).toString('hex');
 
+// ---- workspace: everything personal lives here and is never committed ----
+const WORKSPACE = path.join(ROOT, 'workspace');
+function ensureWorkspace() {
+  for (const d of ['', 'projects/default', '.cache']) fs.mkdirSync(path.join(WORKSPACE, d), { recursive: true });
+  const clips = path.join(WORKSPACE, 'videos.json');
+  if (!fs.existsSync(clips)) { // first run: start from the template
+    try { fs.copyFileSync(path.join(ROOT, 'examples', 'videos.example.json'), clips); } catch (e) { /* no template */ }
+  }
+}
+// Only .json files inside workspace/ may be read or written through the page.
+function wsPath(rel) {
+  const file = path.resolve(WORKSPACE, String(rel || ''));
+  if (!file.startsWith(WORKSPACE + path.sep) || path.extname(file) !== '.json') throw Object.assign(new Error('bad workspace path'), { code: 'bad_path' });
+  return file;
+}
+async function wsWrite(file, text) { // write to a temp file, then rename: a crash never leaves half a file
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  const tmp = file + '.tmp';
+  await fsp.writeFile(tmp, text);
+  await fsp.rename(tmp, file);
+}
+
 // ---- tiny .env reader (OPENAI_API_KEY, OPENAI_MODEL, CODEX_MODEL) ----
 try {
   for (const line of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')) {
@@ -138,7 +160,7 @@ async function api(req, res, route) {
   const body = raw.length && req.headers['content-type'] !== 'application/octet-stream' ? JSON.parse(raw.toString('utf8')) : {};
 
   if (route === 'status') {
-    return sendJson(res, 200, { codex: !!(await which('codex')), claude: !!(await claudeBin()), gpt: !!process.env.OPENAI_API_KEY, gptModel: process.env.OPENAI_MODEL || 'gpt-5', home: os.homedir(), root: ROOT });
+    return sendJson(res, 200, { codex: !!(await which('codex')), claude: !!(await claudeBin()), gpt: !!process.env.OPENAI_API_KEY, gptModel: process.env.OPENAI_MODEL || 'gpt-5', home: os.homedir(), root: ROOT, workspace: WORKSPACE });
   }
   if (route === 'complete') {
     const images = Array.isArray(body.images) ? body.images : [];
@@ -146,6 +168,11 @@ async function api(req, res, route) {
     const text = await ask(String(body.prompt || ''), images);
     return sendJson(res, 200, { text });
   }
+  if (route === 'ws/read') {
+    try { return sendJson(res, 200, { exists: true, data: JSON.parse(await fsp.readFile(wsPath(body.file), 'utf8')) }); }
+    catch (e) { if (e.code === 'ENOENT') return sendJson(res, 200, { exists: false }); throw e; }
+  }
+  if (route === 'ws/write') { await wsWrite(wsPath(body.file), JSON.stringify(body.data, null, 2) + '\n'); return sendJson(res, 200, {}); }
   if (route === 'fs/read') { const b = await fsp.readFile(body.path); return send(res, 200, b, 'application/octet-stream'); }
   if (route === 'fs/readdir') {
     const ents = await fsp.readdir(body.path, { withFileTypes: true });
@@ -246,4 +273,4 @@ http.createServer(async (req, res) => {
     if (!res.headersSent) sendJson(res, 500, { error: String(e && e.message), code: e && e.code });
     else res.end();
   }
-}).listen(PORT, HOST, () => console.log('Layered Cut Board: http://' + HOST + ':' + PORT));
+}).listen(PORT, HOST, () => { ensureWorkspace(); console.log('Layered Cut Board: http://' + HOST + ':' + PORT); });
