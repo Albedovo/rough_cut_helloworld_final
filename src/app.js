@@ -61,6 +61,7 @@ const L10N = {
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
     newProj: 'New project', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
     w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
+    miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
     w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
     st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
@@ -149,6 +150,7 @@ const L10N = {
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
     newProj: '新建项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
     w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
+    miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
     w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
     st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
@@ -1226,6 +1228,43 @@ $('#wLink').addEventListener('click', async () => {
   try { for (const c of await window.lcb.clips.link()) addLinked(c); $('#wErr').textContent = ''; renderWiz(); }
   catch (e) { $('#wErr').textContent = tr('w_errPick', (e && (e.code || e.message)) || '?'); }
 });
+// ---------- clips whose files are gone: tell the person, and let them point at the new location ----------
+st.missing = [];
+async function checkClips() {
+  if (!window.lcb) return;
+  try { st.missing = (await window.lcb.clips.list()).filter((c) => c.missing); } catch (e) { st.missing = []; }
+  renderMissing();
+}
+function renderMissing() {
+  $('#missBar').hidden = !st.missing.length;
+  $('#missMsg').textContent = tr('miss_msg', st.missing.length);
+  const ul = $('#missList'); ul.textContent = '';
+  st.missing.forEach((c) => {
+    const li = document.createElement('li');
+    const nm = document.createElement('code'); nm.textContent = base(c.abs); nm.title = c.abs;
+    const where = document.createElement('span'); where.className = 'fpath'; where.textContent = c.abs.replace(/\/[^/]*$/, ''); where.title = c.abs;
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = tr('miss_btn');
+    b.onclick = () => relinkClip(c);
+    li.append(nm, where, b); ul.append(li);
+  });
+}
+function swapPath(from, to) { // the timeline and the new-project setup point at the new file
+  let hit = false;
+  if (st.doc) for (const it of [...st.doc.video, ...st.doc.audio]) if (it.file === from) { it.file = to; hit = true; }
+  if (st.setup && st.setup.media) for (const m of st.setup.media) if (m.path === from) { m.path = to; hit = true; }
+  if (hit) { save(); saveSetup(); renderAll(); bindLocalMedia(); }
+}
+async function relinkClip(c) {
+  try {
+    const n = await window.lcb.clips.relink(c.id);
+    if (!n) return; // cancelled
+    swapPath(c.abs, n.abs);
+    st.missing = st.missing.filter((x) => x.id !== c.id); renderMissing();
+    if (!st.missing.length) $('#missModal').hidden = true;
+  } catch (e) { toast(tr('miss_fail', (e && (e.code || e.message)) || '?')); }
+}
+$('#missBtn').addEventListener('click', () => { renderMissing(); $('#missModal').hidden = false; });
+$('#missClose').addEventListener('click', () => { $('#missModal').hidden = true; });
 function openWiz(files) {
   $('#wRunner').textContent = (window.lcb ? tr('w_ai', aiName()) : tr('w_noServer')) + (st.doc && st.doc.video.length ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
@@ -1537,7 +1576,7 @@ async function boot() {
   renderClaude(); renderJob();
   st.user = user;
   if (user) { try { st.uid = await user.id(); } catch (e) {} }
-  if (!db) { localMode(); return; }
+  if (!db) { localMode(); checkClips(); return; }
   st.db = db; st.mode = 'db'; setSync('s_reading');
   let got = false;
   const timer = setTimeout(() => { if (!got) localMode('s_slow'); }, 10000);
