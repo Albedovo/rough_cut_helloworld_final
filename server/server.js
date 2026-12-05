@@ -247,6 +247,45 @@ async function cleanup(project, confirm) {
   return { ...out, deleted: true };
 }
 
+// ---- projects: one folder per project under workspace/projects/<id>/ ----
+// The id is the folder name (letters, digits, - and _ only); the title lives in project.json.
+const PROJECTS = path.join(WORKSPACE, 'projects');
+const projId = (id) => { const s = String(id || ''); if (!/^[A-Za-z0-9_-]{1,64}$/.test(s)) throw Object.assign(new Error('bad project id'), { code: 'bad_project' }); return s; };
+async function readProject(id) { try { return JSON.parse(await fsp.readFile(path.join(PROJECTS, id, 'project.json'), 'utf8')); } catch (e) { return null; } }
+async function listProjects() {
+  const out = [];
+  let names = [];
+  try { names = await fsp.readdir(PROJECTS); } catch (e) { /* no projects yet */ }
+  for (const id of names) {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) continue;
+    const file = path.join(PROJECTS, id, 'project.json');
+    let st; try { st = await fsp.stat(file); } catch (e) { continue; }
+    const p = await readProject(id) || {};
+    const t = p.timeline || {};
+    out.push({ id, title: p.title || t.title || id, updatedAt: st.mtimeMs, createdAt: p.createdAt || null, clips: Array.isArray(t.video) ? t.video.length : 0, job: p.job ? { action: p.job.action, status: p.job.status } : null });
+  }
+  return out.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+// A new id from the date, e.g. 2026-12-05_1830, with -2, -3 ... if that folder exists.
+async function newProjectId() {
+  const d = new Date(), z = (n) => String(n).padStart(2, '0');
+  const stem = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes());
+  for (let n = 1; ; n++) { const id = n === 1 ? stem : stem + '-' + n; if (!fs.existsSync(path.join(PROJECTS, id))) return id; }
+}
+async function createProject(title, from) {
+  const id = await newProjectId();
+  const now = Date.now();
+  let data = { schemaVersion: 1, title: String(title || '').slice(0, 200) || id, createdAt: now, timeline: null, setup: null, job: null };
+  if (from) { // duplicate: same timeline and settings, its own empty work folder; jobs are not copied
+    const src = await readProject(projId(from));
+    if (!src) throw Object.assign(new Error('project not found'), { code: 'no_project' });
+    data = { ...src, title: data.title, createdAt: now, job: null, setup: src.setup ? { ...src.setup, work: null } : null };
+    if (data.timeline) data.timeline = { ...data.timeline, title: data.title };
+  }
+  await wsWrite(path.join(PROJECTS, id, 'project.json'), JSON.stringify(data, null, 2) + '\n');
+  return { id, title: data.title };
+}
+
 // ---- request handlers ---------------------------------------------------
 async function api(req, res, route) {
   const raw = await readBody(req);
@@ -267,6 +306,8 @@ async function api(req, res, route) {
   }
   if (route === 'ws/write') { await wsWrite(wsPath(body.file), JSON.stringify(body.data, null, 2) + '\n'); return sendJson(res, 200, {}); }
   if (route === 'workspace/cleanup') return sendJson(res, 200, await cleanup(body.project, body.confirm === true));
+  if (route === 'projects/list') return sendJson(res, 200, { projects: await listProjects() });
+  if (route === 'projects/create') return sendJson(res, 200, await createProject(body.title, body.from ? projId(body.from) : null));
   if (route === 'clips/list') return sendJson(res, 200, { clips: await clipList.list() });
   if (route === 'clips/register') return sendJson(res, 200, { clips: await registerLinked(Array.isArray(body.paths) ? body.paths : []) });
   if (route === 'clips/link') return sendJson(res, 200, { clips: await registerLinked(await pickFiles(true)) });

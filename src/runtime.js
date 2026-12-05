@@ -173,7 +173,12 @@
     provider,
     ws, prefs, ready, savePrefs,
     workspaceDir: async () => (await json('status')).workspace,
-    cleanup: async (confirm) => json('workspace/cleanup', { confirm: !!confirm }), // preview what would go, or delete it
+    cleanup: async (confirm, project) => json('workspace/cleanup', { confirm: !!confirm, project }), // preview what would go, or delete it
+    projects: {
+      list: async () => (await json('projects/list')).projects,
+      create: async (title) => json('projects/create', { title }),          // -> { id, title }
+      duplicate: async (from, title) => json('projects/create', { from, title }),
+    },
     clips: {
       list: async () => (await json('clips/list')).clips,
       link: async () => (await json('clips/link')).clips,       // opens the file dialog; clips = what was chosen ([] if cancelled)
