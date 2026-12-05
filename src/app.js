@@ -26,7 +26,7 @@ const L10N = {
     c_noVideo: '# The picture layer has no clips', c_noText: '# The text layer is empty', c_noAudio: '# The sound layer has no clips',
     c_text: '# The text layer needs no FFmpeg. Click “Save text as pictures” on the Text card and unzip\n# text-layer.zip into your project folder. You get these transparent PNGs (same as the preview).\n# Final overlays them at their times.',
     c_head: '# Run in your project folder. Only the layers that changed.', c_textTodo: '# Text layer changed: click “Save text as pictures” on the page and unzip it into the project folder.',
-    s_local: 'Local mode · this browser only', s_reading: 'Reading the shared timeline…', s_synced: 'Synced · everyone sees the same timeline', s_saving: 'Saving…',
+    s_local: 'Local mode · this browser only', s_ws: 'Saved in workspace/ on this computer', s_reading: 'Reading the shared timeline…', s_synced: 'Synced · everyone sees the same timeline', s_saving: 'Saving…',
     s_failed: 'Not saved: {0} (your edits are still on this page)', s_none: 'Connected · no timeline yet', s_slow: 'Shared data did not answer; using local mode', s_readFail: 'Could not read shared data ({0}); using local mode',
     e_loading: 'Reading the timeline…', e_loadingP: 'The shared timeline will show up here.', e_noneT: 'No timeline yet', e_noneP: 'Drop videos onto this page, or click “New project”. You can also start from the example.',
     k_video: 'Video piece', k_text: 'Text', k_audio: 'Sound piece', k_project: 'Project settings',
@@ -113,7 +113,7 @@ const L10N = {
     c_noVideo: '# 画面层没有片段', c_noText: '# 文字层没有内容', c_noAudio: '# 声音层没有片段',
     c_text: '# 文字层不需要 FFmpeg：点“文字”卡片上的“把文字存成图片”，\n# 把 text-layer.zip 解压到项目文件夹，会得到下面这些透明 PNG（和预览里一样）。\n# 合成时按时间把它们叠到画面上。',
     c_head: '# 在项目文件夹里运行。只包含需要重渲的层。', c_textTodo: '# 文字层有改动：先在页面上点“把文字存成图片”，解压到项目文件夹。',
-    s_local: '本地模式 · 只在这个浏览器', s_reading: '读取共享时间线…', s_synced: '已同步 · 打开页面的人看到同一份', s_saving: '保存中…',
+    s_local: '本地模式 · 只在这个浏览器', s_ws: '已保存到工作区（这台电脑）', s_reading: '读取共享时间线…', s_synced: '已同步 · 打开页面的人看到同一份', s_saving: '保存中…',
     s_failed: '没存上：{0}（改动还在这页上）', s_none: '已连接 · 还没有时间线', s_slow: '共享数据没有响应，先用本地模式', s_readFail: '读不到共享数据（{0}），先用本地模式',
     e_loading: '正在读取时间线…', e_loadingP: '共享的时间线会在这里出现。', e_noneT: '还没有时间线', e_noneP: '把视频拖到这个页面上，或者点“新建项目”。也可以先从示例开始看看。',
     k_video: '画面片段', k_text: '文字', k_audio: '声音片段', k_project: '项目设置',
@@ -616,13 +616,26 @@ function commit(before, summary, layer) {
   st.undo.push(before); if (st.undo.length > 80) st.undo.shift();
   st.rev++; renderAll(); save(); logChange(summary, layer);
 }
+// ---------- local saving: workspace/projects/default/project.json (browser localStorage if there is no server) ----------
+const PROJECT_FILE = 'projects/default/project.json';
+const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+async function saveLocal() {
+  if (!window.lcb) { try { localStorage.setItem(LKEY, JSON.stringify(st.doc)); } catch (e) {} setSync('s_local', [], 'warn'); return; }
+  st.wsPending = true; if (st.wsWriting) return; st.wsWriting = true; setSync('s_saving');
+  while (st.wsPending) { // edits that arrive during a write are saved right after it
+    st.wsPending = false;
+    try { await window.lcb.ws.write(PROJECT_FILE, { schemaVersion: 1, timeline: st.doc, setup: st.setup || null }); setSync('s_ws', [], 'ok'); }
+    catch (e) { setSync('s_failed', [(e && (e.code || e.message)) || '?'], 'warn'); }
+  }
+  st.wsWriting = false;
+}
 function logChange(summary, layer, actor) {
   const c = { at: Date.now(), actor: actor || 'person', uid: st.uid || null, layer: layer || 'all', summary };
   if (st.db) st.db.collection('changes').add(c).catch(() => {});
   else { st.changes.unshift(c); st.changes = st.changes.slice(0, 30); renderLog(); }
 }
 async function save() {
-  if (!st.db) { try { localStorage.setItem(LKEY, JSON.stringify(st.doc)); } catch (e) {} setSync('s_local', [], 'warn'); return; }
+  if (!st.db) { saveLocal(); return; }
   st.pending = true; if (st.writing) return; st.writing = true; setSync('s_saving');
   while (st.pending) {
     st.pending = false;
@@ -778,7 +791,7 @@ $('#modalOk').addEventListener('click', () => {
 });
 $('#modalDl').addEventListener('click', async () => { try { await saveFile('timeline.json', $('#modalText').value); } catch (err) { $('#modalErr').textContent = tr('t_noDl', err.code || err.message || tr('t_cancelled')); } });
 $('#jsonIn').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { $('#modalText').value = t; importText(t); }); e.target.value = ''; });
-$('#btnSample').addEventListener('click', async () => { try { const r = await fetch('data/sample-timeline.json'); setDoc(await r.json(), tr('l_sample')); } catch (e) { toast(tr('t_sampleFail')); setDoc({ title: tr('untitled') }, tr('l_blank')); } });
+$('#btnSample').addEventListener('click', async () => { try { const r = await fetch('examples/sample-timeline.json'); setDoc(await r.json(), tr('l_sample')); } catch (e) { toast(tr('t_sampleFail')); setDoc({ title: tr('untitled') }, tr('l_blank')); } });
 $('#btnBlank').addEventListener('click', () => setDoc({ title: tr('untitled') }, tr('l_blank')));
 $('#projTitle').addEventListener('change', (e) => { if (!st.doc) return; const before = JSON.stringify(st.doc); st.doc.title = e.target.value.trim() || tr('untitled'); commit(before, tr('l_rename', st.doc.title), 'all'); });
 
@@ -886,9 +899,13 @@ window.addEventListener('drop', (e) => {
 // ---------- settings (per viewer, this computer) ----------
 const ARTIFACT_URL = location.origin; // this board, served by server/server.js
 const SKEY = 'cutboard-settings';
+// With the server, settings live in workspace/prefs.json (loaded in boot); without it, in localStorage.
 const SET = Object.assign({ ai: 'codex', runner: 'auto', claudeWhere: 'inside', skillDir: '~/.claude/skills/jianying-cut', py: '~/.local/share/jianying-cut/venv/bin/python' },
-  (() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } })());
-function saveSet() { try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) {} }
+  window.lcb ? {} : (() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } })());
+function saveSet() {
+  if (window.lcb) { window.lcb.savePrefs(SET).catch(() => {}); return; }
+  try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) {}
+}
 const AI_NAME = { codex: 'Codex', claude: 'Claude Code', gpt: 'GPT' };
 const aiName = () => AI_NAME[SET.ai] || 'AI';
 const canLocal = () => !!(st.desk && st.desk.fs && st.desk.childProcess);
@@ -975,6 +992,7 @@ function renderJob() {
 setInterval(() => { if (st.job && st.job.status === 'running') renderJob(); }, 1000);
 async function saveSetup() {
   if (st.db && st.setup) { try { await st.db.doc('project/setup').set(clone(st.setup)); } catch (e) {} }
+  else if (window.lcb) { saveLocal(); }
   else { try { localStorage.setItem('cutboard-setup', JSON.stringify(st.setup)); } catch (e) {} }
 }
 async function startJob(action) {
@@ -1462,9 +1480,18 @@ async function localMode(key, args) {
   st.mode = 'local'; st.db = null;
   setSync(key || 's_local', args, 'warn');
   let d = null;
-  try { const s = localStorage.getItem(LKEY); if (s) d = JSON.parse(s); } catch (e) {}
-  if (!d) { try { d = await (await fetch('data/sample-timeline.json')).json(); } catch (e) { d = {}; } }
-  st.doc = normalize(d); renderAll();
+  if (window.lcb) {
+    let p = null;
+    try { p = await window.lcb.ws.read(PROJECT_FILE); } catch (e) { /* treated as no project yet */ }
+    if (!p) { // first run with the workspace: bring over what an older version kept in this browser
+      const draft = lsGet(LKEY), setup = lsGet('cutboard-setup');
+      if (draft || setup) p = { schemaVersion: 1, timeline: draft, setup };
+    }
+    if (p) { d = p.timeline; if (p.setup && !st.setup) st.setup = p.setup; }
+  } else { d = lsGet(LKEY); if (!st.setup) st.setup = lsGet('cutboard-setup'); }
+  if (!d) { try { d = await (await fetch('examples/sample-timeline.json')).json(); } catch (e) { d = {}; } }
+  st.doc = normalize(d); renderAll(); renderJob();
+  if (window.lcb) setSync('s_ws', [], 'ok');
   bindLocalMedia();
 }
 async function boot() {
@@ -1477,11 +1504,17 @@ async function boot() {
   try { st.desk = C && C.use ? await C.use('desktop') : null; } catch (e) { st.desk = null; }
   try { st.sample = C && C.use ? await C.use('sample') : null; } catch (e) { st.sample = null; }
   try { st.assets = C && C.use ? await C.use('assets') : null; } catch (e) { st.assets = null; }
+  if (window.lcb) { // load settings from workspace/prefs.json; migrate the old browser copy once
+    await window.lcb.ready;
+    const saved = window.lcb.prefs;
+    if (Object.keys(saved).length) Object.assign(SET, saved);
+    else { const old = lsGet(SKEY); if (old) { Object.assign(SET, old); saveSet(); } }
+  }
   if (window.lcb && !SET.aiChosen) { // first run: use an AI that is installed on this Mac
     try { const s = await window.lcb.status(); SET.ai = s.claude ? 'claude' : s.codex ? 'codex' : s.gpt ? 'gpt' : SET.ai; saveSet(); } catch (e) {}
   }
   if (st.sample) { try { st.sLim = await st.sample.limits(); } catch (e) { st.sLim = null; } }
-  try { const su = JSON.parse(localStorage.getItem('cutboard-setup') || 'null'); if (su && !st.setup) st.setup = su; } catch (e) {}
+  if (!window.lcb) { const su = lsGet('cutboard-setup'); if (su && !st.setup) st.setup = su; }
   if (st.desk && st.desk.app && st.desk.fs) st.desk.app.dock.setIcon(drawIcon()).catch(() => {});
   renderClaude(); renderJob();
   st.user = user;
