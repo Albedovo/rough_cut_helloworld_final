@@ -18,6 +18,8 @@ node server/server.js
 - **Claude Code**：使用本机的 Claude Code，算你自己的 Claude 订阅，不需要 API key。也能找到 Claude 桌面 App 自带的那份。第一次先登录：`claude auth login`。
 - **GPT**：使用 OpenAI API。把 `.env.example` 复制成 `.env`，填入 `OPENAI_API_KEY`。
 
+在 AI 下面的「模型」里可以选模型（留空 = 用工具自己的默认模型；Claude Code 可填 `opus`、`sonnet`、`haiku`）。保存在 `workspace/prefs.json`，AI 名字旁边会显示当前模型。
+
 ## 视频元数据
 导入视频有两种方式，行为不同：
 
