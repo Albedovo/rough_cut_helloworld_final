@@ -224,16 +224,32 @@ async function sizeOf(p) {
   for (const name of await fsp.readdir(p)) n += await sizeOf(path.join(p, name));
   return n;
 }
+// Files a project uses: timeline clips and sounds, the wizard's clips and reference video.
+function projectFiles(p) {
+  const t = (p && p.timeline) || {}, su = (p && p.setup) || {}, out = new Set();
+  const add = (f) => { if (typeof f === 'string' && path.isAbsolute(f)) out.add(path.resolve(f)); };
+  for (const it of [...(t.video || []), ...(t.audio || [])]) add(it && it.file);
+  for (const m of su.media || []) add(m && m.path);
+  if (su.template) add(su.template.path);
+  return out;
+}
+// Only what this project alone uses is offered: a copied clip or reference video that another
+// project still needs is kept.
 async function cleanup(project, confirm) {
-  const proj = String(project || 'default').replace(/[^A-Za-z0-9_-]/g, '') || 'default';
-  const work = path.join(clipList.WORKSPACE, 'projects', proj, 'work');
+  const proj = /^[A-Za-z0-9_-]{1,64}$/.test(String(project || '')) ? String(project) : 'default';
+  const work = path.join(PROJECTS, proj, 'work');
+  const mine = projectFiles(await readProject(proj)), others = new Set();
+  for (const p of await listProjects()) if (p.id !== proj) for (const f of projectFiles(await readProject(p.id))) others.add(f);
+  const onlyMine = (f) => mine.has(path.resolve(f)) && !others.has(path.resolve(f));
   const copies = [];
   for (const c of await clipList.list()) {
-    if (c.mode !== 'copy' || c.missing || !c.abs.startsWith(clipList.MEDIA + path.sep)) continue;
+    if (c.mode !== 'copy' || c.missing || !c.abs.startsWith(clipList.MEDIA + path.sep) || !onlyMine(c.abs)) continue;
     copies.push({ id: c.id, name: path.basename(c.abs), file: c.abs, bytes: await sizeOf(c.abs) });
   }
-  const tpl = path.join(clipList.MEDIA, '_templates');
-  const tplBytes = await sizeOf(tpl);
+  const tplDir = path.join(clipList.MEDIA, '_templates') + path.sep;
+  const tpls = [...mine].filter((f) => f.startsWith(tplDir) && onlyMine(f) && fs.existsSync(f));
+  let tplBytes = 0;
+  for (const f of tpls) tplBytes += await sizeOf(f);
   const items = [];
   try { for (const n of await fsp.readdir(work)) if (n !== 'out') items.push(path.join(work, n)); } catch (e) { /* no work folder yet */ }
   let workBytes = 0;
@@ -241,7 +257,7 @@ async function cleanup(project, confirm) {
   const out = { clips: copies.map(({ id, name, bytes }) => ({ id, name, bytes })), referenceBytes: tplBytes, workBytes, totalBytes: copies.reduce((s, c) => s + c.bytes, 0) + tplBytes + workBytes, keep: path.join(work, 'out') };
   if (!confirm) return out;
   for (const c of copies) await fsp.rm(c.file, { force: true });
-  await fsp.rm(tpl, { recursive: true, force: true });
+  for (const f of tpls) await fsp.rm(f, { force: true });
   for (const it of items) await fsp.rm(it, { recursive: true, force: true });
   await clipList.markCleaned(copies.map((c) => c.id));
   return { ...out, deleted: true };
