@@ -1,6 +1,6 @@
 # Storage design: where user data lives
 
-Status: branches 1 and 2 are implemented: `workspace/`, `prefs.json`, `projects/default/project.json`, automatic clip registration, link or copy import, reconnecting lost clips, and cleanup after the final video.
+Status: branches 1, 2 and 4 are implemented: `workspace/`, `prefs.json`, one folder per project under `projects/<id>/`, automatic clip registration, link or copy import, reconnecting lost clips, cleanup after the final video, reopening the last project, and Continue after an interruption.
 
 ## Principle
 
@@ -21,7 +21,7 @@ workspace/                    (gitignored, created on first run)
                               (display language and panel state stay in the browser)
   media/                      clips copied in by drag and drop (reference videos in media/_templates/)
   projects/<name>/
-    project.json              timeline + wizard settings
+    project.json              title, timeline, wizard settings, last job status
     chat.json                 chat history (optional)
   projects/<name>/work/       transcript, scene sheets, proxies, layers; out/ holds the finished video
   .cache/                     reserved for later
@@ -82,11 +82,16 @@ On startup:
 
 Writing: the server writes the files (the page only sends requests). Write to a temp file, then rename, so a crash never leaves half a file. Autosave is debounced.
 
+Implemented in branch 4: the open project is `prefs.json` → `project`. The job status is saved in `project.json`; a job still marked running when the page opens is shown as interrupted, with **从中断处继续 / Continue**. Continue (also after an error) skips transcription, footage analysis, the reference video and the AI plan when `transcript.json`, `scenes.json`, `template/scenes.json` or `cutlist.json` is already in the work folder; preview copies were already skipped. Clips that are missing are flagged by the notice bar from branch 2.
+
 ## Several projects
 
-- One folder per project under `workspace/projects/`.
+- One folder per project under `workspace/projects/`. The folder name is the id, made from the date (`2026-12-05_1830`, then `-2`, `-3`); the title is in `project.json`. The first project is `default`.
 - All projects share `videos.json`.
-- Actions: new, switch, duplicate, export as zip (for backup or moving computers).
+- Every rough cut from the wizard is a new project; the one that was open stays as it was.
+- The **项目 / Projects** menu lists projects newest first (updated time, clip count, interrupted or stopped) and has New project and Duplicate this project. A duplicate copies the timeline and settings, not the work folder or the job.
+- Cleanup after the final video only offers copied clips and the reference video that no other project uses.
+- Not yet: export as zip (for backup or moving computers), rename by folder, delete a project.
 - Users who want version history can run `git init` inside `workspace/` themselves. The tool does not require it.
 
 ## Work plan: 5 branches
