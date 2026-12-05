@@ -1,3 +1,4 @@
+[hidden] { display:none !important }
 /* Layout: an editing bench. Pipeline of layers on top, viewer + inspector in the middle, multi-track timeline, then the guide. */
 :root {
   --bg:#F3F1EA; --panel:#FFFFFF; --panel2:#EAE7DE; --fg:#1C2433; --muted:#5B6474; --line:#D8D3C8;
@@ -214,3 +215,56 @@ body:not(.drawer-open) .app { padding-left:max(44px, env(safe-area-inset-left, 0
 @media (min-width: 1100px) { body.drawer-open .app { padding-left:calc(min(380px, 92vw) + 16px) } }
 @media (prefers-reduced-motion: reduce) { .drawer { transition:none } }
 .checks li .ok { color:var(--main) } .checks li .no { color:#C2412D }
+
+/* ---- new project: drop zone + import list ---- */
+.drop { display:grid; gap:6px; place-items:center; text-align:center; border:2px dashed var(--line); border-radius:14px; padding:34px 16px; cursor:pointer; background:var(--panel2); transition:border-color .15s, background .15s }
+.drop b { font-family:var(--display); font-weight:500; font-size:18px }
+.drop span { font-size:13px; color:var(--muted); max-width:46ch }
+.drop:hover, .drop.over { border-color:var(--main); background:var(--main-soft) }
+.drop.has { padding:16px }
+.flist li { position:relative; overflow:hidden; display:flex; gap:10px; align-items:center }
+.flist .fmeta { font-size:12px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums }
+.flist .fbar { position:absolute; left:0; bottom:0; height:3px; width:calc(var(--p, 0) * 100%); background:var(--main); transition:width .2s }
+.flist .fbar.s-fail { background:#C2412D; width:100% }
+
+/* ---- page-wide drop hint ---- */
+.drop-hint { position:fixed; inset:12px; z-index:70; border:3px dashed var(--main); border-radius:20px; background:color-mix(in srgb, var(--bg) 80%, transparent); display:grid; place-items:center; pointer-events:none }
+.drop-hint b { font-family:var(--display); font-size:26px; font-weight:600; color:var(--main) }
+
+/* ---- progress card ---- */
+.prog { display:grid; gap:10px; border-left:4px solid var(--accent); border-top-left-radius:0; border-bottom-left-radius:0 }
+.prog.s-done { border-left-color:var(--main) } .prog.s-error { border-left-color:#C2412D }
+.prog-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px }
+.prog-head b { font-family:var(--display); font-weight:500; font-size:17px }
+.prog-time { font-family:var(--mono); font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums }
+.prog-steps { list-style:none; margin:0; padding:0; display:grid; gap:6px }
+.ps { display:grid; grid-template-columns:20px 1fr; column-gap:8px; align-items:center; font-size:13px; color:var(--muted) }
+.ps small { grid-column:2; font-size:11.5px; color:var(--muted); line-height:1.4 }
+.ps-ic { width:18px; height:18px; border-radius:50%; border:1.5px solid var(--line); display:grid; place-items:center; font-size:11px; font-weight:700 }
+.ps-done { color:var(--fg) } .ps-done .ps-ic { background:var(--main); border-color:var(--main); color:var(--panel) }
+.ps-now { color:var(--fg); font-weight:600 } .ps-now .ps-ic { border-color:var(--accent); border-top-color:transparent; animation:spin .9s linear infinite }
+.ps-err { color:#C2412D; font-weight:600 } .ps-err .ps-ic { background:#C2412D; border-color:#C2412D; color:#fff }
+.prog-msg { margin:0; font-size:12.5px; line-height:1.5; color:var(--fg); word-break:break-word }
+.prog-msg:empty { display:none }
+.prog-foot { display:flex; gap:6px; flex-wrap:wrap }
+.prog pre { margin:0; max-height:160px; overflow:auto; background:var(--panel2); border-radius:8px; padding:8px; font-family:var(--mono); font-size:11px; white-space:pre-wrap }
+.busy-badge { position:absolute; left:10px; top:10px; display:flex; gap:8px; align-items:center; background:rgba(0,0,0,.6); color:#fff; font-size:12px; padding:5px 10px; border-radius:999px }
+.spin { width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; animation:spin .9s linear infinite }
+@keyframes spin { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .ps-now .ps-ic, .spin { animation:none } }
+
+/* ---- header: separators, More menu ---- */
+.sep-v { width:1px; height:22px; background:var(--line); margin:0 2px }
+.more { position:relative }
+.more > summary { list-style:none }
+.more > summary::-webkit-details-marker { display:none }
+.more .menu { position:absolute; right:0; top:calc(100% + 6px); z-index:40; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; display:grid; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,.18) }
+.mi { display:block; text-align:left; border:none; background:none; padding:8px 10px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--fg) }
+.mi:hover { background:var(--panel2) }
+
+/* ---- advanced section ---- */
+.adv { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 14px }
+.adv > summary { cursor:pointer; font-size:13px; color:var(--muted) }
+.adv[open] > summary { margin-bottom:10px }
+.adv[open] { display:grid; gap:12px }
+.lc-cmd { margin:10px 0 0; background:var(--panel2); border-radius:8px; padding:10px; font-family:var(--mono); font-size:12px; white-space:pre-wrap; word-break:break-all; user-select:all }

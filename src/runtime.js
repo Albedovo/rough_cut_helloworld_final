@@ -145,6 +145,27 @@
     },
   };
 
+  // ---------- dropped videos + playback ----------
+  // upload(file, onProgress) copies a dropped file into videos/ and resolves {path, name}.
+  function upload(file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/api/upload?name=' + encodeURIComponent(file.name));
+      x.setRequestHeader('x-lcb-token', TOKEN);
+      x.setRequestHeader('content-type', 'application/octet-stream');
+      x.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      x.onload = () => { try { const j = JSON.parse(x.responseText); if (x.status === 200 && j.path) resolve(j); else reject(new Error(j.error || 'upload failed')); } catch (e) { reject(e); } };
+      x.onerror = () => reject(new Error('upload failed'));
+      x.send(file);
+    });
+  }
+  window.lcb = {
+    upload,
+    mediaUrl: (p) => '/media?t=' + encodeURIComponent(TOKEN) + '&p=' + encodeURIComponent(p),
+    status: () => json('status'),
+    provider,
+  };
+
   const parts = { sample, desktop, downloads };
   window.claude = { use: async (name) => parts[name] || null };
 })();
