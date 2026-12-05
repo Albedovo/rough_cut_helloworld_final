@@ -65,7 +65,7 @@ const L10N = {
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
     w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
-    st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_int: 'Interrupted', m_interrupted: 'The page was closed or the computer slept while this was running.', t_opened: 'Opened “{0}”', t_projFail: 'Could not create the project ({0})', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
+    st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_int: 'Interrupted', p_continue: 'Continue', p_skip: 'already done, skipped ({0})', m_interrupted: 'The page was closed or the computer slept while this was running.', t_opened: 'Opened “{0}”', t_projFail: 'Could not create the project ({0})', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
     busy: 'Cutting…', l_newProj: 'New project “{0}”', why_raw: 'raw clip, before the AI cut',
     c_hello: 'The rough cut is ready: {0} s, {1} pieces. Click a piece on the timeline to see why I chose it. Tell me what to change, for example “faster pace” or “a stronger opening”.',
     ai_noneT: 'AI is not connected yet', ai_noneP: 'The board uses the AI you pick in Settings ({0}). Sign in once in Terminal, then reload this page:', ai_open: 'Open Settings', ai_reload: 'Reload',
@@ -155,7 +155,7 @@ const L10N = {
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
     w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
-    st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_int: '被中断了', m_interrupted: '运行途中页面被关闭，或电脑进入了睡眠。', t_opened: '已打开「{0}」', t_projFail: '无法新建项目（{0}）', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
+    st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_int: '被中断了', p_continue: '从中断处继续', p_skip: '已有结果，跳过（{0}）', m_interrupted: '运行途中页面被关闭，或电脑进入了睡眠。', t_opened: '已打开「{0}」', t_projFail: '无法新建项目（{0}）', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
     busy: '剪辑中…', l_newProj: '新建项目「{0}」', why_raw: '原始素材，AI 剪之前的样子',
     c_hello: '粗剪好了：{0} 秒，{1} 段。点时间线上的任意一段，能看到我为什么这样选。想怎么改直接告诉我，比如“节奏快一点”“换个更抓人的开头”。',
     ai_noneT: 'AI 还没连上', ai_noneP: '剪辑台用的是设置里选的 AI（{0}）。先在“终端”里登录一次，再刷新页面：', ai_open: '打开设置', ai_reload: '刷新',
@@ -1004,6 +1004,7 @@ function renderJob() {
   });
   $('#progMsg').textContent = j.message || '';
   $('#progRetry').hidden = !stopped;
+  $('#progRetry').textContent = tr(j.action === 'rough_cut' ? 'p_continue' : 'retry');
   $('#progClose').hidden = j.status === 'running';
 }
 setInterval(() => { if (st.job && st.job.status === 'running') renderJob(); }, 1000);
@@ -1012,7 +1013,7 @@ async function saveSetup() {
   else if (window.lcb) { saveLocal(); }
   else { try { localStorage.setItem('cutboard-setup', JSON.stringify(st.setup)); } catch (e) {} }
 }
-async function startJob(action) {
+async function startJob(action, resume) {
   if (st.job && st.job.status === 'running') { toast(tr('t_busy')); return; }
   if (action !== 'rough_cut' && !st.doc) { toast(tr('e_noDoc')); return; }
   if (!appMode()) { toast(tr('w_noServer')); return; }
@@ -1020,7 +1021,7 @@ async function startJob(action) {
   await setJob({ id: uid('j'), action, runner: 'app', status: 'running', at: Date.now(), message: '', result: null, hidden: false, steps: stepsFor(action), cur: 0 });
   logChange(tr('l_job', tr('j_' + action)), 'all');
   try {
-    if (action === 'rough_cut') await roughCutApp();
+    if (action === 'rough_cut') await roughCutApp(!!resume);
     else if (action === 'jianying') await jianyingApp();
     else if (action === 'render') await renderApp();
   } catch (e) { await setJob({ status: 'error', message: str(e && e.message) || '?' }); }
@@ -1121,7 +1122,8 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
   if (!cut || !Array.isArray(cut.clips) || !cut.clips.length) throw new Error(tr('e_badPlan'));
   return cut;
 }
-async function roughCutApp() {
+// resume: skip the slow steps whose results are already in the work folder (Continue after an interruption).
+async function roughCutApp(resume) {
   const s = st.setup;
   if (!s || !s.media || !s.media.length) throw new Error(tr('e_noMedia'));
   step('st_import');
@@ -1137,12 +1139,14 @@ async function roughCutApp() {
   await fs.mkdir(work, { recursive: true });
   s.work = work; saveSetup(); setJob({ work });
   const S = STYLE[s.style] || STYLE.other, files = paths.map(sh).join(' '), PY = sh(py) + ' ', SC = (n) => sh(sk + '/scripts/' + n) + ' ';
-  if (S.speech) { step('st_transcribe'); await must(PY + SC('transcribe.py') + files + ' -o ' + sh(work), { what: tr('st_transcribe'), quiet: true }); }
-  if (S.visual) { step('st_visual'); await must(PY + SC('analyze_visual.py') + files + ' -o ' + sh(work) + (s.style === 'vlog' ? ' --max-shot 2' : ''), { what: tr('st_visual'), quiet: true }); }
+  // the scripts write their JSON once, at the end, so a file that exists is a finished result
+  const have = async (f) => { if (!resume || !(await fs.exists(work + '/' + f))) return false; jobLog('  ' + tr('p_skip', f)); return true; };
+  if (S.speech) { step('st_transcribe'); if (!(await have('transcript.json'))) await must(PY + SC('transcribe.py') + files + ' -o ' + sh(work), { what: tr('st_transcribe'), quiet: true }); }
+  if (S.visual) { step('st_visual'); if (!(await have('scenes.json'))) await must(PY + SC('analyze_visual.py') + files + ' -o ' + sh(work) + (s.style === 'vlog' ? ' --max-shot 2' : ''), { what: tr('st_visual'), quiet: true }); }
   let tplNote = '';
   if (s.template && s.template.path) {
     step('st_tpl');
-    await must(PY + SC('analyze_visual.py') + sh(s.template.path) + ' -o ' + sh(work + '/template') + ' --per-sheet 30', { what: tr('st_tpl'), quiet: true });
+    if (!(await have('template/scenes.json'))) await must(PY + SC('analyze_visual.py') + sh(s.template.path) + ' -o ' + sh(work + '/template') + ' --per-sheet 30', { what: tr('st_tpl'), quiet: true });
     try { tplNote = summarizeTemplate(JSON.parse(await fs.readFile(work + '/template/scenes.json', 'utf8'))); } catch (e) {}
   }
   let bgmTable = '';
@@ -1153,7 +1157,7 @@ async function roughCutApp() {
   }
   step('st_proxy'); await makeProxies(paths, work);
   step('st_plan');
-  const cut = await planWithClaude(s, S, work, bgmTable, tplNote);
+  const cut = (await have('cutlist.json')) ? JSON.parse(await fs.readFile(work + '/cutlist.json', 'utf8')) : await planWithClaude(s, S, work, bgmTable, tplNote);
   cut.draft_name = slug(s.title);
   const canvas = { '9:16': { width: 1080, height: 1920, fps: 30 }, '16:9': { width: 1920, height: 1080, fps: 30 } }[s.aspect];
   if (canvas) cut.canvas = canvas; else delete cut.canvas;
@@ -1411,7 +1415,7 @@ $('#btnNew2').addEventListener('click', () => openWiz());
 // ---------- progress card ----------
 $('#progLogBtn').addEventListener('click', () => { const p = $('#jobLog'); p.hidden = !p.hidden; });
 $('#progClose').addEventListener('click', () => { if (st.job) { st.job.hidden = true; renderJob(); } });
-$('#progRetry').addEventListener('click', () => { if (st.job && st.job.action) startJob(st.job.action); });
+$('#progRetry').addEventListener('click', () => { if (st.job && st.job.action) startJob(st.job.action, true); });
 $('#btnRender').addEventListener('click', () => startJob('render'));
 $('#btnJy').addEventListener('click', () => startJob('jianying'));
 
