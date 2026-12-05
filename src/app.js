@@ -1033,7 +1033,9 @@ async function makeProxies(paths, work) {
     if (!VIDEO_RE.test(p)) continue;
     const out = work + '/proxy/' + base(p).replace(/\.[^.]+$/, '') + '.mp4';
     if (await st.desk.fs.exists(out)) continue;
-    await must('ffmpeg -v error -y -i ' + sh(p) + ' -vf scale=-2:480 -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 96k ' + sh(out), { what: tr('st_proxy'), quiet: true });
+    // write to .part and rename when done, so a stopped FFmpeg never leaves a half file that looks finished
+    const part = out + '.part';
+    await must('ffmpeg -v error -y -i ' + sh(p) + ' -vf scale=-2:480 -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 96k -f mp4 ' + sh(part) + ' && mv -f ' + sh(part) + ' ' + sh(out), { what: tr('st_proxy'), quiet: true });
   }
 }
 async function bindLocalMedia() {
