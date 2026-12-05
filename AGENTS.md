@@ -27,11 +27,12 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - Timeline times are in seconds. Timeline JSON: `video[]`, `text[]`, `audio[]`.
 
 ## Git workflow
-Solo project, but the history should read clearly: one change = one branch = one PR = one commit on `main`.
+Solo project, but the history should read clearly: one direction (a feature or fix) = one branch = one PR, made of several small commits.
 
-- **Branch per change.** Do not work on `main`. Branch from an up-to-date `main`, named `<type>/<short-kebab-name>`, e.g. `feat/export-progress`, `fix/trim-overflow`.
-- **Open a PR when done** (`gh pr create`) and merge with **squash**, so `main` gets exactly one commit per change. Delete the branch after merging.
+- **Branch per direction.** Do not work on `main`. Branch from an up-to-date `main`, named `<type>/<short-kebab-name>`, e.g. `feat/workspace-storage`, `fix/trim-overflow`. One branch covers one feature that can be run and checked on its own.
+- **Commit in small steps inside the branch.** One step = one commit, each with its own message. Do not squash them away.
+- **Open one PR per branch** (`gh pr create`) and merge it keeping the commits (merge commit or rebase, not squash). Delete the branch after merging.
 - **Direct commit to `main` is allowed only for tiny changes**: docs/comments/README edits, typo fixes, or an obvious one- or two-line fix. When unsure, use a branch.
 - **Commit message format:** `type: short summary`, imperative, no trailing period. Types: `feat`, `fix`, `refactor`, `docs`, `style` (look only), `chore` (config, tooling, metadata). Write in English.
-- **PR title = the squash commit message** (same format).
+- **PR title** says the direction in one line, same `type: short summary` format. The commits carry the detail.
 - Never merge a PR or push to `main` unless the user asked for it.
