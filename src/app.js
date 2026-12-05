@@ -778,7 +778,7 @@ $('#modalOk').addEventListener('click', () => {
 });
 $('#modalDl').addEventListener('click', async () => { try { await saveFile('timeline.json', $('#modalText').value); } catch (err) { $('#modalErr').textContent = tr('t_noDl', err.code || err.message || tr('t_cancelled')); } });
 $('#jsonIn').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { $('#modalText').value = t; importText(t); }); e.target.value = ''; });
-$('#btnSample').addEventListener('click', async () => { try { const r = await fetch('data/sample-timeline.json'); setDoc(await r.json(), tr('l_sample')); } catch (e) { toast(tr('t_sampleFail')); setDoc({ title: tr('untitled') }, tr('l_blank')); } });
+$('#btnSample').addEventListener('click', async () => { try { const r = await fetch('examples/sample-timeline.json'); setDoc(await r.json(), tr('l_sample')); } catch (e) { toast(tr('t_sampleFail')); setDoc({ title: tr('untitled') }, tr('l_blank')); } });
 $('#btnBlank').addEventListener('click', () => setDoc({ title: tr('untitled') }, tr('l_blank')));
 $('#projTitle').addEventListener('change', (e) => { if (!st.doc) return; const before = JSON.stringify(st.doc); st.doc.title = e.target.value.trim() || tr('untitled'); commit(before, tr('l_rename', st.doc.title), 'all'); });
 
@@ -1463,7 +1463,7 @@ async function localMode(key, args) {
   setSync(key || 's_local', args, 'warn');
   let d = null;
   try { const s = localStorage.getItem(LKEY); if (s) d = JSON.parse(s); } catch (e) {}
-  if (!d) { try { d = await (await fetch('data/sample-timeline.json')).json(); } catch (e) { d = {}; } }
+  if (!d) { try { d = await (await fetch('examples/sample-timeline.json')).json(); } catch (e) { d = {}; } }
   st.doc = normalize(d); renderAll();
   bindLocalMedia();
 }

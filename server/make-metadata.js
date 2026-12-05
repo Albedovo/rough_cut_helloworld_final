@@ -1,4 +1,4 @@
-// Builds data/videos.json: one entry per video with path, length, size, frame rate.
+// Builds workspace/videos.json: one entry per video with path, length, size, frame rate.
 //
 //   node server/make-metadata.js                 scan videos/
 //   node server/make-metadata.js ~/Movies/clips  scan another folder
@@ -14,7 +14,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const OUT = path.join(ROOT, 'data', 'videos.json');
+const OUT = path.join(ROOT, 'workspace', 'videos.json');
 const VIDEO_RE = /\.(mp4|mov|m4v|mkv|avi|mts|webm|insv)$/i;
 
 const args = process.argv.slice(2);
@@ -25,6 +25,7 @@ const vidDir = path.join(ROOT, 'videos');
 
 if (!fs.existsSync(srcDir)) { console.error('Folder not found: ' + srcDir); process.exit(1); }
 fs.mkdirSync(vidDir, { recursive: true });
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
 
 let old = { videos: [] };
 try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) { /* first run */ }
@@ -73,6 +74,6 @@ fs.writeFileSync(OUT, JSON.stringify({
   totalDurationSec: Math.round(total * 100) / 100,
   videos,
 }, null, 2) + '\n');
-console.log('Wrote ' + videos.length + ' videos (' + Math.round(total) + ' s) to data/videos.json');
+console.log('Wrote ' + videos.length + ' videos (' + Math.round(total) + ' s) to workspace/videos.json');
 const blank = videos.filter((v) => !v.about).length;
 if (blank) console.log(blank + ' still need an "about" line.');

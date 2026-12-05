@@ -2,7 +2,7 @@
 //   node server/server.js      then open http://127.0.0.1:5173
 //
 // It does three jobs:
-//   1. serves src/ and data/ as a website
+//   1. serves src/ and examples/ as a website
 //   2. /api/complete  -> asks an AI model (Codex CLI or GPT API) and returns text
 //   3. /api/fs, /api/exec, /api/spawn -> lets the page read files and run FFmpeg/Python on this Mac
 //
@@ -217,8 +217,8 @@ async function serveStatic(req, res, urlPath) {
   let rel = decodeURIComponent(urlPath);
   if (rel === '/') rel = '/index.html';
   let file = path.join(ROOT, 'src', rel);
-  if (rel.startsWith('/data/')) file = path.join(ROOT, rel);
-  if (!file.startsWith(path.join(ROOT, 'src')) && !file.startsWith(path.join(ROOT, 'data'))) return send(res, 403, 'forbidden', 'text/plain');
+  if (rel.startsWith('/examples/')) file = path.join(ROOT, rel);
+  if (!file.startsWith(path.join(ROOT, 'src')) && !file.startsWith(path.join(ROOT, 'examples'))) return send(res, 403, 'forbidden', 'text/plain');
   try {
     let buf = await fsp.readFile(file);
     const ext = path.extname(file);
