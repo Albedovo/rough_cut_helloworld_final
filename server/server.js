@@ -36,11 +36,20 @@ function wsPath(rel) {
   if (!file.startsWith(WORKSPACE + path.sep) || path.extname(file) !== '.json') throw Object.assign(new Error('bad workspace path'), { code: 'bad_path' });
   return file;
 }
-async function wsWrite(file, text) { // write to a temp file, then rename: a crash never leaves half a file
-  await fsp.mkdir(path.dirname(file), { recursive: true });
-  const tmp = file + '.tmp';
-  await fsp.writeFile(tmp, text);
-  await fsp.rename(tmp, file);
+// Write to a temp file, then rename: a crash never leaves half a file. Writes to the same file
+// wait for each other, and every write has its own temp name, so two quick saves never mix.
+const wsQueue = new Map();
+function wsWrite(file, text) {
+  const prev = wsQueue.get(file) || Promise.resolve();
+  const next = prev.catch(() => {}).then(async () => {
+    await fsp.mkdir(path.dirname(file), { recursive: true });
+    const tmp = file + '.' + process.pid + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
+    try { await fsp.writeFile(tmp, text); await fsp.rename(tmp, file); }
+    catch (e) { await fsp.rm(tmp, { force: true }); throw e; }
+  });
+  wsQueue.set(file, next);
+  next.finally(() => { if (wsQueue.get(file) === next) wsQueue.delete(file); }).catch(() => {});
+  return next;
 }
 
 // ---- tiny .env reader (OPENAI_API_KEY, OPENAI_MODEL, CODEX_MODEL) ----
