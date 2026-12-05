@@ -89,10 +89,13 @@ function which(cmd) {
   return new Promise((resolve) => { const p = spawn('/bin/zsh', ['-lc', 'command -v ' + cmd]); let o = ''; p.stdout.on('data', (c) => (o += c)); p.on('close', (code) => resolve(code === 0 ? o.trim() : '')); });
 }
 
-async function askGPT(prompt, images) {
+// A model name chosen in Settings (empty = the tool's own default). Only plain names pass.
+const modelName = (m) => { const s = String(m || '').trim(); return /^[A-Za-z0-9._:\[\]-]{1,80}$/.test(s) ? s : ''; };
+
+async function askGPT(prompt, images, model) {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw Object.assign(new Error('OPENAI_API_KEY is not set. Put it in rough-cut/.env'), { code: 'no_key' });
-  const model = process.env.OPENAI_MODEL || 'gpt-5';
+  model = model || process.env.OPENAI_MODEL || 'gpt-5';
   const content = [{ type: 'input_text', text: prompt }];
   for (const im of images) content.push({ type: 'input_image', image_url: 'data:' + im.mime + ';base64,' + im.b64 });
   const r = await fetch('https://api.openai.com/v1/responses', {
@@ -106,14 +109,14 @@ async function askGPT(prompt, images) {
   return (j.output || []).flatMap((o) => o.content || []).map((c) => c.text || '').join('');
 }
 
-async function askCodex(prompt, images) {
+async function askCodex(prompt, images, model) {
   const bin = await which('codex');
   if (!bin) throw Object.assign(new Error('Codex CLI not found. Install it and run `codex login`.'), { code: 'no_codex' });
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'lcb-codex-'));
   try {
     const out = path.join(dir, 'answer.txt');
     const args = ['exec', '--skip-git-repo-check', '--ephemeral', '--sandbox', 'read-only', '-C', dir, '--output-last-message', out];
-    if (process.env.CODEX_MODEL) args.push('-m', process.env.CODEX_MODEL);
+    if (model || process.env.CODEX_MODEL) args.push('-m', model || process.env.CODEX_MODEL);
     let n = 0;
     for (const im of images) { const f = path.join(dir, 'img' + n++ + '.jpg'); await fsp.writeFile(f, Buffer.from(im.b64, 'base64')); args.push('-i', f); }
     args.push('-'); // prompt comes from stdin
@@ -145,13 +148,14 @@ async function claudeBin() {
   } catch (e) { return ''; }
 }
 
-async function askClaude(prompt, images) {
+async function askClaude(prompt, images, model) {
   const bin = await claudeBin();
   if (!bin) throw Object.assign(new Error('Claude Code not found. Install the Claude desktop app or Claude Code.'), { code: 'no_claude' });
   const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'lcb-claude-'));
   try {
     const args = ['-p', '--output-format', 'json', '--no-session-persistence',
       '--system-prompt', 'You are called from a local video-editing web page, not a chat. Answer exactly what the prompt asks, in the format it asks for. Do not ask questions back.'];
+    if (model) args.push('--model', model);
     const files = [];
     let n = 0;
     for (const im of images) { const f = path.join(dir, 'img' + n++ + '.jpg'); await fsp.writeFile(f, Buffer.from(im.b64, 'base64')); files.push(f); }
@@ -313,7 +317,7 @@ async function api(req, res, route) {
   if (route === 'complete') {
     const images = Array.isArray(body.images) ? body.images : [];
     const ask = body.provider === 'gpt' ? askGPT : body.provider === 'claude' ? askClaude : askCodex;
-    const text = await ask(String(body.prompt || ''), images);
+    const text = await ask(String(body.prompt || ''), images, modelName(body.model));
     return sendJson(res, 200, { text });
   }
   if (route === 'ws/read') {
