@@ -173,6 +173,11 @@
     provider,
     ws, prefs, ready, savePrefs,
     workspaceDir: async () => (await json('status')).workspace,
+    clips: {
+      list: async () => (await json('clips/list')).clips,
+      link: async () => (await json('clips/link')).clips,       // opens the file dialog; clips = what was chosen ([] if cancelled)
+      relink: async (id) => (await json('clips/relink', { id })).clip, // dialog for a replacement file; null if cancelled
+    },
   };
 
   const parts = { sample, desktop, downloads };
