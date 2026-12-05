@@ -173,6 +173,7 @@
     provider,
     ws, prefs, ready, savePrefs,
     workspaceDir: async () => (await json('status')).workspace,
+    cleanup: async (confirm) => json('workspace/cleanup', { confirm: !!confirm }), // preview what would go, or delete it
     clips: {
       list: async () => (await json('clips/list')).clips,
       link: async () => (await json('clips/link')).clips,       // opens the file dialog; clips = what was chosen ([] if cancelled)
