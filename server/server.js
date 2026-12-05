@@ -177,6 +177,42 @@ async function api(req, res, route) {
   sendJson(res, 404, { error: 'unknown route' });
 }
 
+// ---- dropped videos: saved into videos/ on this Mac, then played back from there ----
+const VIDEOS = path.join(ROOT, 'videos');
+const safeName = (n) => path.basename(String(n || 'video')).replace(/[\/\\:*?"<>|\x00-\x1f]/g, '_').slice(0, 180) || 'video';
+
+async function upload(req, res, u) {
+  await fsp.mkdir(VIDEOS, { recursive: true });
+  const name = safeName(u.searchParams.get('name'));
+  const size = Number(req.headers['content-length'] || 0);
+  const dest = path.join(VIDEOS, name);
+  try { // same name and size already here: keep it, skip the copy
+    if (size && (await fsp.stat(dest)).size === size) { req.resume(); req.on('end', () => sendJson(res, 200, { path: dest, name, reused: true })); return; }
+  } catch (e) { /* not there yet */ }
+  const tmp = dest + '.part';
+  const out = fs.createWriteStream(tmp);
+  req.pipe(out);
+  out.on('finish', async () => { await fsp.rename(tmp, dest); sendJson(res, 200, { path: dest, name }); });
+  out.on('error', (e) => sendJson(res, 500, { error: String(e.message) }));
+  req.on('aborted', () => { out.destroy(); fsp.rm(tmp, { force: true }).catch(() => {}); });
+}
+
+async function media(req, res, u) {
+  const file = String(u.searchParams.get('p') || '');
+  let stat;
+  try { stat = await fsp.stat(file); } catch (e) { return send(res, 404, 'not found', 'text/plain'); }
+  const ext = path.extname(file).toLowerCase();
+  const type = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.aac': 'audio/aac' }[ext] || 'application/octet-stream';
+  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+  if (range) {
+    const start = range[1] ? Number(range[1]) : 0, last = range[2] ? Math.min(Number(range[2]), stat.size - 1) : stat.size - 1;
+    res.writeHead(206, { 'content-type': type, 'content-length': last - start + 1, 'content-range': 'bytes ' + start + '-' + last + '/' + stat.size, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+    return fs.createReadStream(file, { start, end: last }).pipe(res);
+  }
+  res.writeHead(200, { 'content-type': type, 'content-length': stat.size, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+  fs.createReadStream(file).pipe(res);
+}
+
 async function serveStatic(req, res, urlPath) {
   let rel = decodeURIComponent(urlPath);
   if (rel === '/') rel = '/index.html';
@@ -196,8 +232,13 @@ http.createServer(async (req, res) => {
     const host = String(req.headers.host || '');
     if (host !== HOST + ':' + PORT && host !== 'localhost:' + PORT) return send(res, 403, 'bad host', 'text/plain');
     const u = new URL(req.url, 'http://x');
+    if (u.pathname === '/media') { // <video> cannot send headers, so the token rides in the query string
+      if (u.searchParams.get('t') !== TOKEN) return send(res, 403, 'bad token', 'text/plain');
+      return await media(req, res, u);
+    }
     if (u.pathname.startsWith('/api/')) {
       if (req.method !== 'POST' || req.headers['x-lcb-token'] !== TOKEN) return sendJson(res, 403, { error: 'bad token' });
+      if (u.pathname === '/api/upload') return await upload(req, res, u);
       return await api(req, res, u.pathname.slice(5));
     }
     await serveStatic(req, res, u.pathname);

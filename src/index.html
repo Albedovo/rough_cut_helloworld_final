@@ -14,30 +14,31 @@
     <div class="brand"><h1 data-i18n="appName">Layered Cut Board</h1><input id="projTitle" class="ptitle" data-i18n-aria="projName" data-i18n-ph="projName"></div>
     <div class="top-actions">
       <span id="sync" class="sync"></span>
-      <button id="btnNew" class="btn primary" type="button" data-i18n="newProj">New project</button>
+      <button id="btnNew" class="btn" type="button" data-i18n="newProj">New project</button>
+      <span class="sep-v" aria-hidden="true"></span>
+      <button id="btnRender" class="btn primary" type="button" data-i18n="out_render">Render video</button>
+      <button id="btnJy" class="btn" type="button" data-i18n="out_jy">To JianYing draft</button>
+      <span class="sep-v" aria-hidden="true"></span>
       <button id="btnClaude" class="btn alt" type="button" aria-controls="drawer">AI</button>
-      <label class="btn" for="mediaIn" data-i18n="bind">Bind local media</label>
-      <input id="mediaIn" type="file" multiple accept="video/*,audio/*" hidden>
-      <button id="btnImport" class="btn" type="button" data-i18n="import">Import JSON</button>
-      <button id="btnExport" class="btn" type="button" data-i18n="export">Export JSON</button>
       <button id="btnSettings" class="btn" type="button" data-i18n="settings">Settings</button>
-      <button id="btnGuide" class="btn" type="button" data-i18n="guideBtn">How to use</button>
+      <details class="more" id="more"><summary class="btn" data-i18n="more">More</summary>
+        <div class="menu">
+          <label class="mi" for="mediaIn" data-i18n="bind">Bind local media</label>
+          <button id="btnImport" class="mi" type="button" data-i18n="import">Import JSON</button>
+          <button id="btnExport" class="mi" type="button" data-i18n="export">Export JSON</button>
+          <button id="btnGuide" class="mi" type="button" data-i18n="guideBtn">How to use</button>
+        </div>
+      </details>
+      <input id="mediaIn" type="file" multiple accept="video/*,audio/*" hidden>
       <button id="btnLang" class="btn lang" type="button" aria-label="Switch language / 切换语言">中文</button>
     </div>
   </header>
-
-  <section id="jobbar" class="jobbar" hidden>
-    <div class="job-top"><b id="jobTitle"></b><span id="jobMsg" class="note"></span><span class="spacer"></span>
-      <button class="mini" id="jobCopy" type="button" hidden data-i18n="copyAsk">Copy message for Claude</button>
-      <button class="mini" id="jobLogBtn" type="button" data-i18n="log">Log</button>
-      <button class="mini" id="jobClose" type="button" aria-label="Close">×</button></div>
-    <pre id="jobLog" hidden></pre>
-  </section>
 
   <main class="work">
     <div class="viewer">
       <div class="screen" id="screen">
         <canvas id="cv" width="960" height="540" data-i18n-aria="previewAria"></canvas>
+        <div class="busy-badge" id="busyBadge" hidden><span class="spin" aria-hidden="true"></span><span id="busyText"></span></div>
         <div id="empty" class="empty">
           <h2 id="emptyTitle"></h2>
           <p id="emptyText"></p>
@@ -59,6 +60,13 @@
       </div>
     </div>
     <aside class="side">
+      <section class="card prog" id="prog" hidden aria-live="polite">
+        <div class="prog-head"><b id="progTitle"></b><span class="prog-time" id="progTime"></span></div>
+        <ol class="prog-steps" id="progSteps"></ol>
+        <p class="prog-msg" id="progMsg"></p>
+        <div class="prog-foot"><button class="mini" id="progRetry" type="button" hidden data-i18n="retry">Retry</button><button class="mini" id="progLogBtn" type="button" data-i18n="log">Log</button><button class="mini" id="progClose" type="button" hidden data-i18n="close">Close</button></div>
+        <pre id="jobLog" hidden></pre>
+      </section>
       <div class="card" id="inspector"></div>
       <div class="card"><h3 data-i18n="history">Change history</h3><ol class="log" id="log"></ol><p class="log-empty" id="logEmpty" data-i18n="historyEmpty"></p></div>
     </aside>
@@ -78,12 +86,15 @@
     <div class="tl" id="tl"></div>
   </section>
 
-  <section class="flow" id="flow" data-i18n-aria="pipeline"></section>
-  <section class="cmd" id="cmdPanel" hidden>
-    <div class="cmd-head"><b id="cmdTitle"></b><button class="mini" id="btnCopyCmd" type="button" data-i18n="copy">Copy</button></div>
-    <pre id="cmdText"></pre>
-    <p class="note" data-i18n-html="cmdNote"></p>
-  </section>
+  <details class="adv">
+    <summary data-i18n="advanced">Advanced: layers and commands</summary>
+    <section class="flow" id="flow" data-i18n-aria="pipeline"></section>
+    <section class="cmd" id="cmdPanel" hidden>
+      <div class="cmd-head"><b id="cmdTitle"></b><button class="mini" id="btnCopyCmd" type="button" data-i18n="copy">Copy</button></div>
+      <pre id="cmdText"></pre>
+      <p class="note" data-i18n-html="cmdNote"></p>
+    </section>
+  </details>
 
   <section class="guide" id="guide">
     <div class="guide-head"><h2 data-i18n="gTitle">How to use it</h2><span class="note" data-i18n="gSub"></span></div>
@@ -138,9 +149,9 @@
     <div class="wiz-body">
       <section class="wsec">
         <h4 data-i18n="w_s1"></h4>
-        <div class="row"><button class="btn" id="wPickFiles" type="button" data-i18n="w_pickFiles"></button><button class="btn" id="wPickFolder" type="button" data-i18n="w_pickFolder"></button><input id="wFiles" type="file" multiple accept="video/*" hidden></div>
+        <label class="drop" id="wDrop" for="wFiles"><b data-i18n="w_dropT"></b><span data-i18n="w_dropS"></span></label>
+        <input id="wFiles" type="file" multiple accept="video/*" hidden>
         <ul class="flist" id="wList"></ul>
-        <div class="f wide" id="wFolderRow"><label for="wFolder" data-i18n="w_folder"></label><input id="wFolder" type="text" data-i18n-ph="w_folderPh"><p class="note" data-i18n="w_folderHint"></p></div>
       </section>
       <section class="wsec">
         <h4 data-i18n="w_s2"></h4>
@@ -173,18 +184,9 @@
   <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h3 id="setTitle" data-i18n="s_title">Settings</h3>
     <div class="wiz-body">
-      <section class="wsec"><h4 data-i18n="s_where"></h4><p class="note" id="sEnv"></p><div class="row" id="sInstallRow" hidden><button class="btn primary" id="sInstall" type="button" data-i18n="s_install"></button><span class="note" data-i18n="s_installHint"></span></div></section>
       <section class="wsec"><h4 data-i18n="s_ai"></h4>
         <div class="seg" id="sAi"><button type="button" data-v="codex" data-i18n="ai_codex"></button><button type="button" data-v="claude" data-i18n="ai_claude"></button><button type="button" data-v="gpt" data-i18n="ai_gpt"></button></div>
         <p class="note" data-i18n="s_aiHint"></p></section>
-      <section class="wsec"><h4 data-i18n="s_layout"></h4>
-        <div class="types" id="sLayout">
-          <button class="type" type="button" data-v="inside"><b data-i18n="lay_in"></b><span data-i18n="layd_in"></span><div class="lay"><i data-i18n="lay_board"></i><i class="c">Claude</i></div></button>
-          <button class="type" type="button" data-v="split"><b data-i18n="lay_split"></b><span data-i18n="layd_split"></span><div class="lay"><i class="c" data-i18n="lay_chat"></i><i data-i18n="lay_board"></i></div></button>
-        </div></section>
-      <section class="wsec"><h4 data-i18n="s_runner"></h4>
-        <div class="seg" id="sRunner"><button type="button" data-v="auto" data-i18n="run_auto"></button><button type="button" data-v="app" data-i18n="run_app"></button><button type="button" data-v="claude" data-i18n="run_claude"></button></div>
-        <p class="note" data-i18n="s_runnerHint"></p></section>
       <section class="wsec"><h4 data-i18n="s_paths"></h4>
         <div class="fields"><div class="f wide"><label for="sSkill" data-i18n="s_skill"></label><input id="sSkill" type="text"></div><div class="f wide"><label for="sPy" data-i18n="s_py"></label><input id="sPy" type="text"></div></div>
         <div class="row"><button class="btn" id="sCheck" type="button" data-i18n="s_check"></button><span class="note" id="sCheckNote"></span></div>
@@ -193,6 +195,7 @@
     <div class="modal-foot"><button class="btn primary" id="sClose" type="button" data-i18n="done"></button></div>
   </div>
 </div>
+<div id="dropHint" class="drop-hint" hidden><b data-i18n="dropHint">Drop videos to start a new project</b></div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="runtime.js"></script>
