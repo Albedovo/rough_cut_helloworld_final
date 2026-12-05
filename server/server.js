@@ -152,6 +152,40 @@ async function askClaude(prompt, images) {
   } finally { fsp.rm(dir, { recursive: true, force: true }).catch(() => {}); }
 }
 
+// ---- choosing existing files (macOS file dialog) ----
+// A web page cannot see where a dragged file lives, so "use the file where it is" asks the OS for the path.
+function pickFiles(multiple) {
+  return new Promise((resolve, reject) => {
+    if (process.platform !== 'darwin') return reject(Object.assign(new Error('Choosing files this way needs macOS.'), { code: 'pick_unsupported' }));
+    const script = [
+      'set picked to choose file of type {"public.movie"} with prompt "Choose videos"' + (multiple ? ' with multiple selections allowed' : ''),
+      'if class of picked is not list then set picked to {picked}',
+      'set out to ""',
+      'repeat with f in picked',
+      'set out to out & POSIX path of f & linefeed',
+      'end repeat',
+      'return out',
+    ];
+    const p = spawn('osascript', script.flatMap((l) => ['-e', l]));
+    let o = '', e = '';
+    p.stdout.on('data', (c) => (o += c)); p.stderr.on('data', (c) => (e += c));
+    p.on('error', reject);
+    p.on('close', (code) => {
+      if (code === 0) return resolve(o.split('\n').filter(Boolean));
+      if (/-128/.test(e)) return resolve([]); // the person pressed Cancel
+      reject(Object.assign(new Error(e.trim() || 'file dialog failed'), { code: 'pick_failed' }));
+    });
+  });
+}
+async function registerLinked(paths) {
+  const out = [];
+  for (const p of paths) {
+    if (!path.isAbsolute(p) || !clipList.VIDEO_RE.test(p) || !(await fsp.stat(p).then((s) => s.isFile(), () => false))) continue;
+    out.push(await clipList.register(p, p.startsWith(clipList.WORKSPACE + path.sep) ? 'copy' : 'link'));
+  }
+  return out;
+}
+
 // ---- request handlers ---------------------------------------------------
 async function api(req, res, route) {
   const raw = await readBody(req);
@@ -171,6 +205,14 @@ async function api(req, res, route) {
     catch (e) { if (e.code === 'ENOENT') return sendJson(res, 200, { exists: false }); throw e; }
   }
   if (route === 'ws/write') { await wsWrite(wsPath(body.file), JSON.stringify(body.data, null, 2) + '\n'); return sendJson(res, 200, {}); }
+  if (route === 'clips/list') return sendJson(res, 200, { clips: await clipList.list() });
+  if (route === 'clips/register') return sendJson(res, 200, { clips: await registerLinked(Array.isArray(body.paths) ? body.paths : []) });
+  if (route === 'clips/link') return sendJson(res, 200, { clips: await registerLinked(await pickFiles(true)) });
+  if (route === 'clips/relink') {
+    const [file] = await pickFiles(false);
+    if (!file) return sendJson(res, 200, { clip: null });
+    return sendJson(res, 200, { clip: await clipList.relink(String(body.id), file) });
+  }
   if (route === 'fs/read') { const b = await fsp.readFile(body.path); return send(res, 200, b, 'application/octet-stream'); }
   if (route === 'fs/readdir') {
     const ents = await fsp.readdir(body.path, { withFileTypes: true });

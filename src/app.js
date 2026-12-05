@@ -60,7 +60,8 @@ const L10N = {
     gClaudeP2: 'When Claude is done, this page updates on its own, and “Change history” on the right shows what it changed.',
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
     newProj: 'New project', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
-    w_dropT: 'Drop videos here', w_dropS: 'or click to choose. They are copied into this project’s videos folder on your Mac.', dropHint: 'Drop the videos to start a new project',
+    w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
+    w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
     st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
     busy: 'Cutting…', l_newProj: 'New project “{0}”', why_raw: 'raw clip, before the AI cut',
@@ -147,7 +148,8 @@ const L10N = {
     gClaudeP2: 'Claude 改完，这个页面会自己更新，右边的“修改记录”会写上它改了什么。',
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
     newProj: '新建项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
-    w_dropT: '把视频拖到这里', w_dropS: '或点击选择。视频会复制到这个项目的 videos 文件夹，只在你的电脑上。', dropHint: '松开就用这些视频新建项目',
+    w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
+    w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
     st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
     busy: '剪辑中…', l_newProj: '新建项目「{0}」', why_raw: '原始素材，AI 剪之前的样子',
@@ -1199,7 +1201,7 @@ function importFile(f, kind) {
   st.urls[f.name] = m.url;
   if (window.lcb) {
     m.promise = window.lcb.upload(f, (p) => { m.progress = p; renderWiz(); }, kind)
-      .then((r) => { m.path = r.path; m.state = 'ok'; renderWiz(); return r.path; })
+      .then((r) => { m.path = r.path; m.state = 'ok'; m.mode = 'copy'; renderWiz(); return r.path; })
       .catch((e) => { m.state = 'fail'; renderWiz(); throw e; });
     m.promise.catch(() => {});
   } else { m.state = 'fail'; m.promise = Promise.reject(new Error(tr('w_noServer'))); m.promise.catch(() => {}); }
@@ -1212,6 +1214,18 @@ function addFiles(files) {
   for (const f of vids) if (!have.has(f.name)) wz.media.push(importFile(f));
   $('#wErr').textContent = ''; renderWiz();
 }
+// "Use existing files": the OS file dialog gives real paths; nothing is copied.
+function addLinked(c) {
+  if (wz.media.some((m) => m.name === base(c.abs))) return;
+  const m = { name: base(c.abs), size: (c.sizeMB || 0) * 1048576, url: window.lcb.mediaUrl(c.abs), path: c.abs, progress: 1, state: 'ok', mode: c.mode === 'copy' ? 'copy' : 'link', promise: Promise.resolve(c.abs) };
+  st.urls[m.name] = m.url;
+  wz.media.push(m);
+}
+$('#wLink').addEventListener('click', async () => {
+  if (!window.lcb) { $('#wErr').textContent = tr('w_noServer'); return; }
+  try { for (const c of await window.lcb.clips.link()) addLinked(c); $('#wErr').textContent = ''; renderWiz(); }
+  catch (e) { $('#wErr').textContent = tr('w_errPick', (e && (e.code || e.message)) || '?'); }
+});
 function openWiz(files) {
   $('#wRunner').textContent = (window.lcb ? tr('w_ai', aiName()) : tr('w_noServer')) + (st.doc && st.doc.video.length ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
@@ -1225,10 +1239,11 @@ function renderWiz() {
     const nm = document.createElement('code'); nm.textContent = m.name; nm.title = m.path || m.name;
     const meta = document.createElement('span'); meta.className = 'fmeta';
     meta.textContent = fmtMB(m.size) + ' · ' + (m.state === 'ok' ? tr('up_ok') : m.state === 'fail' ? tr('up_fail') : tr('up_ing', Math.round(m.progress * 100)));
+    const tag = document.createElement('span'); tag.className = 'fmode ' + (m.mode || ''); tag.textContent = m.mode ? tr('mode_' + m.mode) : '';
     const bar = document.createElement('i'); bar.className = 'fbar s-' + m.state; bar.style.setProperty('--p', String(m.state === 'ok' ? 1 : m.progress));
     const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', tr('del'));
     x.onclick = () => { wz.media.splice(i, 1); renderWiz(); };
-    li.append(nm, meta, x, bar); ul.append(li);
+    li.append(nm, tag, meta, x, bar); ul.append(li);
   });
   $('#wDrop').classList.toggle('has', wz.media.length > 0);
   document.querySelectorAll('#wTypes .type').forEach((b) => b.classList.toggle('on', b.dataset.style === wz.style));
