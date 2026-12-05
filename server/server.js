@@ -57,6 +57,33 @@ const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': 
 const sendJson = (res, code, obj) => send(res, code, JSON.stringify(obj));
 const readBody = (req) => new Promise((resolve, reject) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => resolve(Buffer.concat(b))); req.on('error', reject); });
 
+// ---- keep the Mac awake while a job step runs ----
+// A long step (FFmpeg, Python, an AI call) is one open request. If the Mac goes to idle
+// sleep, the request breaks ("Failed to fetch") and the step is lost, so while any such
+// request is open we hold `caffeinate -i`: the screen may still turn off and lock, but the
+// system does not sleep. -w ends caffeinate if this server dies. Closing the lid still sleeps.
+const AWAKE_ROUTES = new Set(['complete', 'exec', 'spawn']);
+const awake = { busy: 0, proc: null, timer: null };
+function holdAwake(res) {
+  if (process.platform !== 'darwin') return;
+  awake.busy++;
+  clearTimeout(awake.timer);
+  if (!awake.proc) {
+    try {
+      awake.proc = spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
+      awake.proc.on('error', () => { awake.proc = null; });
+      awake.proc.on('exit', () => { awake.proc = null; });
+    } catch (e) { awake.proc = null; }
+  }
+  let done = false;
+  res.on('close', () => {
+    if (done) return; done = true;
+    if (--awake.busy > 0) return;
+    // steps follow each other with short gaps: wait a little before letting the Mac sleep
+    awake.timer = setTimeout(() => { if (!awake.busy && awake.proc) { awake.proc.kill(); awake.proc = null; } }, 60000);
+  });
+}
+
 // ---- AI providers -------------------------------------------------------
 function which(cmd) {
   return new Promise((resolve) => { const p = spawn('/bin/zsh', ['-lc', 'command -v ' + cmd]); let o = ''; p.stdout.on('data', (c) => (o += c)); p.on('close', (code) => resolve(code === 0 ? o.trim() : '')); });
@@ -354,7 +381,9 @@ http.createServer(async (req, res) => {
     if (u.pathname.startsWith('/api/')) {
       if (req.method !== 'POST' || req.headers['x-lcb-token'] !== TOKEN) return sendJson(res, 403, { error: 'bad token' });
       if (u.pathname === '/api/upload') return await upload(req, res, u);
-      return await api(req, res, u.pathname.slice(5));
+      const route = u.pathname.slice(5);
+      if (AWAKE_ROUTES.has(route)) holdAwake(res);
+      return await api(req, res, route);
     }
     await serveStatic(req, res, u.pathname);
   } catch (e) {
