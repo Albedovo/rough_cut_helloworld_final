@@ -1085,6 +1085,7 @@ function summarizeTemplate(sc) {
 async function planWithClaude(s, S, work, bgmTable, tplNote) {
   if (!st.sample) throw new Error(tr('e_noSample'));
   const fs = st.desk.fs, sk = await xp(SET.skillDir);
+  await loadClips();
   const rd = async (p, n) => { try { return (await fs.readFile(p, 'utf8')).slice(0, n); } catch (e) { return ''; } };
   const preset = S.preset ? await rd(sk + '/presets/' + S.preset + '.md', 20000) : '';
   const transcript = S.speech ? await rd(work + '/transcript.md', 60000) : '';
@@ -1112,7 +1113,7 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
     '## 需求\n' + need.join('\n'),
     preset ? '## 风格规则\n' + preset : '## 风格规则\n按用户描述剪；开头 3 秒要抓人；删掉口头禅、重复和废镜头；每段 1–4 秒为主。',
     '## cutlist 格式\n{"clips":[{"lines":[起始编号,结束编号],"why":"…"} 或 {"scene":"S12","beats":4,"why":"…"} 或 {"src":"素材绝对路径","in":秒,"out":秒,"why":"…"}],\n "tighten":{"enabled":true,"gap":0.4,"pad":0.1}, "clip_volume":1, "fill":true, "subtitles":true,\n "subtitle_overrides":{"编号":"改正后的字"}, "drop_subtitles":[编号], "subtitle_style":{"size":7,"y":-0.55,"bold":true},\n "texts":[{"text":"标题","start":0,"end":3,"y":0.72,"size":11,"why":"…"}],\n "music":[{"src":"曲库里的绝对路径","volume":0.2,"fade_in":1,"fade_out":2,"why":"…"}],\n "beat_sync":{"every":2,"start":"downbeat"}, "max_duration":75}\n规则：clips 按成片顺序；每个 clip、text、music 都要有 why（一句中文，≤24 字，说明为什么这样选）；lines 编号来自转写表，scene 编号来自画面表；只有 Vlog 卡点才写 beat_sync；没有合适的音乐就不写 music。',
-    '## 素材\n' + s.media.map((m) => m.path).join('\n'),
+    '## 素材（来自 workspace/videos.json：id | 路径 | 时长 | 分辨率 | 声音 | about。about 是用户写的一句话说明，挑片段时优先参考）\n' + s.media.map((m) => { const c = clipFor(m.path); return c ? clipLine(c) : m.path; }).join('\n'),
     transcript ? '## 转写表\n' + transcript : '',
     scenes ? '## 画面表（附缩略图拼图，每格标了编号）\n' + scenes : '',
     bgmTable ? '## 曲库\n' + bgmTable : '',
@@ -1269,9 +1270,18 @@ $('#cleanGo').addEventListener('click', async () => {
 });
 // ---------- clips whose files are gone: tell the person, and let them point at the new location ----------
 st.missing = [];
+// The clip list (workspace/videos.json) is also what the AI reads to know each clip: id, length, about.
+st.clips = [];
+async function loadClips() {
+  if (!window.lcb) return st.clips;
+  try { st.clips = await window.lcb.clips.list(); } catch (e) { /* keep the last list */ }
+  return st.clips;
+}
+const clipFor = (file) => { const f = str(file); return f ? st.clips.find((c) => c.abs === f) || null : null; };
+const clipLine = (c) => [c.id, c.abs, (c.durationSec != null ? r3(c.durationSec) + ' s' : '?'), (c.width && c.height ? c.width + 'x' + c.height : ''), c.hasAudio === false ? '无声' : '有声', c.about || '（没写 about）'].join(' | ');
 async function checkClips() {
   if (!window.lcb) return;
-  try { st.missing = (await window.lcb.clips.list()).filter((c) => c.missing); } catch (e) { st.missing = []; }
+  st.missing = (await loadClips()).filter((c) => c.missing);
   renderMissing();
 }
 function renderMissing() {
@@ -1516,9 +1526,9 @@ function compact() {
   const d = st.doc; if (!d) return { empty: true };
   return {
     title: d.title, size: d.width + 'x' + d.height, duration: total(d),
-    video: d.video.map((v) => ({ id: v.id, start: r3(v.start), dur: r3(dur(v)), in: r3(v.in), out: r3(v.out), file: base(v.file), why: v.why || '' })),
+    video: d.video.map((v) => ({ id: v.id, clip: (clipFor(v.file) || {}).id || '', start: r3(v.start), dur: r3(dur(v)), in: r3(v.in), out: r3(v.out), file: base(v.file), why: v.why || '' })),
     text: d.text.map((x) => ({ id: x.id, start: r3(x.start), dur: r3(x.dur), text: x.text, kind: x.kind || '', pos: x.pos })),
-    audio: d.audio.map((a) => ({ id: a.id, start: r3(a.start), dur: r3(dur(a)), gain: a.gain, file: base(a.file) })),
+    audio: d.audio.map((a) => ({ id: a.id, clip: (clipFor(a.file) || {}).id || '', start: r3(a.start), dur: r3(dur(a)), gain: a.gain, file: base(a.file) })),
   };
 }
 function claudeEdited(summary, layer) {
@@ -1528,6 +1538,20 @@ function claudeEdited(summary, layer) {
 function chatTools() {
   const NUM = { type: 'number' }, STR = { type: 'string' };
   const T = [
+    { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, length in seconds, size, whether it has sound, the user\'s one-line about, keep, missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
+      execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
+    { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). Later pieces are not moved. Returns the new piece.',
+      inputSchema: { type: 'object', properties: { clip: STR, in: NUM, out: NUM, start: NUM, why: STR, summary: STR }, required: ['clip', 'in', 'out', 'summary'] },
+      execute: async (i) => {
+        const c = (await loadClips()).find((x) => x.id === str(i.clip));
+        if (!c) throw new Error('no clip with id ' + str(i.clip) + '; call get_clips');
+        if (c.missing) throw new Error('that clip\'s file is missing');
+        const max = c.durationSec || 1e9, a = clamp(num(i.in, 0), 0, max), b = clamp(num(i.out, a + 2), a + 0.05, max);
+        const it = { id: uid('v'), label: c.about || base(c.abs), file: c.abs, in: r3(a), out: r3(b), start: r3(i.start != null ? Math.max(0, num(i.start, 0)) : total(st.doc)) };
+        if (i.why) it.why = str(i.why);
+        st.doc.video.push(it); st.doc.video.sort((x, y) => x.start - y.start);
+        claudeEdited(i.summary, 'video'); bindLocalMedia(); return it;
+      } },
     { name: 'get_timeline', description: 'Read the current timeline: every piece with id, start (s, in the finished video), dur, source in/out, file, text, gain and Claude\'s reason. Returns JSON.', execute: () => compact() },
     { name: 'edit_items', description: 'Change pieces. Each change has an id plus the fields to set: start/in/out (picture & sound, seconds), dur/text/pos (top|center|bottom)/size (text), gain (sound 0-2), why. Returns the changed pieces.',
       inputSchema: { type: 'object', properties: { changes: { type: 'array', items: { type: 'object', properties: { id: STR, start: NUM, in: NUM, out: NUM, dur: NUM, text: STR, pos: STR, size: NUM, gain: NUM, why: STR }, required: ['id'] } }, summary: { type: 'string', description: 'one short sentence in the user\'s language: what changed' } }, required: ['changes', 'summary'] },
@@ -1567,7 +1591,7 @@ function chatTools() {
   if (canLocal() && st.setup && st.setup.work) T.push({ name: 'read_transcript', description: 'Read the speech transcript of the raw footage (line number, source time, words) to find where something was said.', execute: async () => (await st.desk.fs.readFile(st.setup.work + '/transcript.md', 'utf8')).slice(0, 30000) });
   return T;
 }
-const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
+const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
 async function sendChat(textIn) {
   const box = $('#chatIn'), text = str(textIn != null ? textIn : box.value).trim();
   if (!text) { $('#chatErr').textContent = tr('c_empty'); return; }
