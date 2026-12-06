@@ -98,7 +98,8 @@ Implemented in branch 4: the open project is `prefs.json` → `project`. The job
 - Every rough cut from the wizard is a new project; the one that was open stays as it was.
 - The **项目 / Projects** menu lists projects newest first (updated time, clip count, interrupted or stopped) and has New project and Duplicate this project. A duplicate copies the timeline and settings, not the work folder or the job.
 - Cleanup after the final video only offers copied clips and the reference video that no other project uses.
-- Not yet: export as zip (for backup or moving computers), rename by folder, delete a project.
+- **Delete** next to each project in the menu deletes it for good, after a dialog that lists what goes: the project folder (timeline, chat, work files and the finished video in `work/out/`), the copied clips and reference video no other project uses (their entries leave `videos.json` and their `.cache/clips/` folders go too). Linked originals are never touched. Deleting the open project opens the newest one left, or an empty one.
+- Not yet: export as zip (for backup or moving computers), rename by folder.
 - Users who want version history can run `git init` inside `workspace/` themselves. The tool does not require it.
 
 ## Work plan: 5 branches
