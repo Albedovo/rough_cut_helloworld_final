@@ -37,5 +37,5 @@ Solo project, but the history should read clearly: one direction (a feature or f
 - **Open one PR per branch into `main`** (`gh pr create --base main`) and merge it keeping the commits (merge commit or rebase, not squash). Delete the branch after merging.
 - **Direct commit to `main` is allowed only for tiny changes**: docs/comments/README edits, typo fixes, or an obvious one- or two-line fix. When unsure, use a branch.
 - **Commit message format:** `type: short summary`, imperative, no trailing period. Types: `feat`, `fix`, `refactor`, `docs`, `style` (look only), `chore` (config, tooling, metadata). Write in English.
-- **PR title** says the direction in one line, same `type: short summary` format. The commits carry the detail.
+- **PR title** says the direction in one line, same `type: short summary` format. The commits carry the detail. The PR description may be in Chinese.
 - Never merge a PR or push to `main` unless the user asked for it.
