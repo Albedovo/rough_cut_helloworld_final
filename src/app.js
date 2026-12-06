@@ -996,7 +996,7 @@ function renderJob() {
   if (!j || !j.action || j.hidden) { box.hidden = true; return; }
   box.hidden = false;
   const stopped = j.status === 'error' || j.status === 'interrupted';
-  box.className = 'card prog s-' + (stopped ? 'error' : j.status);
+  box.className = 'card prog s-' + (stopped ? 'error' : j.status) + (j.status === 'done' ? ' compact' : ''); // a finished job shrinks to one line so the inspector stays in view
   $('#progTitle').textContent = j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : j.status === 'interrupted' ? tr('p_int') : tr('p_' + j.action, aiName());
   $('#progTime').textContent = mmss((j.status === 'running' ? Date.now() : (j.updatedAt || Date.now())) - (j.at || Date.now()));
   const ol = $('#progSteps'); ol.textContent = '';
