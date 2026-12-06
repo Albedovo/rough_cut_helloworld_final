@@ -1351,7 +1351,7 @@ function libRow(c, used) {
   if (used.has(c.abs)) top.append(badge('used', 'lib_used'));
   if (c.cleaned) top.append(badge('', 'lib_cleaned'));
   else if (c.missing) top.append(badge('lost', 'lib_lost'));
-  top.append(badge(c.mode === 'link' ? 'link' : '', c.mode === 'link' ? 'lib_linkMode' : 'lib_copy'));
+  top.append(badge(c.mode === 'link' ? 'linked' : '', c.mode === 'link' ? 'lib_linkMode' : 'lib_copy'));
   const ai = document.createElement('button'); ai.className = 'mini'; ai.type = 'button'; ai.textContent = tr('lib_aiOne'); ai.dataset.ai = c.id;
   ai.disabled = !!(c.missing || c.cleaned || st.libRun);
   top.append(ai);
