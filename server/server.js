@@ -406,7 +406,7 @@ async function api(req, res, route) {
     res.on('close', () => { try { p.kill(); } catch (e) { /* already done */ } });
     return;
   }
-  sendJson(res, 404, { error: 'unknown route' });
+  sendJson(res, 404, { error: 'unknown route', code: 'unknown_route' }); // usually: the page is newer than this running server
 }
 
 // ---- dropped videos: copied into workspace/media/ on this Mac, registered in videos.json, played back from there ----
