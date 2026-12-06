@@ -993,10 +993,18 @@ function renderJob() {
   const j = st.job, box = $('#prog'), badge = $('#busyBadge');
   const running = !!(j && j.status === 'running');
   badge.hidden = !(running && j.action === 'rough_cut'); $('#busyText').textContent = tr('busy', aiName());
-  if (!j || !j.action || j.hidden) { box.hidden = true; return; }
-  box.hidden = false;
+  // The job lives in a small chip in the top bar; its steps open as a panel under it.
+  const chip = $('#jobChip');
+  if (!j || !j.action || j.hidden) { box.hidden = true; chip.hidden = true; st.progOpen = false; return; }
   const stopped = j.status === 'error' || j.status === 'interrupted';
-  box.className = 'card prog s-' + (stopped ? 'error' : j.status) + (j.status === 'done' ? ' compact' : ''); // a finished job shrinks to one line so the inspector stays in view
+  const key = (j.at || 0) + ':' + j.status;
+  if (stopped && st.progAuto !== key) { st.progAuto = key; st.progOpen = true; } // a stopped job opens once, so Retry/Continue is in view
+  chip.hidden = false; chip.className = 'jobchip s-' + (stopped ? 'error' : j.status);
+  const nSteps = (j.steps || []).length, cur = Math.min(j.cur || 0, Math.max(0, nSteps - 1));
+  $('#jobChipText').textContent = j.status === 'running' && nSteps ? (cur + 1) + '/' + nSteps + ' ' + tr(j.steps[cur]) : j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : j.status === 'interrupted' ? tr('p_int') : tr('p_' + j.action, aiName());
+  chip.setAttribute('aria-expanded', String(!!st.progOpen));
+  box.hidden = !st.progOpen;
+  box.className = 'card prog s-' + (stopped ? 'error' : j.status);
   $('#progTitle').textContent = j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : j.status === 'interrupted' ? tr('p_int') : tr('p_' + j.action, aiName());
   $('#progTime').textContent = mmss((j.status === 'running' ? Date.now() : (j.updatedAt || Date.now())) - (j.at || Date.now()));
   const ol = $('#progSteps'); ol.textContent = '';
@@ -1621,6 +1629,9 @@ $('#delGo').addEventListener('click', async () => {
 // ---------- progress card ----------
 $('#progLogBtn').addEventListener('click', () => { const p = $('#jobLog'); p.hidden = !p.hidden; });
 $('#progClose').addEventListener('click', () => { if (st.job) { st.job.hidden = true; renderJob(); } });
+$('#jobChip').addEventListener('click', () => { st.progOpen = !st.progOpen; renderJob(); });
+document.addEventListener('click', (e) => { if (st.progOpen && !e.target.closest('.jobwrap')) { st.progOpen = false; renderJob(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.progOpen) { st.progOpen = false; renderJob(); } });
 $('#progRetry').addEventListener('click', () => { if (st.job && st.job.action) startJob(st.job.action, true); });
 $('#btnRender').addEventListener('click', () => startJob('render'));
 $('#btnJy').addEventListener('click', () => startJob('jianying'));
