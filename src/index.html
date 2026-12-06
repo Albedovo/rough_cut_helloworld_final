@@ -14,6 +14,16 @@
     <div class="brand"><h1 data-i18n="appName">Layered Cut Board</h1><input id="projTitle" class="ptitle" data-i18n-aria="projName" data-i18n-ph="projName"></div>
     <div class="top-actions">
       <span id="sync" class="sync"></span>
+      <div class="jobwrap">
+        <button id="jobChip" class="jobchip" type="button" hidden aria-controls="prog" aria-expanded="false"><span class="jc-ic" aria-hidden="true"></span><span id="jobChipText"></span></button>
+        <section class="card prog" id="prog" hidden aria-live="polite">
+          <div class="prog-head"><b id="progTitle"></b><span class="prog-time" id="progTime"></span></div>
+          <ol class="prog-steps" id="progSteps"></ol>
+          <p class="prog-msg" id="progMsg"></p>
+          <div class="prog-foot"><button class="mini" id="progRetry" type="button" hidden data-i18n="retry">Retry</button><button class="mini" id="progLogBtn" type="button" data-i18n="log">Log</button><button class="mini" id="progClose" type="button" hidden data-i18n="close">Close</button></div>
+          <pre id="jobLog" hidden></pre>
+        </section>
+      </div>
       <details class="more proj" id="projMenu"><summary class="btn" data-i18n="projects">Projects</summary>
         <div class="menu">
           <button id="btnNew" class="mi" type="button" data-i18n="newProj">New project</button>
@@ -68,13 +78,6 @@
       </div>
     </div>
     <aside class="side">
-      <section class="card prog" id="prog" hidden aria-live="polite">
-        <div class="prog-head"><b id="progTitle"></b><span class="prog-time" id="progTime"></span></div>
-        <ol class="prog-steps" id="progSteps"></ol>
-        <p class="prog-msg" id="progMsg"></p>
-        <div class="prog-foot"><button class="mini" id="progRetry" type="button" hidden data-i18n="retry">Retry</button><button class="mini" id="progLogBtn" type="button" data-i18n="log">Log</button><button class="mini" id="progClose" type="button" hidden data-i18n="close">Close</button></div>
-        <pre id="jobLog" hidden></pre>
-      </section>
       <div class="card" id="inspector"></div>
       <div class="card"><h3 data-i18n="history">Change history</h3><ol class="log" id="log"></ol><p class="log-empty" id="logEmpty" data-i18n="historyEmpty"></p></div>
     </aside>
