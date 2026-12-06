@@ -59,7 +59,7 @@ const L10N = {
     gPrompt: 'Make piece 2 one second shorter,\nthen make the final video again.',
     gClaudeP2: 'When Claude is done, this page updates on its own, and “Change history” on the right shows what it changed.',
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
-    newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
+    newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', pj_del: 'Delete', pj_delAria: 'Delete project {0}', del_title: 'Delete “{0}” for good?', del_folder: 'Project folder: timeline, chat, working files ({0})', del_folderVideo: 'Project folder: timeline, chat, working files and the finished video ({0})', del_clips: 'Copied clips only this project uses: {0} ({1})', del_ref: 'Reference video ({0})', del_keep: 'Clips you chose with “Use existing files” stay where they are. Copied clips another project still uses are kept.', del_warn: 'This cannot be undone.', del_yes: 'Delete project', del_done: 'Deleted, freed {0}', del_fail: 'Could not delete ({0})', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
     w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
     clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
@@ -149,7 +149,7 @@ const L10N = {
     gPrompt: '把第 2 段剪短 1 秒，\n然后重新生成成片。',
     gClaudeP2: 'Claude 改完，这个页面会自己更新，右边的“修改记录”会写上它改了什么。',
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
-    newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
+    newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', pj_del: '删除', pj_delAria: '删除项目 {0}', del_title: '彻底删除「{0}」？', del_folder: '项目文件夹：时间线、对话、工作文件（{0}）', del_folderVideo: '项目文件夹：时间线、对话、工作文件和做好的成片（{0}）', del_clips: '只有这个项目用到的已复制素材：{0} 个（{1}）', del_ref: '参考视频（{0}）', del_keep: '用“使用已有文件”选的素材留在原处，不会删。其他项目还在用的已复制素材也会保留。', del_warn: '删除后不能恢复。', del_yes: '删除项目', del_done: '已删除，释放了 {0}', del_fail: '删除失败（{0}）', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
     w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
     clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
@@ -1408,7 +1408,10 @@ async function renderProjects() {
     if (js === 'running' || js === 'interrupted' || js === 'error') { const w = document.createElement('span'); w.className = 'warn'; w.textContent = ' · ' + tr(js === 'error' ? 'pj_err' : 'pj_int'); m.append(w); }
     b.append(t, m);
     if (p.id !== st.project) b.onclick = () => { $('#projMenu').open = false; switchProject(p.id); };
-    li.append(b); ol.append(li);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'pj-del'; x.textContent = tr('pj_del');
+    x.setAttribute('aria-label', tr('pj_delAria', t.textContent));
+    x.onclick = (e) => { e.stopPropagation(); $('#projMenu').open = false; askDeleteProject(p.id, t.textContent); };
+    li.append(b, x); ol.append(li);
   }
   if (list.length < 2) { const li = document.createElement('li'); li.className = 'none'; li.textContent = tr('pj_none'); ol.append(li); }
 }
@@ -1424,6 +1427,42 @@ $('#btnDup').addEventListener('click', async () => {
   } catch (e) { toast(tr('t_projFail', (e && (e.code || e.message)) || '?')); }
 });
 $('#btnNew2').addEventListener('click', () => openWiz());
+// Delete a project for good: the server shows what goes (folder, copied clips only it uses) and deletes after the person agrees.
+st.delId = null;
+const delErr = (e) => str((e && (e.code || e.message)) || '?');
+async function askDeleteProject(id, title) {
+  if (id === st.project && jobBusy()) { toast(tr('t_busy')); return; }
+  let info;
+  try { if (id === st.project) await flushSave(); info = await window.lcb.projects.remove(id, false); }
+  catch (e) { toast(tr('del_fail', delErr(e))); return; }
+  st.delId = id;
+  $('#delTitle').textContent = tr('del_title', title);
+  const ul = $('#delList'); ul.textContent = '';
+  const line = (text) => { const li = document.createElement('li'); const c = document.createElement('code'); c.textContent = text; c.title = text; li.append(c); ul.append(li); };
+  line(tr(info.hasVideo ? 'del_folderVideo' : 'del_folder', fmtMB(info.folderBytes)));
+  if (info.clips.length) line(tr('del_clips', info.clips.length, fmtMB(info.clips.reduce((n, c) => n + c.bytes, 0))));
+  if (info.referenceBytes) line(tr('del_ref', fmtMB(info.referenceBytes)));
+  $('#delErr').textContent = ''; $('#delGo').disabled = false;
+  $('#delModal').hidden = false;
+}
+$('#delNo').addEventListener('click', () => { $('#delModal').hidden = true; st.delId = null; });
+$('#delGo').addEventListener('click', async () => {
+  const id = st.delId; if (!id) return;
+  $('#delGo').disabled = true;
+  try {
+    const wasOpen = id === st.project;
+    if (wasOpen) await flushSave();
+    const r = await window.lcb.projects.remove(id, true);
+    $('#delModal').hidden = true; st.delId = null;
+    toast(tr('del_done', fmtMB(r.totalBytes)));
+    if (wasOpen) { // open the newest project left, or start an empty one
+      const left = await window.lcb.projects.list();
+      st.project = null;
+      if (left.length) await switchProject(left[0].id); else { await newProject(tr('untitled')); showEmpty('e_noneT', 'e_noneP', true); }
+    }
+    checkClips();
+  } catch (e) { $('#delErr').textContent = tr('del_fail', delErr(e)); $('#delGo').disabled = false; }
+});
 
 // ---------- progress card ----------
 $('#progLogBtn').addEventListener('click', () => { const p = $('#jobLog'); p.hidden = !p.hidden; });

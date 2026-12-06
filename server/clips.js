@@ -114,4 +114,13 @@ function markCleaned(ids) {
   });
 }
 
-module.exports = { ROOT, WORKSPACE, MEDIA, FILE, VIDEO_RE, load, save, locked, probe, register, list, relink, markCleaned, toAbs, toStored };
+// Take entries off the list (copied clips whose files were deleted with their project).
+function remove(ids) {
+  return locked(async () => {
+    const j = await load();
+    j.videos = j.videos.filter((v) => !ids.includes(v.id));
+    await save(j);
+  });
+}
+
+module.exports = { ROOT, WORKSPACE, MEDIA, FILE, VIDEO_RE, load, save, locked, probe, register, list, relink, markCleaned, remove, toAbs, toStored };
