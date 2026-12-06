@@ -1178,6 +1178,7 @@ async function roughCutApp(resume) {
   const res = lastJson(r.out);
   const tl = JSON.parse(await fs.readFile(work + '/timeline.json', 'utf8'));
   tl.title = s.title;
+  await loadClips(); aboutLabels(tl);
   setDoc(tl, tr('l_rough'), 'claude');
   await bindLocalMedia();
   await setJob({ status: 'done', message: tr('m_roughDone', res.duration, res.clips) + (res.warnings && res.warnings.length ? ' · ' + res.warnings.join('；') : '') });
@@ -1288,7 +1289,15 @@ async function checkClips() {
   if (!window.lcb) return;
   st.missing = (await loadClips()).filter((c) => c.missing);
   renderMissing();
+  syncAboutLabels();
 }
+// A picture piece is named by its clip's about, when the clip has one.
+function aboutLabels(d) {
+  let n = 0;
+  for (const v of (d && d.video) || []) { const c = clipFor(v.file), a = c && str(c.about).trim(); if (a && v.label !== a) { v.label = a; n++; } }
+  return n;
+}
+function syncAboutLabels() { if (st.doc && aboutLabels(st.doc)) { save(); renderAll(); renderInspector(true); } }
 function renderMissing() {
   $('#missBar').hidden = !st.missing.length;
   $('#missMsg').textContent = tr('miss_msg', st.missing.length);
@@ -1329,6 +1338,7 @@ async function saveClip(c, patch) {
     Object.assign(c, n);
     const i = st.clips.findIndex((x) => x.id === c.id); if (i >= 0) st.clips[i] = c;
     renderLibSum();
+    if (patch.about != null) syncAboutLabels();
   } catch (e) { toast(tr('lib_saveFail', (e && (e.code || e.message)) || '?')); }
 }
 function renderLibSum() {
