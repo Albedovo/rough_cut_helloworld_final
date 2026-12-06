@@ -315,6 +315,37 @@ async function createProject(title, from) {
   return { id, title: data.title };
 }
 
+// Delete a project for good: its folder (timeline, work files, finished video in work/out),
+// the copied clips and reference video no other project uses, and their cached AI frames.
+// Linked originals are never touched. Without confirm it only says what would go.
+async function deleteProject(id, confirm) {
+  const proj = projId(id), dir = path.join(PROJECTS, proj);
+  if (!fs.existsSync(dir)) throw Object.assign(new Error('project not found'), { code: 'no_project' });
+  const mine = projectFiles(await readProject(proj)), others = new Set();
+  for (const p of await listProjects()) if (p.id !== proj) for (const f of projectFiles(await readProject(p.id))) others.add(f);
+  const onlyMine = (f) => mine.has(path.resolve(f)) && !others.has(path.resolve(f));
+  const copies = [];
+  for (const c of await clipList.list()) {
+    if (c.mode !== 'copy' || !c.abs.startsWith(clipList.MEDIA + path.sep) || !onlyMine(c.abs)) continue;
+    copies.push({ id: c.id, name: path.basename(c.abs), file: c.abs, bytes: await sizeOf(c.abs) });
+  }
+  const tplDir = path.join(clipList.MEDIA, '_templates') + path.sep;
+  const tpls = [...mine].filter((f) => f.startsWith(tplDir) && onlyMine(f) && fs.existsSync(f));
+  let tplBytes = 0;
+  for (const f of tpls) tplBytes += await sizeOf(f);
+  const folderBytes = await sizeOf(dir);
+  const out = { id: proj, folderBytes, hasVideo: fs.existsSync(path.join(dir, 'work', 'out')), clips: copies.map(({ id: cid, name, bytes }) => ({ id: cid, name, bytes })), referenceBytes: tplBytes, totalBytes: folderBytes + copies.reduce((n, c) => n + c.bytes, 0) + tplBytes };
+  if (!confirm) return out;
+  await fsp.rm(dir, { recursive: true, force: true });
+  for (const c of copies) await fsp.rm(c.file, { force: true });
+  for (const f of tpls) await fsp.rm(f, { force: true });
+  const cache = path.join(WORKSPACE, '.cache', 'clips');
+  const ids = copies.map((c) => c.id);
+  for (const n of await fsp.readdir(cache).catch(() => [])) if (ids.some((cid) => n.length === cid.length + 9 && n.startsWith(cid + '-'))) await fsp.rm(path.join(cache, n), { recursive: true, force: true });
+  await clipList.remove(ids);
+  return { ...out, deleted: true };
+}
+
 // ---- request handlers ---------------------------------------------------
 async function api(req, res, route) {
   const raw = await readBody(req);
@@ -337,6 +368,7 @@ async function api(req, res, route) {
   if (route === 'workspace/cleanup') return sendJson(res, 200, await cleanup(body.project, body.confirm === true));
   if (route === 'projects/list') return sendJson(res, 200, { projects: await listProjects() });
   if (route === 'projects/create') return sendJson(res, 200, await createProject(body.title, body.from ? projId(body.from) : null));
+  if (route === 'projects/delete') return sendJson(res, 200, await deleteProject(body.id, body.confirm === true));
   if (route === 'clips/list') return sendJson(res, 200, { clips: await clipList.list() });
   if (route === 'clips/register') return sendJson(res, 200, { clips: await registerLinked(Array.isArray(body.paths) ? body.paths : []) });
   if (route === 'clips/link') return sendJson(res, 200, { clips: await registerLinked(await pickFiles(true)) });
