@@ -114,6 +114,20 @@ function markCleaned(ids) {
   });
 }
 
+// What the person (or the AI on their behalf) writes about a clip: about, keep, tags. Nothing else can change here.
+function update(id, patch) {
+  return locked(async () => {
+    const j = await load();
+    const entry = j.videos.find((v) => v.id === id);
+    if (!entry) throw Object.assign(new Error('no such clip'), { code: 'no_clip' });
+    if (typeof patch.about === 'string') entry.about = patch.about.trim().slice(0, 500);
+    if (typeof patch.keep === 'boolean') entry.keep = patch.keep;
+    if (Array.isArray(patch.tags)) entry.tags = [...new Set(patch.tags.map((t) => String(t).trim().slice(0, 40)).filter(Boolean))].slice(0, 20);
+    await save(j);
+    return { ...entry, abs: toAbs(entry.path), missing: !entry.cleaned && !fs.existsSync(toAbs(entry.path)) };
+  });
+}
+
 // Take entries off the list (copied clips whose files were deleted with their project).
 function remove(ids) {
   return locked(async () => {
@@ -123,4 +137,4 @@ function remove(ids) {
   });
 }
 
-module.exports = { ROOT, WORKSPACE, MEDIA, FILE, VIDEO_RE, load, save, locked, probe, register, list, relink, markCleaned, remove, toAbs, toStored };
+module.exports = { ROOT, WORKSPACE, MEDIA, FILE, VIDEO_RE, load, save, locked, probe, register, list, relink, markCleaned, update, remove, toAbs, toStored };

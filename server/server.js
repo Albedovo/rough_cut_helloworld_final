@@ -372,6 +372,7 @@ async function api(req, res, route) {
   if (route === 'clips/list') return sendJson(res, 200, { clips: await clipList.list() });
   if (route === 'clips/register') return sendJson(res, 200, { clips: await registerLinked(Array.isArray(body.paths) ? body.paths : []) });
   if (route === 'clips/link') return sendJson(res, 200, { clips: await registerLinked(await pickFiles(true)) });
+  if (route === 'clips/update') return sendJson(res, 200, { clip: await clipList.update(String(body.id || ''), body) });
   if (route === 'clips/relink') {
     const [file] = await pickFiles(false);
     if (!file) return sendJson(res, 200, { clip: null });
@@ -405,7 +406,7 @@ async function api(req, res, route) {
     res.on('close', () => { try { p.kill(); } catch (e) { /* already done */ } });
     return;
   }
-  sendJson(res, 404, { error: 'unknown route' });
+  sendJson(res, 404, { error: 'unknown route', code: 'unknown_route' }); // usually: the page is newer than this running server
 }
 
 // ---- dropped videos: copied into workspace/media/ on this Mac, registered in videos.json, played back from there ----
