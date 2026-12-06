@@ -179,6 +179,7 @@
       list: async () => (await json('projects/list')).projects,
       create: async (title) => json('projects/create', { title }),          // -> { id, title }
       duplicate: async (from, title) => json('projects/create', { from, title }),
+      remove: async (id, confirm) => json('projects/delete', { id, confirm: !!confirm }), // without confirm: what would be deleted
     },
     clips: {
       list: async () => (await json('clips/list')).clips,

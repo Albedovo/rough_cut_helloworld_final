@@ -31,7 +31,7 @@ Either way the clip is added to `workspace/videos.json` (path, length, size, fra
 Fill in each clip's one-line `about`; re-running keeps what you wrote. The AI reads `workspace/videos.json` instead of searching your computer for paths.
 
 ## Projects
-Each rough cut from the wizard is its own project in `workspace/projects/<id>/` (timeline, settings and working files). The **Projects** menu lists them, switches between them and duplicates the open one; the board reopens the last project you used. If a rough cut is cut off (page closed, computer asleep), **Continue** picks it up without redoing the transcript, footage analysis or AI plan. All projects share `workspace/videos.json`, and cleanup after the final video only deletes copied clips no other project uses.
+Each rough cut from the wizard is its own project in `workspace/projects/<id>/` (timeline, settings and working files). The **Projects** menu lists them, switches between them and duplicates the open one, and deletes a project with its files (copied clips no other project uses go too, linked originals stay); the board reopens the last project you used. If a rough cut is cut off (page closed, computer asleep), **Continue** picks it up without redoing the transcript, footage analysis or AI plan. All projects share `workspace/videos.json`, and cleanup after the final video only deletes copied clips no other project uses.
 
 ## How it works
 person → browser page (`src/`) → local server (`server/server.js`) → AI (Codex, Claude Code or GPT) / FFmpeg / Python → timeline JSON → JianYing draft or mp4.

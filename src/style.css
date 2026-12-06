@@ -274,6 +274,12 @@ body:not(.drawer-open) .app { padding-left:max(44px, env(safe-area-inset-left, 0
 .proj-list .mi small { color:var(--muted); font-size:11px }
 .proj-list .mi.cur { background:var(--panel2); cursor:default }
 .proj-list .mi .warn { color:var(--warn, #c77700) }
+.proj-list li { display:flex; align-items:stretch; gap:2px }
+.proj-list .mi { flex:1; min-width:0 }
+.proj-list .pj-del { border:none; background:none; color:var(--muted); border-radius:8px; padding:0 9px; cursor:pointer; font-size:12px }
+.proj-list .pj-del:hover { background:var(--accent-soft); color:#C2412D }
+.btn.danger { background:#C2412D; border-color:#C2412D; color:#fff }
+.warnline { color:#C2412D }
 .proj-list .none { color:var(--muted); font-size:12px; padding:6px 10px }
 
 /* ---- advanced section ---- */
