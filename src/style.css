@@ -268,6 +268,13 @@ body:not(.drawer-open) .app { padding-left:max(44px, env(safe-area-inset-left, 0
 .more .menu { position:absolute; right:0; top:calc(100% + 6px); z-index:40; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; display:grid; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,.18) }
 .mi { display:block; text-align:left; border:none; background:none; padding:8px 10px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--fg) }
 .mi:hover { background:var(--panel2) }
+.proj .menu { left:0; right:auto; min-width:300px; max-height:65vh; overflow:auto }
+.proj-list { list-style:none; margin:6px 0 0; padding:6px 0 0; border-top:1px solid var(--line); display:grid; gap:2px }
+.proj-list .mi { width:100%; display:grid; gap:2px }
+.proj-list .mi small { color:var(--muted); font-size:11px }
+.proj-list .mi.cur { background:var(--panel2); cursor:default }
+.proj-list .mi .warn { color:var(--warn, #c77700) }
+.proj-list .none { color:var(--muted); font-size:12px; padding:6px 10px }
 
 /* ---- advanced section ---- */
 .adv { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 14px }

@@ -224,16 +224,32 @@ async function sizeOf(p) {
   for (const name of await fsp.readdir(p)) n += await sizeOf(path.join(p, name));
   return n;
 }
+// Files a project uses: timeline clips and sounds, the wizard's clips and reference video.
+function projectFiles(p) {
+  const t = (p && p.timeline) || {}, su = (p && p.setup) || {}, out = new Set();
+  const add = (f) => { if (typeof f === 'string' && path.isAbsolute(f)) out.add(path.resolve(f)); };
+  for (const it of [...(t.video || []), ...(t.audio || [])]) add(it && it.file);
+  for (const m of su.media || []) add(m && m.path);
+  if (su.template) add(su.template.path);
+  return out;
+}
+// Only what this project alone uses is offered: a copied clip or reference video that another
+// project still needs is kept.
 async function cleanup(project, confirm) {
-  const proj = String(project || 'default').replace(/[^A-Za-z0-9_-]/g, '') || 'default';
-  const work = path.join(clipList.WORKSPACE, 'projects', proj, 'work');
+  const proj = /^[A-Za-z0-9_-]{1,64}$/.test(String(project || '')) ? String(project) : 'default';
+  const work = path.join(PROJECTS, proj, 'work');
+  const mine = projectFiles(await readProject(proj)), others = new Set();
+  for (const p of await listProjects()) if (p.id !== proj) for (const f of projectFiles(await readProject(p.id))) others.add(f);
+  const onlyMine = (f) => mine.has(path.resolve(f)) && !others.has(path.resolve(f));
   const copies = [];
   for (const c of await clipList.list()) {
-    if (c.mode !== 'copy' || c.missing || !c.abs.startsWith(clipList.MEDIA + path.sep)) continue;
+    if (c.mode !== 'copy' || c.missing || !c.abs.startsWith(clipList.MEDIA + path.sep) || !onlyMine(c.abs)) continue;
     copies.push({ id: c.id, name: path.basename(c.abs), file: c.abs, bytes: await sizeOf(c.abs) });
   }
-  const tpl = path.join(clipList.MEDIA, '_templates');
-  const tplBytes = await sizeOf(tpl);
+  const tplDir = path.join(clipList.MEDIA, '_templates') + path.sep;
+  const tpls = [...mine].filter((f) => f.startsWith(tplDir) && onlyMine(f) && fs.existsSync(f));
+  let tplBytes = 0;
+  for (const f of tpls) tplBytes += await sizeOf(f);
   const items = [];
   try { for (const n of await fsp.readdir(work)) if (n !== 'out') items.push(path.join(work, n)); } catch (e) { /* no work folder yet */ }
   let workBytes = 0;
@@ -241,10 +257,49 @@ async function cleanup(project, confirm) {
   const out = { clips: copies.map(({ id, name, bytes }) => ({ id, name, bytes })), referenceBytes: tplBytes, workBytes, totalBytes: copies.reduce((s, c) => s + c.bytes, 0) + tplBytes + workBytes, keep: path.join(work, 'out') };
   if (!confirm) return out;
   for (const c of copies) await fsp.rm(c.file, { force: true });
-  await fsp.rm(tpl, { recursive: true, force: true });
+  for (const f of tpls) await fsp.rm(f, { force: true });
   for (const it of items) await fsp.rm(it, { recursive: true, force: true });
   await clipList.markCleaned(copies.map((c) => c.id));
   return { ...out, deleted: true };
+}
+
+// ---- projects: one folder per project under workspace/projects/<id>/ ----
+// The id is the folder name (letters, digits, - and _ only); the title lives in project.json.
+const PROJECTS = path.join(WORKSPACE, 'projects');
+const projId = (id) => { const s = String(id || ''); if (!/^[A-Za-z0-9_-]{1,64}$/.test(s)) throw Object.assign(new Error('bad project id'), { code: 'bad_project' }); return s; };
+async function readProject(id) { try { return JSON.parse(await fsp.readFile(path.join(PROJECTS, id, 'project.json'), 'utf8')); } catch (e) { return null; } }
+async function listProjects() {
+  const out = [];
+  let names = [];
+  try { names = await fsp.readdir(PROJECTS); } catch (e) { /* no projects yet */ }
+  for (const id of names) {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) continue;
+    const file = path.join(PROJECTS, id, 'project.json');
+    let st; try { st = await fsp.stat(file); } catch (e) { continue; }
+    const p = await readProject(id) || {};
+    const t = p.timeline || {};
+    out.push({ id, title: p.title || t.title || id, updatedAt: st.mtimeMs, createdAt: p.createdAt || null, clips: Array.isArray(t.video) ? t.video.length : 0, job: p.job ? { action: p.job.action, status: p.job.status } : null });
+  }
+  return out.sort((a, b) => b.updatedAt - a.updatedAt);
+}
+// A new id from the date, e.g. 2026-12-05_1830, with -2, -3 ... if that folder exists.
+async function newProjectId() {
+  const d = new Date(), z = (n) => String(n).padStart(2, '0');
+  const stem = d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + z(d.getMinutes());
+  for (let n = 1; ; n++) { const id = n === 1 ? stem : stem + '-' + n; if (!fs.existsSync(path.join(PROJECTS, id))) return id; }
+}
+async function createProject(title, from) {
+  const id = await newProjectId();
+  const now = Date.now();
+  let data = { schemaVersion: 1, title: String(title || '').slice(0, 200) || id, createdAt: now, timeline: null, setup: null, job: null };
+  if (from) { // duplicate: same timeline and settings, its own empty work folder; jobs are not copied
+    const src = await readProject(projId(from));
+    if (!src) throw Object.assign(new Error('project not found'), { code: 'no_project' });
+    data = { ...src, title: data.title, createdAt: now, job: null, setup: src.setup ? { ...src.setup, work: null } : null };
+    if (data.timeline) data.timeline = { ...data.timeline, title: data.title };
+  }
+  await wsWrite(path.join(PROJECTS, id, 'project.json'), JSON.stringify(data, null, 2) + '\n');
+  return { id, title: data.title };
 }
 
 // ---- request handlers ---------------------------------------------------
@@ -267,6 +322,8 @@ async function api(req, res, route) {
   }
   if (route === 'ws/write') { await wsWrite(wsPath(body.file), JSON.stringify(body.data, null, 2) + '\n'); return sendJson(res, 200, {}); }
   if (route === 'workspace/cleanup') return sendJson(res, 200, await cleanup(body.project, body.confirm === true));
+  if (route === 'projects/list') return sendJson(res, 200, { projects: await listProjects() });
+  if (route === 'projects/create') return sendJson(res, 200, await createProject(body.title, body.from ? projId(body.from) : null));
   if (route === 'clips/list') return sendJson(res, 200, { clips: await clipList.list() });
   if (route === 'clips/register') return sendJson(res, 200, { clips: await registerLinked(Array.isArray(body.paths) ? body.paths : []) });
   if (route === 'clips/link') return sendJson(res, 200, { clips: await registerLinked(await pickFiles(true)) });
