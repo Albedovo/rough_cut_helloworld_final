@@ -1,11 +1,20 @@
 {
-  "_note": "One entry per raw video. Paths are relative to the project folder. Claude/Codex read this instead of probing each file.",
+  "_note": "Shape of workspace/videos.json (yours is created on first run). Paths inside workspace/ are relative to workspace/; linked files use their absolute path.",
+  "schemaVersion": 1,
   "videos": [
     {
       "id": "example-1",
-      "path": "videos/example-1.mp4",
-      "durationSec": 0,
+      "path": "media/example-1.mp4",
+      "mode": "copy",
+      "durationSec": 12.5,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "hasAudio": true,
+      "sizeMB": 48.2,
+      "mtime": "2026-01-01T00:00:00.000Z",
       "about": "Describe what happens in this clip in one line",
+      "tags": [],
       "keep": true
     }
   ]

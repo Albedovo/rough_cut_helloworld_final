@@ -14,7 +14,13 @@
     <div class="brand"><h1 data-i18n="appName">Layered Cut Board</h1><input id="projTitle" class="ptitle" data-i18n-aria="projName" data-i18n-ph="projName"></div>
     <div class="top-actions">
       <span id="sync" class="sync"></span>
-      <button id="btnNew" class="btn" type="button" data-i18n="newProj">New project</button>
+      <details class="more proj" id="projMenu"><summary class="btn" data-i18n="projects">Projects</summary>
+        <div class="menu">
+          <button id="btnNew" class="mi" type="button" data-i18n="newProj">New project</button>
+          <button id="btnDup" class="mi" type="button" data-i18n="dupProj">Duplicate this project</button>
+          <ol class="proj-list" id="projList"></ol>
+        </div>
+      </details>
       <span class="sep-v" aria-hidden="true"></span>
       <button id="btnRender" class="btn primary" type="button" data-i18n="out_render">Render video</button>
       <button id="btnJy" class="btn" type="button" data-i18n="out_jy">To JianYing draft</button>
@@ -33,6 +39,7 @@
       <button id="btnLang" class="btn lang" type="button" aria-label="Switch language / 切换语言">中文</button>
     </div>
   </header>
+  <div class="miss" id="missBar" hidden><span id="missMsg"></span><button class="btn" id="missBtn" type="button" data-i18n="miss_btn"></button></div>
 
   <main class="work">
     <div class="viewer">
@@ -151,6 +158,7 @@
         <h4 data-i18n="w_s1"></h4>
         <label class="drop" id="wDrop" for="wFiles"><b data-i18n="w_dropT"></b><span data-i18n="w_dropS"></span></label>
         <input id="wFiles" type="file" multiple accept="video/*" hidden>
+        <div class="wlink"><button class="btn" id="wLink" type="button" data-i18n="w_linkBtn"></button><span class="note" data-i18n="w_linkNote"></span></div>
         <ul class="flist" id="wList"></ul>
       </section>
       <section class="wsec">
@@ -180,13 +188,32 @@
   </div>
 </div>
 
+<div id="cleanModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cleanTitle">
+    <h3 id="cleanTitle" data-i18n="clean_title"></h3>
+    <ul class="flist" id="cleanList"></ul>
+    <p class="note" id="cleanKeep"></p>
+    <p class="note" data-i18n="clean_warn"></p>
+    <div class="modal-foot"><span class="err" id="cleanErr"></span><button class="btn" id="cleanKeepBtn" type="button" data-i18n="clean_no"></button><button class="btn primary" id="cleanGo" type="button" data-i18n="clean_yes"></button></div>
+  </div>
+</div>
+<div id="missModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="missTitle">
+    <h3 id="missTitle" data-i18n="miss_title"></h3>
+    <p class="note" data-i18n="miss_hint"></p>
+    <ul class="flist" id="missList"></ul>
+    <div class="modal-foot"><button class="btn primary" id="missClose" type="button" data-i18n="done"></button></div>
+  </div>
+</div>
 <div id="setModal" class="modal" hidden>
   <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h3 id="setTitle" data-i18n="s_title">Settings</h3>
     <div class="wiz-body">
       <section class="wsec"><h4 data-i18n="s_ai"></h4>
         <div class="seg" id="sAi"><button type="button" data-v="codex" data-i18n="ai_codex"></button><button type="button" data-v="claude" data-i18n="ai_claude"></button><button type="button" data-v="gpt" data-i18n="ai_gpt"></button></div>
-        <p class="note" data-i18n="s_aiHint"></p></section>
+        <p class="note" data-i18n="s_aiHint"></p>
+        <div class="fields"><div class="f wide"><label for="sModel" data-i18n="s_model"></label><input id="sModel" type="text" list="sModelList" autocomplete="off" spellcheck="false"><datalist id="sModelList"></datalist></div></div>
+        <p class="note" id="sModelNote"></p></section>
       <section class="wsec"><h4 data-i18n="s_paths"></h4>
         <div class="fields"><div class="f wide"><label for="sSkill" data-i18n="s_skill"></label><input id="sSkill" type="text"></div><div class="f wide"><label for="sPy" data-i18n="s_py"></label><input id="sPy" type="text"></div></div>
         <div class="row"><button class="btn" id="sCheck" type="button" data-i18n="s_check"></button><span class="note" id="sCheckNote"></span></div>

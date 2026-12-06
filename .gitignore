@@ -3,12 +3,9 @@
 node_modules/
 # your own data: videos, clip notes, projects. Never committed.
 workspace/
-# large media stays on your computer; list it in workspace/videos.json instead
-videos/*
 music/*
 out/
 layers/
-!videos/.gitkeep
 !music/.gitkeep
 __pycache__/
 .venv/
