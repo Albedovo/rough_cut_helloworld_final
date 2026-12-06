@@ -1,6 +1,6 @@
 # Storage design: where user data lives
 
-Status: branches 1, 2, 3 and 4 are implemented: `workspace/`, `prefs.json`, one folder per project under `projects/<id>/`, automatic clip registration, link or copy import, reconnecting lost clips, cleanup after the final video, reopening the last project, and Continue after an interruption. The rough cut and chat read the clip list (branch 3).
+Status: all five branches are implemented: `workspace/`, `prefs.json`, one folder per project under `projects/<id>/`, automatic clip registration, link or copy import, reconnecting lost clips, cleanup after the final video, reopening the last project, and Continue after an interruption. The rough cut and chat read the clip list (branch 3). The Clips panel edits `about`, `keep` and `tags`, and the AI can write the about (branch 5).
 
 ## Principle
 
@@ -24,7 +24,7 @@ workspace/                    (gitignored, created on first run)
     project.json              title, timeline, wizard settings, last job status
     chat.json                 chat history (optional)
   projects/<name>/work/       transcript, scene sheets, proxies, layers; out/ holds the finished video
-  .cache/                     reserved for later
+  .cache/clips/               frames and speech the AI used to write an about (safe to delete)
 
 examples/                     (tracked)
   videos.example.json
@@ -90,6 +90,14 @@ Implemented in branch 4: the open project is `prefs.json` → `project`. The job
 - Chat has `get_clips` (the clip list, with `used` for clips on the timeline) and `add_clip` (put part of a clip on the picture track by id). `get_timeline` pieces carry `clip`, the clip's id.
 - The chat rules say to read the clip list instead of asking for paths.
 - `prefs.json` → `models.<provider>` is the model passed to Claude Code (`--model`), Codex (`-m`) or GPT; empty keeps the tool's default.
+
+## Clip library (branch 5)
+
+- **素材库 / Clips** in the top bar lists every clip in `videos.json`: name, length, size, sound, copied or linked, on the timeline, missing or cleaned up. Search covers name, about and tags; "Hide unused" hides clips with `keep: false`.
+- `about`, `tags` and **Use** (`keep`) save on change through `clips/update`, which only touches those three fields.
+- **AI writes** (one clip) and **AI: fill empty abouts** (every clip that can be found and has no about, one after the other, with Stop): FFmpeg takes 4 frames spread through the clip and the first 120 s of sound; the jianying-cut `transcribe.py` turns the sound into text when the Python environment is set up (otherwise frames only). Both go to `sample.json` with the frames as images; the answer is one line of about plus 2–5 tags, in the board's language. Tags are added to the ones already there.
+- Frames and speech are cached in `workspace/.cache/clips/<id>-<hash of mtime and size>/`, so a changed file is looked at again. Deleting `.cache/` is safe.
+- `keep: false` is passed to the AI: the rough-cut prompt marks those clips 不要用, and the chat rules say not to use them unless asked. Tags go into the rough-cut prompt and `get_clips`.
 
 ## Several projects
 
