@@ -288,3 +288,29 @@ body:not(.drawer-open) .app { padding-left:max(44px, env(safe-area-inset-left, 0
 .adv[open] > summary { margin-bottom:10px }
 .adv[open] { display:grid; gap:12px }
 .lc-cmd { margin:10px 0 0; background:var(--panel2); border-radius:8px; padding:10px; font-family:var(--mono); font-size:12px; white-space:pre-wrap; word-break:break-all; user-select:all }
+
+/* clip library */
+.modal-box.lib { width:min(960px, 100%); grid-template-rows:auto minmax(0,1fr) auto }
+.lib-head { display:grid; gap:8px }
+.lib-head .note { margin:0 }
+.lib-bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.lib-bar input[type=search] { flex:0 1 260px; border:1px solid var(--line); border-radius:8px; background:var(--panel2); color:var(--fg); padding:6px 10px; font:inherit; font-size:13px }
+.lib-bar .spacer { flex:1 }
+.lib-off { display:flex; gap:6px; align-items:center; font-size:13px; color:var(--muted); cursor:pointer }
+.lib-status:empty { display:none }
+.lib-list { overflow:auto; display:grid; gap:8px; align-content:start; min-height:120px; padding-right:4px }
+.lib-row { background:var(--panel2); border-radius:10px; padding:10px 12px; display:grid; gap:6px; border:1px solid transparent }
+.lib-row.off { opacity:.6 }
+.lib-row.busy { border-color:var(--main) }
+.lib-top { display:flex; gap:10px; align-items:center; min-width:0 }
+.lib-top code { font-family:var(--mono); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:0 1 auto }
+.lib-top .fmeta { font-size:12px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums }
+.lib-top .spacer { flex:1 }
+.lib-top .badge { font-size:11px; padding:1px 7px; border-radius:99px; background:var(--grey-soft); color:var(--muted); white-space:nowrap }
+.lib-top .badge.link { background:var(--main-soft); color:var(--main) }
+.lib-top .badge.used { background:var(--txt-soft); color:var(--txt) }
+.lib-top .badge.lost { background:var(--accent-soft); color:var(--accent) }
+.lib-keep { display:flex; gap:4px; align-items:center; font-size:12px; color:var(--muted); cursor:pointer; white-space:nowrap }
+.lib-row textarea { width:100%; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); padding:6px 8px; font:inherit; font-size:13px; resize:vertical; min-height:2.6em }
+.lib-row input.tags { width:100%; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); padding:4px 8px; font:inherit; font-size:12px }
+.lib-empty { color:var(--muted); font-size:13px; padding:20px; text-align:center }
