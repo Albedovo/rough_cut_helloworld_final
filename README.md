@@ -28,7 +28,7 @@ There are two ways to bring clips in, and they behave differently:
 
 Either way the clip is added to `workspace/videos.json` (path, length, size, frame rate, audio). From the command line, `node server/make-metadata.js ~/path/to/clips [--copy]` does the same. After you export the final video the board offers to delete the copied clips and working files (the finished video and linked originals are kept).
 
-Fill in each clip's one-line `about`; re-running keeps what you wrote. The AI reads `workspace/videos.json` instead of searching your computer for paths.
+Fill in each clip's one-line `about` in the **Clips** panel (top bar), or press **AI: fill empty abouts** / **AI writes** there: the AI looks at four frames and the first two minutes of speech and writes the about and a few tags. Untick **Use** for clips the AI should leave out. Re-running make-metadata keeps what you wrote. The AI reads `workspace/videos.json` instead of searching your computer for paths.
 
 ## Projects
 Each rough cut from the wizard is its own project in `workspace/projects/<id>/` (timeline, settings and working files). The **Projects** menu lists them, switches between them and duplicates the open one, and deletes a project with its files (copied clips no other project uses go too, linked originals stay); the board reopens the last project you used. If a rough cut is cut off (page closed, computer asleep), **Continue** picks it up without redoing the transcript, footage analysis or AI plan. All projects share `workspace/videos.json`, and cleanup after the final video only deletes copied clips no other project uses.

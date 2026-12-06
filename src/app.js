@@ -62,6 +62,8 @@ const L10N = {
     newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', pj_del: 'Delete', pj_delAria: 'Delete project {0}', del_title: 'Delete “{0}” for good?', del_folder: 'Project folder: timeline, chat, working files ({0})', del_folderVideo: 'Project folder: timeline, chat, working files and the finished video ({0})', del_clips: 'Copied clips only this project uses: {0} ({1})', del_ref: 'Reference video ({0})', del_keep: 'Clips you chose with “Use existing files” stay where they are. Copied clips another project still uses are kept.', del_warn: 'This cannot be undone.', del_yes: 'Delete project', del_done: 'Deleted, freed {0}', del_fail: 'Could not delete ({0})', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
     w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
     clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
+    lib_btn: 'Clips', lib_title: 'Clip library', lib_hint: 'Every clip you have added, shared by all projects. The AI reads the one-line “about” to know what a clip shows, so a good about means a better rough cut. Unticked clips are not used by the AI.', lib_find: 'Search name, about, tags', lib_hideOff: 'Hide unused', lib_link: 'Add existing files…', lib_aiAll: 'AI: fill empty abouts', lib_aiOne: 'AI writes', lib_keep: 'Use', lib_aboutPh: 'What is in this clip? e.g. close-up of pouring the milk tea, talking to camera', lib_tagsPh: 'Tags, separated by commas', lib_copy: 'copied', lib_linkMode: 'linked', lib_used: 'on timeline', lib_lost: 'missing', lib_cleaned: 'cleaned up', lib_sound: 'sound', lib_mute: 'no sound', lib_none: 'No clips yet. Drop videos on the board or use “Add existing files…”.', lib_noMatch: 'No clip matches.', lib_sum: '{0} clips · {1} with an about · {2} in use', lib_saved: 'Saved', lib_saveFail: 'Could not save ({0})', lib_noServer: 'Open the board through the local server (node server/server.js) to see the clip list.',
+    e_oldServer: 'The running server is older than this page. Stop it (Ctrl+C) and start it again: node server/server.js', lib_aiStop: 'Stop', lib_aiNone: 'Every clip that can be found already has an about.', lib_aiNeedApp: 'AI needs the local server and FFmpeg to look at the clips.', lib_aiStep: 'AI is writing {0}/{1}: {2}', lib_aiFrames: 'taking frames', lib_aiSpeech: 'listening to the speech', lib_aiThink: 'writing', lib_aiDone: 'AI wrote {0} about(s).', lib_aiStopped: 'Stopped after {0} about(s).', lib_aiFail: 'Could not write about for {0}: {1}',
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
     w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
@@ -152,6 +154,8 @@ const L10N = {
     newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', pj_del: '删除', pj_delAria: '删除项目 {0}', del_title: '彻底删除「{0}」？', del_folder: '项目文件夹：时间线、对话、工作文件（{0}）', del_folderVideo: '项目文件夹：时间线、对话、工作文件和做好的成片（{0}）', del_clips: '只有这个项目用到的已复制素材：{0} 个（{1}）', del_ref: '参考视频（{0}）', del_keep: '用“使用已有文件”选的素材留在原处，不会删。其他项目还在用的已复制素材也会保留。', del_warn: '删除后不能恢复。', del_yes: '删除项目', del_done: '已删除，释放了 {0}', del_fail: '删除失败（{0}）', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
     w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
     clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
+    lib_btn: '素材库', lib_title: '素材库', lib_hint: '你加过的所有素材，所有项目共用。AI 靠每条的一句话说明（about）知道素材拍了什么，说明写得好，粗剪就更准。取消“使用”的素材 AI 不会用。', lib_find: '搜索文件名、说明、标签', lib_hideOff: '隐藏不用的', lib_link: '添加已有文件…', lib_aiAll: 'AI 填写空白说明', lib_aiOne: 'AI 写', lib_keep: '使用', lib_aboutPh: '这段素材拍了什么？例如：倒奶茶的特写、对着镜头讲话', lib_tagsPh: '标签，用逗号分开', lib_copy: '已复制', lib_linkMode: '链接', lib_used: '时间线在用', lib_lost: '找不到', lib_cleaned: '已清理', lib_sound: '有声', lib_mute: '无声', lib_none: '还没有素材。把视频拖到剪辑台上，或点“添加已有文件…”。', lib_noMatch: '没有符合的素材。', lib_sum: '{0} 个素材 · {1} 个写了说明 · {2} 个在用', lib_saved: '已保存', lib_saveFail: '保存失败（{0}）', lib_noServer: '通过本地服务器打开剪辑台（node server/server.js）才能看到素材库。',
+    e_oldServer: '正在运行的服务器比页面旧。先停掉它（Ctrl+C），再重新运行：node server/server.js', lib_aiStop: '停止', lib_aiNone: '能找到的素材都已经写了说明。', lib_aiNeedApp: 'AI 要通过本地服务器和 FFmpeg 才能看素材。', lib_aiStep: 'AI 正在写 {0}/{1}：{2}', lib_aiFrames: '截取画面', lib_aiSpeech: '听里面说的话', lib_aiThink: '写说明', lib_aiDone: 'AI 写好了 {0} 条说明。', lib_aiStopped: '已停止，写好了 {0} 条。', lib_aiFail: '{0} 的说明没写成：{1}',
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
     w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
@@ -401,6 +405,7 @@ function applyI18n() {
   setSync(...st.sync);
   showEmpty(...st.empty);
   if (typeof renderJob === 'function') { renderJob(); renderClaude(); }
+  if (!$('#libModal').hidden) renderLib();
 }
 function renderAll() {
   const d = st.doc;
@@ -889,7 +894,7 @@ window.addEventListener('pointerup', () => {
   st.scrub = false;
 });
 window.addEventListener('keydown', (e) => {
-  if (!st.doc || e.target.matches('input,textarea,select') || !$('#modal').hidden) return;
+  if (!st.doc || e.target.matches('input,textarea,select') || !$('#modal').hidden || !$('#libModal').hidden) return;
   if (e.code === 'Space') { e.preventDefault(); st.playing ? pause() : play(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { if (st.sel) { e.preventDefault(); removeSel(); } }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(st.t - (e.shiftKey ? 1 : 1 / st.doc.fps)); }
@@ -988,9 +993,17 @@ function renderJob() {
   const j = st.job, box = $('#prog'), badge = $('#busyBadge');
   const running = !!(j && j.status === 'running');
   badge.hidden = !(running && j.action === 'rough_cut'); $('#busyText').textContent = tr('busy', aiName());
-  if (!j || !j.action || j.hidden) { box.hidden = true; return; }
-  box.hidden = false;
+  // The job lives in a small chip in the top bar; its steps open as a panel under it.
+  const chip = $('#jobChip');
+  if (!j || !j.action || j.hidden) { box.hidden = true; chip.hidden = true; st.progOpen = false; return; }
   const stopped = j.status === 'error' || j.status === 'interrupted';
+  const key = (j.at || 0) + ':' + j.status;
+  if (stopped && st.progAuto !== key) { st.progAuto = key; st.progOpen = true; } // a stopped job opens once, so Retry/Continue is in view
+  chip.hidden = false; chip.className = 'jobchip s-' + (stopped ? 'error' : j.status);
+  const nSteps = (j.steps || []).length, cur = Math.min(j.cur || 0, Math.max(0, nSteps - 1));
+  $('#jobChipText').textContent = j.status === 'running' && nSteps ? (cur + 1) + '/' + nSteps + ' ' + tr(j.steps[cur]) : j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : j.status === 'interrupted' ? tr('p_int') : tr('p_' + j.action, aiName());
+  chip.setAttribute('aria-expanded', String(!!st.progOpen));
+  box.hidden = !st.progOpen;
   box.className = 'card prog s-' + (stopped ? 'error' : j.status);
   $('#progTitle').textContent = j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : j.status === 'interrupted' ? tr('p_int') : tr('p_' + j.action, aiName());
   $('#progTime').textContent = mmss((j.status === 'running' ? Date.now() : (j.updatedAt || Date.now())) - (j.at || Date.now()));
@@ -1113,7 +1126,7 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
     '## 需求\n' + need.join('\n'),
     preset ? '## 风格规则\n' + preset : '## 风格规则\n按用户描述剪；开头 3 秒要抓人；删掉口头禅、重复和废镜头；每段 1–4 秒为主。',
     '## cutlist 格式\n{"clips":[{"lines":[起始编号,结束编号],"why":"…"} 或 {"scene":"S12","beats":4,"why":"…"} 或 {"src":"素材绝对路径","in":秒,"out":秒,"why":"…"}],\n "tighten":{"enabled":true,"gap":0.4,"pad":0.1}, "clip_volume":1, "fill":true, "subtitles":true,\n "subtitle_overrides":{"编号":"改正后的字"}, "drop_subtitles":[编号], "subtitle_style":{"size":7,"y":-0.55,"bold":true},\n "texts":[{"text":"标题","start":0,"end":3,"y":0.72,"size":11,"why":"…"}],\n "music":[{"src":"曲库里的绝对路径","volume":0.2,"fade_in":1,"fade_out":2,"why":"…"}],\n "beat_sync":{"every":2,"start":"downbeat"}, "max_duration":75}\n规则：clips 按成片顺序；每个 clip、text、music 都要有 why（一句中文，≤24 字，说明为什么这样选）；lines 编号来自转写表，scene 编号来自画面表；只有 Vlog 卡点才写 beat_sync；没有合适的音乐就不写 music。',
-    '## 素材（来自 workspace/videos.json：id | 路径 | 时长 | 分辨率 | 声音 | about。about 是用户写的一句话说明，挑片段时优先参考）\n' + s.media.map((m) => { const c = clipFor(m.path); return c ? clipLine(c) : m.path; }).join('\n'),
+    '## 素材（来自 workspace/videos.json：id | 路径 | 时长 | 分辨率 | 声音 | about。about 是一句话说明，挑片段时优先参考；标了“不要用”的素材不要选）\n' + s.media.map((m) => { const c = clipFor(m.path); return c ? clipLine(c) : m.path; }).join('\n'),
     transcript ? '## 转写表\n' + transcript : '',
     scenes ? '## 画面表（附缩略图拼图，每格标了编号）\n' + scenes : '',
     bgmTable ? '## 曲库\n' + bgmTable : '',
@@ -1173,6 +1186,7 @@ async function roughCutApp(resume) {
   const res = lastJson(r.out);
   const tl = JSON.parse(await fs.readFile(work + '/timeline.json', 'utf8'));
   tl.title = s.title;
+  await loadClips(); aboutLabels(tl);
   setDoc(tl, tr('l_rough'), 'claude');
   await bindLocalMedia();
   await setJob({ status: 'done', message: tr('m_roughDone', res.duration, res.clips) + (res.warnings && res.warnings.length ? ' · ' + res.warnings.join('；') : '') });
@@ -1278,12 +1292,20 @@ async function loadClips() {
   return st.clips;
 }
 const clipFor = (file) => { const f = str(file); return f ? st.clips.find((c) => c.abs === f) || null : null; };
-const clipLine = (c) => [c.id, c.abs, (c.durationSec != null ? r3(c.durationSec) + ' s' : '?'), (c.width && c.height ? c.width + 'x' + c.height : ''), c.hasAudio === false ? '无声' : '有声', c.about || '（没写 about）'].join(' | ');
+const clipLine = (c) => [c.id, c.abs, (c.durationSec != null ? r3(c.durationSec) + ' s' : '?'), (c.width && c.height ? c.width + 'x' + c.height : ''), c.hasAudio === false ? '无声' : '有声', c.about || '（没写 about）', (c.tags || []).length ? '标签：' + c.tags.join('、') : '', c.keep === false ? '【用户标记：不要用】' : ''].filter(Boolean).join(' | ');
 async function checkClips() {
   if (!window.lcb) return;
   st.missing = (await loadClips()).filter((c) => c.missing);
   renderMissing();
+  syncAboutLabels();
 }
+// A picture piece is named by its clip's about, when the clip has one.
+function aboutLabels(d) {
+  let n = 0;
+  for (const v of (d && d.video) || []) { const c = clipFor(v.file), a = c && str(c.about).trim(); if (a && v.label !== a) { v.label = a; n++; } }
+  return n;
+}
+function syncAboutLabels() { if (st.doc && aboutLabels(st.doc)) { save(); renderAll(); renderInspector(true); } }
 function renderMissing() {
   $('#missBar').hidden = !st.missing.length;
   $('#missMsg').textContent = tr('miss_msg', st.missing.length);
@@ -1314,6 +1336,146 @@ async function relinkClip(c) {
 }
 $('#missBtn').addEventListener('click', () => { renderMissing(); $('#missModal').hidden = false; });
 $('#missClose').addEventListener('click', () => { $('#missModal').hidden = true; });
+// ---------- clip library: the clip list with what the person (or the AI) writes about each clip ----------
+const fmtDur = (sec) => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60, p = (n) => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(x); };
+const usedFiles = () => new Set(st.doc ? st.doc.video.map((v) => v.file) : []);
+const parseTags = (s) => str(s).split(/[,，、;；]/).map((t) => t.trim()).filter(Boolean);
+const saveErr = (e) => (e && (e.code === 'unknown_route' || e.message === 'unknown route') ? tr('e_oldServer') : str((e && (e.code || e.message)) || '?'));
+async function saveClip(c, patch, rethrow) {
+  try {
+    const n = await window.lcb.clips.update(c.id, patch);
+    Object.assign(c, n);
+    const i = st.clips.findIndex((x) => x.id === c.id); if (i >= 0) st.clips[i] = c;
+    renderLibSum();
+    if (patch.about != null) syncAboutLabels();
+  } catch (e) { if (rethrow) throw Object.assign(new Error(saveErr(e)), { code: '' }); toast(tr('lib_saveFail', saveErr(e))); }
+}
+function renderLibSum() {
+  const used = usedFiles();
+  $('#libSum').textContent = st.clips.length ? tr('lib_sum', st.clips.length, st.clips.filter((c) => str(c.about).trim()).length, st.clips.filter((c) => used.has(c.abs)).length) : '';
+}
+function libRow(c, used) {
+  const row = document.createElement('div'); row.className = 'lib-row' + (c.keep === false ? ' off' : ''); row.dataset.id = c.id;
+  const top = document.createElement('div'); top.className = 'lib-top';
+  const keep = document.createElement('label'); keep.className = 'lib-keep';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.keep !== false;
+  cb.onchange = () => { row.classList.toggle('off', !cb.checked); saveClip(c, { keep: cb.checked }); };
+  keep.append(cb, tr('lib_keep'));
+  const nm = document.createElement('code'); nm.textContent = base(c.abs); nm.title = c.abs;
+  const meta = document.createElement('span'); meta.className = 'fmeta';
+  meta.textContent = [c.durationSec != null ? fmtDur(c.durationSec) : '', c.width && c.height ? c.width + '×' + c.height : '', c.hasAudio === false ? tr('lib_mute') : c.hasAudio ? tr('lib_sound') : ''].filter(Boolean).join(' · ');
+  const sp = document.createElement('span'); sp.className = 'spacer';
+  const badge = (cls, key) => { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = tr(key); return b; };
+  top.append(keep, nm, meta, sp);
+  if (used.has(c.abs)) top.append(badge('used', 'lib_used'));
+  if (c.cleaned) top.append(badge('', 'lib_cleaned'));
+  else if (c.missing) top.append(badge('lost', 'lib_lost'));
+  top.append(badge(c.mode === 'link' ? 'linked' : '', c.mode === 'link' ? 'lib_linkMode' : 'lib_copy'));
+  const ai = document.createElement('button'); ai.className = 'mini'; ai.type = 'button'; ai.textContent = tr('lib_aiOne'); ai.dataset.ai = c.id;
+  ai.disabled = !!(c.missing || c.cleaned || st.libRun);
+  top.append(ai);
+  const ab = document.createElement('textarea'); ab.rows = 2; ab.value = c.about || ''; ab.placeholder = tr('lib_aboutPh'); ab.setAttribute('aria-label', 'about ' + base(c.abs));
+  ab.onchange = () => saveClip(c, { about: ab.value });
+  const tg = document.createElement('input'); tg.className = 'tags'; tg.value = (c.tags || []).join(', '); tg.placeholder = tr('lib_tagsPh'); tg.setAttribute('aria-label', 'tags ' + base(c.abs));
+  tg.onchange = () => saveClip(c, { tags: parseTags(tg.value) });
+  row.append(top, ab, tg);
+  return row;
+}
+function renderLib() {
+  const box = $('#libList'); box.textContent = '';
+  const q = str($('#libFind').value).trim().toLowerCase(), hideOff = $('#libHideOff').checked, used = usedFiles();
+  const list = st.clips.filter((c) => (!hideOff || c.keep !== false) && (!q || [base(c.abs), c.about, (c.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
+  for (const c of list) box.append(libRow(c, used));
+  if (!list.length) { const p = document.createElement('p'); p.className = 'lib-empty'; p.textContent = tr(st.clips.length ? 'lib_noMatch' : 'lib_none'); box.append(p); }
+  renderLibSum();
+}
+async function openLib() {
+  $('#libStatus').textContent = window.lcb ? '' : tr('lib_noServer');
+  $('#libLink').disabled = $('#libAi').disabled = !window.lcb;
+  $('#libModal').hidden = false;
+  await loadClips(); renderLib();
+}
+$('#btnLib').addEventListener('click', openLib);
+$('#libClose').addEventListener('click', () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); $('#libModal').hidden = true; });
+$('#libFind').addEventListener('input', renderLib);
+$('#libHideOff').addEventListener('change', renderLib);
+$('#libLink').addEventListener('click', async () => {
+  try { const added = await window.lcb.clips.link(); if (added.length) { await loadClips(); renderLib(); } }
+  catch (e) { toast(tr('lib_saveFail', (e && (e.code || e.message)) || '?')); }
+});
+// AI writes the about: it looks at a few frames and the first two minutes of speech.
+// Frames and speech are cached in workspace/.cache/clips/<id>-<hash>/, so asking again is quick.
+const AI_FRAMES = 4, AI_SPEECH_SEC = 120;
+async function clipEvidence(c, say) {
+  const fs = st.desk.fs, dur = Number(c.durationSec) || 0;
+  const dir = (await window.lcb.workspaceDir()) + '/.cache/clips/' + c.id + '-' + fnv(str(c.mtime) + '|' + str(c.sizeMB));
+  await fs.mkdir(dir, { recursive: true });
+  say('lib_aiFrames');
+  const images = [];
+  for (let i = 0; i < AI_FRAMES; i++) {
+    const f = dir + '/frame' + i + '.jpg';
+    if (!(await fs.exists(f))) await must('ffmpeg -v error -y -ss ' + r3(dur * (i + 0.5) / AI_FRAMES) + ' -i ' + sh(c.abs) + ' -frames:v 1 -vf scale=640:-2 -q:v 4 ' + sh(f), { what: 'ffmpeg', quiet: true });
+    images.push(new Blob([await fs.readFile(f)], { type: 'image/jpeg' }));
+  }
+  let speech = '';
+  const py = await xp(SET.py), sk = await xp(SET.skillDir);
+  if (c.hasAudio !== false && (await fs.exists(py)) && (await fs.exists(sk + '/scripts/transcribe.py'))) {
+    try {
+      if (!(await fs.exists(dir + '/transcript.json'))) {
+        say('lib_aiSpeech');
+        await must('ffmpeg -v error -y -t ' + AI_SPEECH_SEC + ' -i ' + sh(c.abs) + ' -vn -ac 1 -ar 16000 ' + sh(dir + '/speech.wav'), { what: 'ffmpeg', quiet: true });
+        await must(sh(py) + ' ' + sh(sk + '/scripts/transcribe.py') + ' ' + sh(dir + '/speech.wav') + ' -o ' + sh(dir), { what: tr('st_transcribe'), quiet: true });
+      }
+      speech = JSON.parse(await fs.readFile(dir + '/transcript.json', 'utf8')).map((l) => l.text).join(' ').slice(0, 2500);
+    } catch (e) { /* no speech is fine: frames are enough */ }
+  }
+  return { images, speech };
+}
+async function describeClip(c, say) {
+  const { images, speech } = await clipEvidence(c, say);
+  say('lib_aiThink');
+  const zh = LANG === 'zh';
+  const prompt = [
+    'You label raw video clips for a rough-cut editor. Below are ' + images.length + ' frames taken evenly through one clip, in order' + (speech ? ', and what is said in its first ' + AI_SPEECH_SEC + ' seconds' : '') + '.',
+    'File: ' + base(c.abs) + ' | length ' + r3(c.durationSec || 0) + ' s | ' + (c.width && c.height ? c.width + 'x' + c.height : '') + ' | ' + (c.hasAudio === false ? 'no sound' : 'has sound'),
+    speech ? 'Speech: ' + speech : 'No speech was found.',
+    'Write "about": ONE short line (' + (zh ? 'in Chinese, at most 40 characters' : 'in English, at most 20 words') + ') saying what the clip shows and what it is good for in an edit: subject, action, shot type (close-up, wide, talking to camera, B-roll), and the gist of any speech. No filler like "this video shows".',
+    'Write "tags": 2 to 5 short ' + (zh ? 'Chinese' : 'English') + ' tags (subject, place, shot type).',
+    'Return JSON: {"about": "...", "tags": ["..."]}',
+  ].join('\n');
+  const r = await st.sample.json(prompt, { images });
+  const about = str(r && r.about).replace(/\s+/g, ' ').trim();
+  if (!about) throw new Error('empty answer');
+  await saveClip(c, { about, tags: [...new Set([...(c.tags || []), ...(Array.isArray(r.tags) ? r.tags.map(str) : [])])] }, true);
+}
+st.libRun = null;
+async function runDescribe(list) {
+  if (st.libRun) { st.libRun.stop = true; return; }
+  if (!canLocal() || !st.sample) { $('#libStatus').textContent = tr(st.sample ? 'lib_aiNeedApp' : 'e_noSample'); return; }
+  if (!list.length) { $('#libStatus').textContent = tr('lib_aiNone'); return; }
+  const run = st.libRun = { stop: false };
+  $('#libAi').textContent = tr('lib_aiStop');
+  document.querySelectorAll('[data-ai]').forEach((b) => { b.disabled = true; });
+  let done = 0;
+  const fails = [];
+  for (let i = 0; i < list.length && !run.stop; i++) {
+    const c = list[i], row = document.querySelector('.lib-row[data-id="' + CSS.escape(c.id) + '"]');
+    if (row) row.classList.add('busy');
+    const say = (k) => { $('#libStatus').textContent = tr('lib_aiStep', i + 1, list.length, base(c.abs)) + ' · ' + tr(k); };
+    try { await describeClip(c, say); done++; }
+    catch (e) { fails.push(tr('lib_aiFail', base(c.abs), e && e.code ? aiErr(e) : str(e && e.message).slice(0, 200))); }
+    if (row) { row.classList.remove('busy'); const ta = row.querySelector('textarea'), tg = row.querySelector('input.tags'); ta.value = c.about || ''; tg.value = (c.tags || []).join(', '); }
+  }
+  st.libRun = null;
+  $('#libAi').textContent = tr('lib_aiAll');
+  $('#libStatus').textContent = [tr(run.stop ? 'lib_aiStopped' : 'lib_aiDone', done), ...fails].join('\n');
+  renderLib();
+}
+$('#libAi').addEventListener('click', () => runDescribe(st.clips.filter((c) => !c.missing && !c.cleaned && !str(c.about).trim())));
+$('#libList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ai]'); if (!b || st.libRun) return;
+  const c = st.clips.find((x) => x.id === b.dataset.ai); if (c) runDescribe([c]);
+});
 function openWiz(files) {
   $('#wRunner').textContent = (window.lcb ? tr('w_ai', aiName()) : tr('w_noServer')) + (st.doc && st.doc.video.length ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
@@ -1467,6 +1629,9 @@ $('#delGo').addEventListener('click', async () => {
 // ---------- progress card ----------
 $('#progLogBtn').addEventListener('click', () => { const p = $('#jobLog'); p.hidden = !p.hidden; });
 $('#progClose').addEventListener('click', () => { if (st.job) { st.job.hidden = true; renderJob(); } });
+$('#jobChip').addEventListener('click', () => { st.progOpen = !st.progOpen; renderJob(); });
+document.addEventListener('click', (e) => { if (st.progOpen && !e.target.closest('.jobwrap')) { st.progOpen = false; renderJob(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.progOpen) { st.progOpen = false; renderJob(); } });
 $('#progRetry').addEventListener('click', () => { if (st.job && st.job.action) startJob(st.job.action, true); });
 $('#btnRender').addEventListener('click', () => startJob('render'));
 $('#btnJy').addEventListener('click', () => startJob('jianying'));
@@ -1577,8 +1742,8 @@ function claudeEdited(summary, layer) {
 function chatTools() {
   const NUM = { type: 'number' }, STR = { type: 'string' };
   const T = [
-    { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, length in seconds, size, whether it has sound, the user\'s one-line about, keep, missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
-      execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
+    { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, length in seconds, size, whether it has sound, the one-line about, tags, keep (false = the user does not want it used), missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
+      execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', tags: c.tags || [], keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
     { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). Later pieces are not moved. Returns the new piece.',
       inputSchema: { type: 'object', properties: { clip: STR, in: NUM, out: NUM, start: NUM, why: STR, summary: STR }, required: ['clip', 'in', 'out', 'summary'] },
       execute: async (i) => {
@@ -1630,7 +1795,7 @@ function chatTools() {
   if (canLocal() && st.setup && st.setup.work) T.push({ name: 'read_transcript', description: 'Read the speech transcript of the raw footage (line number, source time, words) to find where something was said.', execute: async () => (await st.desk.fs.readFile(st.setup.work + '/transcript.md', 'utf8')).slice(0, 30000) });
   return T;
 }
-const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
+const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
 async function sendChat(textIn) {
   const box = $('#chatIn'), text = str(textIn != null ? textIn : box.value).trim();
   if (!text) { $('#chatErr').textContent = tr('c_empty'); return; }

@@ -184,6 +184,7 @@
     clips: {
       list: async () => (await json('clips/list')).clips,
       link: async () => (await json('clips/link')).clips,       // opens the file dialog; clips = what was chosen ([] if cancelled)
+      update: async (id, patch) => (await json('clips/update', { id, ...patch })).clip, // patch: { about, keep, tags }
       relink: async (id) => (await json('clips/relink', { id })).clip, // dialog for a replacement file; null if cancelled
     },
   };
