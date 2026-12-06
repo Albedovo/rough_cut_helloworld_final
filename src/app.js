@@ -62,6 +62,7 @@ const L10N = {
     newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', pj_del: 'Delete', pj_delAria: 'Delete project {0}', del_title: 'Delete “{0}” for good?', del_folder: 'Project folder: timeline, chat, working files ({0})', del_folderVideo: 'Project folder: timeline, chat, working files and the finished video ({0})', del_clips: 'Copied clips only this project uses: {0} ({1})', del_ref: 'Reference video ({0})', del_keep: 'Clips you chose with “Use existing files” stay where they are. Copied clips another project still uses are kept.', del_warn: 'This cannot be undone.', del_yes: 'Delete project', del_done: 'Deleted, freed {0}', del_fail: 'Could not delete ({0})', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
     w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
     clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
+    lib_btn: 'Clips', lib_title: 'Clip library', lib_hint: 'Every clip you have added, shared by all projects. The AI reads the one-line “about” to know what a clip shows, so a good about means a better rough cut. Unticked clips are not used by the AI.', lib_find: 'Search name, about, tags', lib_hideOff: 'Hide unused', lib_link: 'Add existing files…', lib_aiAll: 'AI: fill empty abouts', lib_aiOne: 'AI writes', lib_keep: 'Use', lib_aboutPh: 'What is in this clip? e.g. close-up of pouring the milk tea, talking to camera', lib_tagsPh: 'Tags, separated by commas', lib_copy: 'copied', lib_linkMode: 'linked', lib_used: 'on timeline', lib_lost: 'missing', lib_cleaned: 'cleaned up', lib_sound: 'sound', lib_mute: 'no sound', lib_none: 'No clips yet. Drop videos on the board or use “Add existing files…”.', lib_noMatch: 'No clip matches.', lib_sum: '{0} clips · {1} with an about · {2} in use', lib_saved: 'Saved', lib_saveFail: 'Could not save ({0})', lib_noServer: 'Open the board through the local server (node server/server.js) to see the clip list.',
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
     w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
@@ -152,6 +153,7 @@ const L10N = {
     newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', pj_del: '删除', pj_delAria: '删除项目 {0}', del_title: '彻底删除「{0}」？', del_folder: '项目文件夹：时间线、对话、工作文件（{0}）', del_folderVideo: '项目文件夹：时间线、对话、工作文件和做好的成片（{0}）', del_clips: '只有这个项目用到的已复制素材：{0} 个（{1}）', del_ref: '参考视频（{0}）', del_keep: '用“使用已有文件”选的素材留在原处，不会删。其他项目还在用的已复制素材也会保留。', del_warn: '删除后不能恢复。', del_yes: '删除项目', del_done: '已删除，释放了 {0}', del_fail: '删除失败（{0}）', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
     w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
     clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
+    lib_btn: '素材库', lib_title: '素材库', lib_hint: '你加过的所有素材，所有项目共用。AI 靠每条的一句话说明（about）知道素材拍了什么，说明写得好，粗剪就更准。取消“使用”的素材 AI 不会用。', lib_find: '搜索文件名、说明、标签', lib_hideOff: '隐藏不用的', lib_link: '添加已有文件…', lib_aiAll: 'AI 填写空白说明', lib_aiOne: 'AI 写', lib_keep: '使用', lib_aboutPh: '这段素材拍了什么？例如：倒奶茶的特写、对着镜头讲话', lib_tagsPh: '标签，用逗号分开', lib_copy: '已复制', lib_linkMode: '链接', lib_used: '时间线在用', lib_lost: '找不到', lib_cleaned: '已清理', lib_sound: '有声', lib_mute: '无声', lib_none: '还没有素材。把视频拖到剪辑台上，或点“添加已有文件…”。', lib_noMatch: '没有符合的素材。', lib_sum: '{0} 个素材 · {1} 个写了说明 · {2} 个在用', lib_saved: '已保存', lib_saveFail: '保存失败（{0}）', lib_noServer: '通过本地服务器打开剪辑台（node server/server.js）才能看到素材库。',
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
     w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
@@ -401,6 +403,7 @@ function applyI18n() {
   setSync(...st.sync);
   showEmpty(...st.empty);
   if (typeof renderJob === 'function') { renderJob(); renderClaude(); }
+  if (!$('#libModal').hidden) renderLib();
 }
 function renderAll() {
   const d = st.doc;
@@ -889,7 +892,7 @@ window.addEventListener('pointerup', () => {
   st.scrub = false;
 });
 window.addEventListener('keydown', (e) => {
-  if (!st.doc || e.target.matches('input,textarea,select') || !$('#modal').hidden) return;
+  if (!st.doc || e.target.matches('input,textarea,select') || !$('#modal').hidden || !$('#libModal').hidden) return;
   if (e.code === 'Space') { e.preventDefault(); st.playing ? pause() : play(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { if (st.sel) { e.preventDefault(); removeSel(); } }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(st.t - (e.shiftKey ? 1 : 1 / st.doc.fps)); }
@@ -1314,6 +1317,71 @@ async function relinkClip(c) {
 }
 $('#missBtn').addEventListener('click', () => { renderMissing(); $('#missModal').hidden = false; });
 $('#missClose').addEventListener('click', () => { $('#missModal').hidden = true; });
+// ---------- clip library: the clip list with what the person (or the AI) writes about each clip ----------
+const fmtDur = (sec) => { sec = Math.round(Number(sec) || 0); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60, p = (n) => String(n).padStart(2, '0'); return (h ? h + ':' + p(m) : m) + ':' + p(x); };
+const usedFiles = () => new Set(st.doc ? st.doc.video.map((v) => v.file) : []);
+const parseTags = (s) => str(s).split(/[,，、;；]/).map((t) => t.trim()).filter(Boolean);
+async function saveClip(c, patch) {
+  try {
+    const n = await window.lcb.clips.update(c.id, patch);
+    Object.assign(c, n);
+    const i = st.clips.findIndex((x) => x.id === c.id); if (i >= 0) st.clips[i] = c;
+    renderLibSum();
+  } catch (e) { toast(tr('lib_saveFail', (e && (e.code || e.message)) || '?')); }
+}
+function renderLibSum() {
+  const used = usedFiles();
+  $('#libSum').textContent = st.clips.length ? tr('lib_sum', st.clips.length, st.clips.filter((c) => str(c.about).trim()).length, st.clips.filter((c) => used.has(c.abs)).length) : '';
+}
+function libRow(c, used) {
+  const row = document.createElement('div'); row.className = 'lib-row' + (c.keep === false ? ' off' : ''); row.dataset.id = c.id;
+  const top = document.createElement('div'); top.className = 'lib-top';
+  const keep = document.createElement('label'); keep.className = 'lib-keep';
+  const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.keep !== false;
+  cb.onchange = () => { row.classList.toggle('off', !cb.checked); saveClip(c, { keep: cb.checked }); };
+  keep.append(cb, tr('lib_keep'));
+  const nm = document.createElement('code'); nm.textContent = base(c.abs); nm.title = c.abs;
+  const meta = document.createElement('span'); meta.className = 'fmeta';
+  meta.textContent = [c.durationSec != null ? fmtDur(c.durationSec) : '', c.width && c.height ? c.width + '×' + c.height : '', c.hasAudio === false ? tr('lib_mute') : c.hasAudio ? tr('lib_sound') : ''].filter(Boolean).join(' · ');
+  const sp = document.createElement('span'); sp.className = 'spacer';
+  const badge = (cls, key) => { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = tr(key); return b; };
+  top.append(keep, nm, meta, sp);
+  if (used.has(c.abs)) top.append(badge('used', 'lib_used'));
+  if (c.cleaned) top.append(badge('', 'lib_cleaned'));
+  else if (c.missing) top.append(badge('lost', 'lib_lost'));
+  top.append(badge(c.mode === 'link' ? 'link' : '', c.mode === 'link' ? 'lib_linkMode' : 'lib_copy'));
+  const ai = document.createElement('button'); ai.className = 'mini'; ai.type = 'button'; ai.textContent = tr('lib_aiOne'); ai.dataset.ai = c.id;
+  ai.disabled = !!(c.missing || c.cleaned);
+  top.append(ai);
+  const ab = document.createElement('textarea'); ab.rows = 2; ab.value = c.about || ''; ab.placeholder = tr('lib_aboutPh'); ab.setAttribute('aria-label', 'about ' + base(c.abs));
+  ab.onchange = () => saveClip(c, { about: ab.value });
+  const tg = document.createElement('input'); tg.className = 'tags'; tg.value = (c.tags || []).join(', '); tg.placeholder = tr('lib_tagsPh'); tg.setAttribute('aria-label', 'tags ' + base(c.abs));
+  tg.onchange = () => saveClip(c, { tags: parseTags(tg.value) });
+  row.append(top, ab, tg);
+  return row;
+}
+function renderLib() {
+  const box = $('#libList'); box.textContent = '';
+  const q = str($('#libFind').value).trim().toLowerCase(), hideOff = $('#libHideOff').checked, used = usedFiles();
+  const list = st.clips.filter((c) => (!hideOff || c.keep !== false) && (!q || [base(c.abs), c.about, (c.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
+  for (const c of list) box.append(libRow(c, used));
+  if (!list.length) { const p = document.createElement('p'); p.className = 'lib-empty'; p.textContent = tr(st.clips.length ? 'lib_noMatch' : 'lib_none'); box.append(p); }
+  renderLibSum();
+}
+async function openLib() {
+  $('#libStatus').textContent = window.lcb ? '' : tr('lib_noServer');
+  $('#libLink').disabled = $('#libAi').disabled = !window.lcb;
+  $('#libModal').hidden = false;
+  await loadClips(); renderLib();
+}
+$('#btnLib').addEventListener('click', openLib);
+$('#libClose').addEventListener('click', () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); $('#libModal').hidden = true; });
+$('#libFind').addEventListener('input', renderLib);
+$('#libHideOff').addEventListener('change', renderLib);
+$('#libLink').addEventListener('click', async () => {
+  try { const added = await window.lcb.clips.link(); if (added.length) { await loadClips(); renderLib(); } }
+  catch (e) { toast(tr('lib_saveFail', (e && (e.code || e.message)) || '?')); }
+});
 function openWiz(files) {
   $('#wRunner').textContent = (window.lcb ? tr('w_ai', aiName()) : tr('w_noServer')) + (st.doc && st.doc.video.length ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
