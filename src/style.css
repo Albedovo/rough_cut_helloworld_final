@@ -254,6 +254,13 @@ body:not(.drawer-open) .app { padding-left:max(44px, env(safe-area-inset-left, 0
 .prog-msg { margin:0; font-size:12.5px; line-height:1.5; color:var(--fg); word-break:break-word }
 .prog-msg:empty { display:none }
 .prog-foot { display:flex; gap:6px; flex-wrap:wrap }
+.prog.compact { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 10px; padding-top:10px; padding-bottom:10px }
+.prog.compact .prog-head { grid-column:1; justify-content:flex-start }
+.prog.compact .prog-head b { font-size:15px }
+.prog.compact .prog-steps { display:none }
+.prog.compact .prog-msg { grid-column:1; font-size:12px; color:var(--muted) }
+.prog.compact .prog-foot { grid-column:2; grid-row:1 / span 2; flex-wrap:nowrap }
+.prog.compact pre { grid-column:1 / -1 }
 .prog pre { margin:0; max-height:160px; overflow:auto; background:var(--panel2); border-radius:8px; padding:8px; font-family:var(--mono); font-size:11px; white-space:pre-wrap }
 .busy-badge { position:absolute; left:10px; top:10px; display:flex; gap:8px; align-items:center; background:rgba(0,0,0,.6); color:#fff; font-size:12px; padding:5px 10px; border-radius:999px }
 .spin { width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; animation:spin .9s linear infinite }
