@@ -18,12 +18,17 @@ node server/server.js
 - **Claude Code**：使用本机的 Claude Code，算你自己的 Claude 订阅，不需要 API key。也能找到 Claude 桌面 App 自带的那份。第一次先登录：`claude auth login`。
 - **GPT**：使用 OpenAI API。把 `.env.example` 复制成 `.env`，填入 `OPENAI_API_KEY`。
 
+在 AI 下面的「模型」里可以选模型（留空 = 用工具自己的默认模型；Claude Code 可填 `opus`、`sonnet`、`haiku`）。保存在 `workspace/prefs.json`，AI 名字旁边会显示当前模型。
+
 ## 视频元数据
-把视频放进 `videos/`（或运行 `node server/make-metadata.js ~/视频文件夹 --copy` 复制进来），然后：
-```bash
-node server/make-metadata.js
-```
-会生成 `workspace/videos.json`（路径、时长、大小、帧率、是否有声音）。请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读这个文件，不用再到电脑里找路径。
+导入视频有两种方式，行为不同：
+
+- **拖入（或点击拖放区）：** 视频会**复制**一份到 `workspace/media/`，需要更多磁盘空间。
+- **「选择已有文件…」：** 直接使用素材文件，**不复制**。如果之后移动或删除了原文件，剪辑台会提示，并让你重新连接。
+
+两种方式都会把素材登记到 `workspace/videos.json`（路径、时长、大小、帧率、是否有声音）。命令行里 `node server/make-metadata.js ~/视频文件夹 [--copy]` 效果一样。导出成片后，剪辑台会问你要不要删除复制的素材和中间文件（成片和直接使用的原文件会保留）。
+
+请给每段视频补一句 `about` 简介，再次运行会保留你写的内容。AI 读 `workspace/videos.json`，不用再到电脑里找路径。
 
 ## 工作原理
 人 → 浏览器页面（`src/`）→ 本地服务器（`server/server.js`）→ AI（Codex、Claude Code 或 GPT）/ FFmpeg / Python → 时间线 JSON → 剪映草稿或 mp4。
@@ -36,7 +41,7 @@ node server/make-metadata.js
 | `server/` | 本地小服务器（API key 不放在网页里）、元数据脚本 |
 | `workspace/` | 你自己的数据：素材简介、项目、设置（第一次运行时自动创建，不进 Git） |
 | `examples/` | 模板：示例素材清单和示例时间线 |
-| `videos/`、`music/` | 你的素材（只在你电脑上，不进 Git） |
+| `music/` | 你的音乐（只在你电脑上，不进 Git） |
 | `docs/` | 笔记和系统图 |
 | `skills/`、`.claude-plugin/` | `jianying-cut` Claude 插件（转写、分析画面、生成剪映草稿） |
 | `board/` | 剪辑台最初的 Claude artifact 版本（留作历史） |
@@ -70,7 +75,8 @@ node server/make-metadata.js
 选素材 + 视频类型 → Claude 粗剪成时间线（每段写着理由）→ 你拖动 / 和 Claude 对话修改 → 直接出片，或转剪映草稿
 ```
 
-- **新建项目**：选原始视频；视频类型选口播干货、第一人称体验、Vlog 卡点，或选「其他」直接描述，也可以给一个参考视频，照着它的节奏剪。
+- **新建项目**：选原始视频；视频类型选口播干货、第一人称体验、Vlog 卡点，或选「其他」直接描述，也可以给一个参考视频，照着它的节奏剪。每次新建都是一个独立项目，存在 `workspace/projects/` 下。
+- **项目菜单**：顶栏「项目」列出做过的所有项目，点一下就切换；也可以复制当前项目。下次打开会回到上次的项目。粗剪中途被打断（关了页面、电脑睡眠）时，点「从中断处继续」，已经做完的转写、画面分析不会重做。
 - **左侧 Claude 抽屉**：在页面里直接和 Claude 说要改什么，Claude 改的就是这条时间线。选中某一段，点「问 Claude」，会自动带上这段的信息。
 - **时间轴**：拖动、裁剪、剪开，支持双指捏合或 ⌘+滚轮缩放。
 - **输出**：「直接出片」直接生成 mp4，不需要剪映；「转剪映草稿」（可选）按时间线原样生成草稿，同名会自动加 _v2，不会覆盖。

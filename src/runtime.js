@@ -27,6 +27,7 @@
   // Preferences live in workspace/prefs.json; `ready` resolves once they are loaded.
   const prefs = {};
   function provider() { return prefs.ai === 'gpt' || prefs.ai === 'claude' ? prefs.ai : 'codex'; }
+  const model = () => ((prefs.models || {})[provider()] || ''); // '' = the provider's default
   const ws = {
     async read(file) { const r = await json('ws/read', { file }); return r.exists ? r.data : null; },
     async write(file, data) { await json('ws/write', { file, data }); },
@@ -38,7 +39,7 @@
   async function complete(prompt, images, signal) {
     const imgs = [];
     for (const b of images || []) imgs.push({ mime: b.type || 'image/jpeg', b64: await toB64(b) });
-    return (await json('complete', { provider: provider(), prompt, images: imgs }, signal)).text;
+    return (await json('complete', { provider: provider(), model: model(), prompt, images: imgs }, signal)).text;
   }
   function extractJson(text) {
     const t = String(text).trim();
@@ -152,11 +153,12 @@
   };
 
   // ---------- dropped videos + playback ----------
-  // upload(file, onProgress) copies a dropped file into videos/ and resolves {path, name}.
-  function upload(file, onProgress) {
+  // upload(file, onProgress) copies a dropped file into workspace/media/, adds it to videos.json,
+  // and resolves {path, name, clip}.
+  function upload(file, onProgress, kind) { // kind 'template' = reference video, not footage
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest();
-      x.open('POST', '/api/upload?name=' + encodeURIComponent(file.name));
+      x.open('POST', '/api/upload?name=' + encodeURIComponent(file.name) + (kind ? '&kind=' + encodeURIComponent(kind) : ''));
       x.setRequestHeader('x-lcb-token', TOKEN);
       x.setRequestHeader('content-type', 'application/octet-stream');
       x.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
@@ -171,6 +173,18 @@
     status: () => json('status'),
     provider,
     ws, prefs, ready, savePrefs,
+    workspaceDir: async () => (await json('status')).workspace,
+    cleanup: async (confirm, project) => json('workspace/cleanup', { confirm: !!confirm, project }), // preview what would go, or delete it
+    projects: {
+      list: async () => (await json('projects/list')).projects,
+      create: async (title) => json('projects/create', { title }),          // -> { id, title }
+      duplicate: async (from, title) => json('projects/create', { from, title }),
+    },
+    clips: {
+      list: async () => (await json('clips/list')).clips,
+      link: async () => (await json('clips/link')).clips,       // opens the file dialog; clips = what was chosen ([] if cancelled)
+      relink: async (id) => (await json('clips/relink', { id })).clip, // dialog for a replacement file; null if cancelled
+    },
   };
 
   const parts = { sample, desktop, downloads };

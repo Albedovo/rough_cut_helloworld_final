@@ -59,10 +59,13 @@ const L10N = {
     gPrompt: 'Make piece 2 one second shorter,\nthen make the final video again.',
     gClaudeP2: 'When Claude is done, this page updates on its own, and “Change history” on the right shows what it changed.',
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
-    newProj: 'New project', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
-    w_dropT: 'Drop videos here', w_dropS: 'or click to choose. They are copied into this project’s videos folder on your Mac.', dropHint: 'Drop the videos to start a new project',
+    newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
+    w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
+    clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
+    miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
+    w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
-    st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
+    st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_int: 'Interrupted', p_continue: 'Continue', p_skip: 'already done, skipped ({0})', m_interrupted: 'The page was closed or the computer slept while this was running.', t_opened: 'Opened “{0}”', t_projFail: 'Could not create the project ({0})', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
     busy: 'Cutting…', l_newProj: 'New project “{0}”', why_raw: 'raw clip, before the AI cut',
     c_hello: 'The rough cut is ready: {0} s, {1} pieces. Click a piece on the timeline to see why I chose it. Tell me what to change, for example “faster pace” or “a stronger opening”.',
     ai_noneT: 'AI is not connected yet', ai_noneP: 'The board uses the AI you pick in Settings ({0}). Sign in once in Terminal, then reload this page:', ai_open: 'Open Settings', ai_reload: 'Reload',
@@ -73,7 +76,7 @@ const L10N = {
     w_desc: 'Describe the video you want', w_descPh: 'e.g. a 45 s product intro, fast cuts, big captions', w_tpl: 'Reference video (optional)', w_pickTpl: 'Choose reference video…', w_tplHint: 'Claude copies its pace: shot length and rhythm.',
     w_s3: '3 · Format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut',
     w_errMedia: 'Choose at least one video first', w_errStyle: 'Pick a kind of video', w_errOther: 'Describe the video or choose a reference video', w_errFolder: 'Paste the folder path so Claude Code can find the files',
-    w_runApp: 'Runs here on this Mac', w_runClaude: 'Claude Code will do the work', w_replace: 'replaces the current timeline (save the project file first)',
+    w_runApp: 'Runs here on this Mac', w_runClaude: 'Claude Code will do the work', w_replace: 'starts a new project; the current one stays under Projects',
     j_rough_cut: 'Rough cut', j_jianying: 'To JianYing draft', j_render: 'Render video', js_pending: 'waiting for Claude Code', js_running: 'working', js_done: 'done', js_error: 'failed',
     j_waitClaude: 'Copy the message and send it to Claude Code in the Claude app.', t_busy: 'Something is still running', l_job: 'Started: {0}', l_rough: 'Claude made a rough cut',
     out_jy: 'To JianYing draft', out_render: 'Render video',
@@ -87,7 +90,7 @@ const L10N = {
     s_title: 'Settings', s_where: 'Where this board is running', env_app: 'Desktop app: it can run the tools on this Mac directly.', env_panel: 'Claude app panel or browser: it cannot run local tools; Claude Code does that part.', env_none: 'Opened outside Claude: local mode only.',
     s_install: 'Install as desktop app', s_installHint: 'Then open it from the Dock; it asks once for full access.',
     s_layout: 'Where Claude sits', lay_in: 'Built into the board', layd_in: 'Recommended. Chat with Claude in the drawer on the left; it edits the timeline directly.', lay_split: 'Side by side in the Claude app', layd_split: 'Claude Code chat on the left, this board on the right. Claude does the local work.', lay_board: 'Board', lay_chat: 'Claude chat',
-    s_ai: 'AI model for the rough cut and chat', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex and Claude Code use the command-line tool you are signed in to on this Mac (your own subscription). GPT uses OPENAI_API_KEY from the .env file (see README).',
+    s_ai: 'AI model for the rough cut and chat', s_model: 'Model', s_modelDef: 'default', s_modelHint_claude: 'Empty = Claude Code’s own default. opus is the strongest and slowest, sonnet is faster, haiku the fastest. A model that needs extra usage credits on your plan stops with a message.', s_modelHint_codex: 'Empty = Codex’s own default (or CODEX_MODEL in .env). Any model name Codex accepts.', s_modelHint_gpt: 'Empty = OPENAI_MODEL in .env, or gpt-5. Any OpenAI model name.', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex and Claude Code use the command-line tool you are signed in to on this Mac (your own subscription). GPT uses OPENAI_API_KEY from the .env file (see README).',
     s_runner: 'Who runs drafts and renders', run_auto: 'Automatic', run_app: 'This app', run_claude: 'Claude Code', s_runnerHint: 'Automatic = this app when installed, otherwise Claude Code.',
     s_paths: 'Paths', s_skill: 'jianying-cut folder', s_py: 'Python', s_check: 'Check setup', s_checkNeedApp: 'Only works in the desktop app', s_fix: 'Fix: ask Claude Code to run setup.sh in the jianying-cut folder',
     ck_py: 'Python environment', ck_skill: 'jianying-cut scripts', ck_ff: 'FFmpeg', ck_jy: 'JianYing (only needed for “To JianYing draft”)', ck_jyNone: 'not installed, that is fine', e_noJianying: 'JianYing was not found. To make a JianYing draft, install JianYing Pro and open it once. Without it, use “Render video” to get the finished video.', ck_found: 'Found jianying-cut at {0}',
@@ -146,10 +149,13 @@ const L10N = {
     gPrompt: '把第 2 段剪短 1 秒，\n然后重新生成成片。',
     gClaudeP2: 'Claude 改完，这个页面会自己更新，右边的“修改记录”会写上它改了什么。',
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
-    newProj: '新建项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
-    w_dropT: '把视频拖到这里', w_dropS: '或点击选择。视频会复制到这个项目的 videos 文件夹，只在你的电脑上。', dropHint: '松开就用这些视频新建项目',
+    newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
+    w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
+    clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
+    miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
+    w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
-    st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
+    st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_int: '被中断了', p_continue: '从中断处继续', p_skip: '已有结果，跳过（{0}）', m_interrupted: '运行途中页面被关闭，或电脑进入了睡眠。', t_opened: '已打开「{0}」', t_projFail: '无法新建项目（{0}）', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
     busy: '剪辑中…', l_newProj: '新建项目「{0}」', why_raw: '原始素材，AI 剪之前的样子',
     c_hello: '粗剪好了：{0} 秒，{1} 段。点时间线上的任意一段，能看到我为什么这样选。想怎么改直接告诉我，比如“节奏快一点”“换个更抓人的开头”。',
     ai_noneT: 'AI 还没连上', ai_noneP: '剪辑台用的是设置里选的 AI（{0}）。先在“终端”里登录一次，再刷新页面：', ai_open: '打开设置', ai_reload: '刷新',
@@ -160,7 +166,7 @@ const L10N = {
     w_desc: '描述你想要的视频', w_descPh: '比如：45 秒产品介绍，快切，大字幕', w_tpl: '参考视频模板（可选）', w_pickTpl: '选择参考视频…', w_tplHint: 'Claude 会模仿它的节奏：镜头长短和切换频率。',
     w_s3: '③ 画幅和时长', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪',
     w_errMedia: '先选至少一个视频', w_errStyle: '选一个视频类型', w_errOther: '写一句描述，或者选一个参考视频', w_errFolder: '粘贴素材所在的文件夹路径，Claude Code 才找得到文件',
-    w_runApp: '在这台 Mac 上直接运行', w_runClaude: '交给 Claude Code 处理', w_replace: '会替换当前时间线（先用“保存项目文件”备份）',
+    w_runApp: '在这台 Mac 上直接运行', w_runClaude: '交给 Claude Code 处理', w_replace: '会新建一个项目，当前项目保留在「项目」列表里',
     j_rough_cut: '粗剪', j_jianying: '转剪映草稿', j_render: '直接出片', js_pending: '等 Claude Code 处理', js_running: '进行中', js_done: '完成', js_error: '出错了',
     j_waitClaude: '点“复制给 Claude 的话”，发到 Claude App 里的 Claude Code 对话。', t_busy: '上一个任务还在进行', l_job: '开始：{0}', l_rough: 'Claude 完成粗剪',
     out_jy: '转剪映草稿', out_render: '直接出片',
@@ -174,7 +180,7 @@ const L10N = {
     s_title: '设置', s_where: '剪辑台现在在哪里运行', env_app: '桌面 App：可以直接运行这台 Mac 上的工具。', env_panel: 'Claude App 面板或浏览器：不能运行本机工具，这部分交给 Claude Code。', env_none: '在 Claude 之外打开：只有本地模式。',
     s_install: '安装为桌面 App', s_installHint: '装好后从程序坞打开，第一次会请求完全访问权限。',
     s_layout: 'Claude 放在哪里', lay_in: '内置在剪辑台', layd_in: '推荐。页面左侧的抽屉里直接和 Claude 对话，它直接改时间线。', lay_split: 'Claude App 里分屏', layd_split: '在 Claude App 左边的对话里说，剪辑台在右边跟着更新。本机的活交给 Claude Code。', lay_board: '剪辑台', lay_chat: 'Claude 对话',
-    s_ai: '粗剪和对话用的 AI', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex 和 Claude Code：用这台 Mac 上已登录的命令行工具，算你自己的订阅。GPT：用 .env 文件里的 OPENAI_API_KEY（见 README）。',
+    s_ai: '粗剪和对话用的 AI', s_model: '模型', s_modelDef: '默认', s_modelHint_claude: '留空 = 用 Claude Code 自己的默认模型。opus 最强也最慢，sonnet 快一些，haiku 最快。需要额外用量额度的模型会直接报错提示。', s_modelHint_codex: '留空 = 用 Codex 自己的默认模型（或 .env 里的 CODEX_MODEL）。可以填 Codex 支持的任何模型名。', s_modelHint_gpt: '留空 = 用 .env 里的 OPENAI_MODEL，没有就是 gpt-5。可以填任何 OpenAI 模型名。', ai_codex: 'Codex', ai_claude: 'Claude Code', ai_gpt: 'GPT', s_aiHint: 'Codex 和 Claude Code：用这台 Mac 上已登录的命令行工具，算你自己的订阅。GPT：用 .env 文件里的 OPENAI_API_KEY（见 README）。',
     s_runner: '谁来执行转草稿和出片', run_auto: '自动', run_app: '本机 App', run_claude: 'Claude Code', s_runnerHint: '自动：装成桌面 App 时本机运行，否则交给 Claude Code。',
     s_paths: '路径', s_skill: 'jianying-cut 目录', s_py: 'Python', s_check: '检测环境', s_checkNeedApp: '只能在桌面 App 里检测', s_fix: '修复：让 Claude Code 运行 jianying-cut 目录里的 setup.sh',
     ck_py: 'Python 环境', ck_skill: 'jianying-cut 脚本', ck_ff: 'FFmpeg', ck_jy: '剪映（只有转剪映草稿时才需要）', ck_jyNone: '没装，可以先不装', e_noJianying: '没找到剪映。转剪映草稿需要先安装剪映专业版并打开一次；不用剪映的话，点“直接出片”就能得到成片。', ck_found: '在 {0} 找到了 jianying-cut',
@@ -616,19 +622,27 @@ function commit(before, summary, layer) {
   st.undo.push(before); if (st.undo.length > 80) st.undo.shift();
   st.rev++; renderAll(); save(); logChange(summary, layer);
 }
-// ---------- local saving: workspace/projects/default/project.json (browser localStorage if there is no server) ----------
-const PROJECT_FILE = 'projects/default/project.json';
+// ---------- local saving: workspace/projects/<id>/project.json (browser localStorage if there is no server) ----------
+// st.project is the open project's folder name; the last one opened is kept in prefs.json (SET.project).
+st.project = 'default'; st.projMeta = {};
+const projFile = () => 'projects/' + st.project + '/project.json';
+// Intermediate files (transcript, scene sheets, proxies, layers) live here; out/ inside it holds the finished video.
+const workspaceWork = async () => (await window.lcb.workspaceDir()) + '/projects/' + st.project + '/work';
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 async function saveLocal() {
   if (!window.lcb) { try { localStorage.setItem(LKEY, JSON.stringify(st.doc)); } catch (e) {} setSync('s_local', [], 'warn'); return; }
   st.wsPending = true; if (st.wsWriting) return; st.wsWriting = true; setSync('s_saving');
   while (st.wsPending) { // edits that arrive during a write are saved right after it
     st.wsPending = false;
-    try { await window.lcb.ws.write(PROJECT_FILE, { schemaVersion: 1, timeline: st.doc, setup: st.setup || null }); setSync('s_ws', [], 'ok'); }
+    const job = st.job && st.job.runner === 'app' ? st.job : null; // kept so a job cut off by a reload or crash shows as interrupted
+    const data = { schemaVersion: 1, title: (st.doc && st.doc.title) || st.projMeta.title || st.project, createdAt: st.projMeta.createdAt || null, timeline: st.doc, setup: st.setup || null, job };
+    try { await window.lcb.ws.write(projFile(), data); setSync('s_ws', [], 'ok'); }
     catch (e) { setSync('s_failed', [(e && (e.code || e.message)) || '?'], 'warn'); }
   }
   st.wsWriting = false;
 }
+// Wait until every pending write has reached the disk (before switching projects).
+async function flushSave() { while (st.wsWriting || st.wsPending) await new Promise((r) => setTimeout(r, 40)); }
 function logChange(summary, layer, actor) {
   const c = { at: Date.now(), actor: actor || 'person', uid: st.uid || null, layer: layer || 'all', summary };
   if (st.db) st.db.collection('changes').add(c).catch(() => {});
@@ -907,7 +921,10 @@ function saveSet() {
   try { localStorage.setItem(SKEY, JSON.stringify(SET)); } catch (e) {}
 }
 const AI_NAME = { codex: 'Codex', claude: 'Claude Code', gpt: 'GPT' };
-const aiName = () => AI_NAME[SET.ai] || 'AI';
+// Model per provider, chosen in Settings; '' = the tool's own default.
+const MODEL_SUGGEST = { claude: ['opus', 'sonnet', 'haiku'], codex: [], gpt: ['gpt-5'] };
+const aiModel = () => ((SET.models || {})[SET.ai] || '');
+const aiName = () => (AI_NAME[SET.ai] || 'AI') + (aiModel() ? ' · ' + aiModel() : '');
 const canLocal = () => !!(st.desk && st.desk.fs && st.desk.childProcess);
 const appMode = () => canLocal();
 const VIDEO_RE = /\.(mp4|mov|m4v|mkv|avi|mts|webm|insv)$/i;
@@ -952,6 +969,7 @@ async function setJob(patch) {
   st.job = Object.assign({}, st.job || {}, patch, { updatedAt: Date.now() });
   renderJob();
   if (st.db) { try { await st.db.doc('project/job').set(clone(st.job)); } catch (e) {} }
+  else if (window.lcb) saveLocal();
 }
 function step(key) {
   jobLog('▸ ' + tr(key));
@@ -971,13 +989,15 @@ function renderJob() {
   const running = !!(j && j.status === 'running');
   badge.hidden = !(running && j.action === 'rough_cut'); $('#busyText').textContent = tr('busy', aiName());
   if (!j || !j.action || j.hidden) { box.hidden = true; return; }
-  box.hidden = false; box.className = 'card prog s-' + j.status;
-  $('#progTitle').textContent = j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : tr('p_' + j.action, aiName());
+  box.hidden = false;
+  const stopped = j.status === 'error' || j.status === 'interrupted';
+  box.className = 'card prog s-' + (stopped ? 'error' : j.status);
+  $('#progTitle').textContent = j.status === 'done' ? tr('p_done_' + j.action) : j.status === 'error' ? tr('p_err') : j.status === 'interrupted' ? tr('p_int') : tr('p_' + j.action, aiName());
   $('#progTime').textContent = mmss((j.status === 'running' ? Date.now() : (j.updatedAt || Date.now())) - (j.at || Date.now()));
   const ol = $('#progSteps'); ol.textContent = '';
   (j.steps || []).forEach((k, i) => {
     const li = document.createElement('li');
-    const state = j.status === 'done' || i < j.cur ? 'done' : i === j.cur ? (j.status === 'error' ? 'err' : 'now') : 'todo';
+    const state = j.status === 'done' || i < j.cur ? 'done' : i === j.cur ? (stopped ? 'err' : 'now') : 'todo';
     li.className = 'ps ps-' + state;
     const ic = document.createElement('span'); ic.className = 'ps-ic'; ic.setAttribute('aria-hidden', 'true'); ic.textContent = state === 'done' ? '✓' : state === 'err' ? '!' : '';
     const tx = document.createElement('span'); tx.className = 'ps-tx'; tx.textContent = tr(k);
@@ -986,7 +1006,8 @@ function renderJob() {
     ol.append(li);
   });
   $('#progMsg').textContent = j.message || '';
-  $('#progRetry').hidden = j.status !== 'error';
+  $('#progRetry').hidden = !stopped;
+  $('#progRetry').textContent = tr(j.action === 'rough_cut' ? 'p_continue' : 'retry');
   $('#progClose').hidden = j.status === 'running';
 }
 setInterval(() => { if (st.job && st.job.status === 'running') renderJob(); }, 1000);
@@ -995,7 +1016,7 @@ async function saveSetup() {
   else if (window.lcb) { saveLocal(); }
   else { try { localStorage.setItem('cutboard-setup', JSON.stringify(st.setup)); } catch (e) {} }
 }
-async function startJob(action) {
+async function startJob(action, resume) {
   if (st.job && st.job.status === 'running') { toast(tr('t_busy')); return; }
   if (action !== 'rough_cut' && !st.doc) { toast(tr('e_noDoc')); return; }
   if (!appMode()) { toast(tr('w_noServer')); return; }
@@ -1003,7 +1024,7 @@ async function startJob(action) {
   await setJob({ id: uid('j'), action, runner: 'app', status: 'running', at: Date.now(), message: '', result: null, hidden: false, steps: stepsFor(action), cur: 0 });
   logChange(tr('l_job', tr('j_' + action)), 'all');
   try {
-    if (action === 'rough_cut') await roughCutApp();
+    if (action === 'rough_cut') await roughCutApp(!!resume);
     else if (action === 'jianying') await jianyingApp();
     else if (action === 'render') await renderApp();
   } catch (e) { await setJob({ status: 'error', message: str(e && e.message) || '?' }); }
@@ -1016,7 +1037,7 @@ const STYLE = {
 };
 async function workDir() {
   if (st.setup && st.setup.work) return st.setup.work;
-  return (await home()) + '/Movies/剪辑台/' + slug(st.doc ? st.doc.title : 'project');
+  return window.lcb ? workspaceWork() : (await home()) + '/Movies/剪辑台/' + slug(st.doc ? st.doc.title : 'project');
 }
 async function makeProxies(paths, work) {
   await st.desk.fs.mkdir(work + '/proxy', { recursive: true });
@@ -1024,7 +1045,9 @@ async function makeProxies(paths, work) {
     if (!VIDEO_RE.test(p)) continue;
     const out = work + '/proxy/' + base(p).replace(/\.[^.]+$/, '') + '.mp4';
     if (await st.desk.fs.exists(out)) continue;
-    await must('ffmpeg -v error -y -i ' + sh(p) + ' -vf scale=-2:480 -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 96k ' + sh(out), { what: tr('st_proxy'), quiet: true });
+    // write to .part and rename when done, so a stopped FFmpeg never leaves a half file that looks finished
+    const part = out + '.part';
+    await must('ffmpeg -v error -y -i ' + sh(p) + ' -vf scale=-2:480 -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 96k -f mp4 ' + sh(part) + ' && mv -f ' + sh(part) + ' ' + sh(out), { what: tr('st_proxy'), quiet: true });
   }
 }
 async function bindLocalMedia() {
@@ -1062,6 +1085,7 @@ function summarizeTemplate(sc) {
 async function planWithClaude(s, S, work, bgmTable, tplNote) {
   if (!st.sample) throw new Error(tr('e_noSample'));
   const fs = st.desk.fs, sk = await xp(SET.skillDir);
+  await loadClips();
   const rd = async (p, n) => { try { return (await fs.readFile(p, 'utf8')).slice(0, n); } catch (e) { return ''; } };
   const preset = S.preset ? await rd(sk + '/presets/' + S.preset + '.md', 20000) : '';
   const transcript = S.speech ? await rd(work + '/transcript.md', 60000) : '';
@@ -1089,7 +1113,7 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
     '## 需求\n' + need.join('\n'),
     preset ? '## 风格规则\n' + preset : '## 风格规则\n按用户描述剪；开头 3 秒要抓人；删掉口头禅、重复和废镜头；每段 1–4 秒为主。',
     '## cutlist 格式\n{"clips":[{"lines":[起始编号,结束编号],"why":"…"} 或 {"scene":"S12","beats":4,"why":"…"} 或 {"src":"素材绝对路径","in":秒,"out":秒,"why":"…"}],\n "tighten":{"enabled":true,"gap":0.4,"pad":0.1}, "clip_volume":1, "fill":true, "subtitles":true,\n "subtitle_overrides":{"编号":"改正后的字"}, "drop_subtitles":[编号], "subtitle_style":{"size":7,"y":-0.55,"bold":true},\n "texts":[{"text":"标题","start":0,"end":3,"y":0.72,"size":11,"why":"…"}],\n "music":[{"src":"曲库里的绝对路径","volume":0.2,"fade_in":1,"fade_out":2,"why":"…"}],\n "beat_sync":{"every":2,"start":"downbeat"}, "max_duration":75}\n规则：clips 按成片顺序；每个 clip、text、music 都要有 why（一句中文，≤24 字，说明为什么这样选）；lines 编号来自转写表，scene 编号来自画面表；只有 Vlog 卡点才写 beat_sync；没有合适的音乐就不写 music。',
-    '## 素材\n' + s.media.map((m) => m.path).join('\n'),
+    '## 素材（来自 workspace/videos.json：id | 路径 | 时长 | 分辨率 | 声音 | about。about 是用户写的一句话说明，挑片段时优先参考）\n' + s.media.map((m) => { const c = clipFor(m.path); return c ? clipLine(c) : m.path; }).join('\n'),
     transcript ? '## 转写表\n' + transcript : '',
     scenes ? '## 画面表（附缩略图拼图，每格标了编号）\n' + scenes : '',
     bgmTable ? '## 曲库\n' + bgmTable : '',
@@ -1102,7 +1126,8 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
   if (!cut || !Array.isArray(cut.clips) || !cut.clips.length) throw new Error(tr('e_badPlan'));
   return cut;
 }
-async function roughCutApp() {
+// resume: skip the slow steps whose results are already in the work folder (Continue after an interruption).
+async function roughCutApp(resume) {
   const s = st.setup;
   if (!s || !s.media || !s.media.length) throw new Error(tr('e_noMedia'));
   step('st_import');
@@ -1114,16 +1139,18 @@ async function roughCutApp() {
   if (!(await fs.exists(py))) throw new Error(tr('e_noPy'));
   if (!(await fs.exists(sk + '/scripts/build_draft.py'))) throw new Error(tr('e_noSkill'));
   const paths = s.media.map((m) => m.path).filter(Boolean);
-  const work = paths[0].replace(/\/[^/]*$/, '') + '/_claude_work/' + slug(s.title);
+  const work = await workspaceWork();
   await fs.mkdir(work, { recursive: true });
   s.work = work; saveSetup(); setJob({ work });
   const S = STYLE[s.style] || STYLE.other, files = paths.map(sh).join(' '), PY = sh(py) + ' ', SC = (n) => sh(sk + '/scripts/' + n) + ' ';
-  if (S.speech) { step('st_transcribe'); await must(PY + SC('transcribe.py') + files + ' -o ' + sh(work), { what: tr('st_transcribe'), quiet: true }); }
-  if (S.visual) { step('st_visual'); await must(PY + SC('analyze_visual.py') + files + ' -o ' + sh(work) + (s.style === 'vlog' ? ' --max-shot 2' : ''), { what: tr('st_visual'), quiet: true }); }
+  // the scripts write their JSON once, at the end, so a file that exists is a finished result
+  const have = async (f) => { if (!resume || !(await fs.exists(work + '/' + f))) return false; jobLog('  ' + tr('p_skip', f)); return true; };
+  if (S.speech) { step('st_transcribe'); if (!(await have('transcript.json'))) await must(PY + SC('transcribe.py') + files + ' -o ' + sh(work), { what: tr('st_transcribe'), quiet: true }); }
+  if (S.visual) { step('st_visual'); if (!(await have('scenes.json'))) await must(PY + SC('analyze_visual.py') + files + ' -o ' + sh(work) + (s.style === 'vlog' ? ' --max-shot 2' : ''), { what: tr('st_visual'), quiet: true }); }
   let tplNote = '';
   if (s.template && s.template.path) {
     step('st_tpl');
-    await must(PY + SC('analyze_visual.py') + sh(s.template.path) + ' -o ' + sh(work + '/template') + ' --per-sheet 30', { what: tr('st_tpl'), quiet: true });
+    if (!(await have('template/scenes.json'))) await must(PY + SC('analyze_visual.py') + sh(s.template.path) + ' -o ' + sh(work + '/template') + ' --per-sheet 30', { what: tr('st_tpl'), quiet: true });
     try { tplNote = summarizeTemplate(JSON.parse(await fs.readFile(work + '/template/scenes.json', 'utf8'))); } catch (e) {}
   }
   let bgmTable = '';
@@ -1134,7 +1161,7 @@ async function roughCutApp() {
   }
   step('st_proxy'); await makeProxies(paths, work);
   step('st_plan');
-  const cut = await planWithClaude(s, S, work, bgmTable, tplNote);
+  const cut = (await have('cutlist.json')) ? JSON.parse(await fs.readFile(work + '/cutlist.json', 'utf8')) : await planWithClaude(s, S, work, bgmTable, tplNote);
   cut.draft_name = slug(s.title);
   const canvas = { '9:16': { width: 1080, height: 1920, fps: 30 }, '16:9': { width: 1920, height: 1080, fps: 30 } }[s.aspect];
   if (canvas) cut.canvas = canvas; else delete cut.canvas;
@@ -1178,6 +1205,7 @@ async function renderApp() {
   await setJob({ status: 'done', result: { file: outp }, message: tr('m_renderDone') });
   logChange(tr('m_renderDone'), 'final');
   st.desk.shell.showItemInFolder(outp).catch(() => {});
+  offerCleanup();
 }
 
 // AI errors the person can fix themselves (not signed in, tool missing) show the server's instructions.
@@ -1191,12 +1219,12 @@ function aiErr(e) {
 const wz = { media: [], style: null, aspect: '9:16', target: 60, template: null };
 st.uploads = [];
 const fmtMB = (b) => (b / 1048576 >= 1024 ? (b / 1073741824).toFixed(1) + ' GB' : Math.max(0.1, b / 1048576).toFixed(1) + ' MB');
-function importFile(f) {
+function importFile(f, kind) {
   const m = { name: f.name, size: f.size, url: URL.createObjectURL(f), path: '', progress: 0, state: 'up' };
   st.urls[f.name] = m.url;
   if (window.lcb) {
-    m.promise = window.lcb.upload(f, (p) => { m.progress = p; renderWiz(); })
-      .then((r) => { m.path = r.path; m.state = 'ok'; renderWiz(); return r.path; })
+    m.promise = window.lcb.upload(f, (p) => { m.progress = p; renderWiz(); }, kind)
+      .then((r) => { m.path = r.path; m.state = 'ok'; m.mode = 'copy'; renderWiz(); return r.path; })
       .catch((e) => { m.state = 'fail'; renderWiz(); throw e; });
     m.promise.catch(() => {});
   } else { m.state = 'fail'; m.promise = Promise.reject(new Error(tr('w_noServer'))); m.promise.catch(() => {}); }
@@ -1209,6 +1237,83 @@ function addFiles(files) {
   for (const f of vids) if (!have.has(f.name)) wz.media.push(importFile(f));
   $('#wErr').textContent = ''; renderWiz();
 }
+// "Use existing files": the OS file dialog gives real paths; nothing is copied.
+function addLinked(c) {
+  if (wz.media.some((m) => m.name === base(c.abs))) return;
+  const m = { name: base(c.abs), size: (c.sizeMB || 0) * 1048576, url: window.lcb.mediaUrl(c.abs), path: c.abs, progress: 1, state: 'ok', mode: c.mode === 'copy' ? 'copy' : 'link', promise: Promise.resolve(c.abs) };
+  st.urls[m.name] = m.url;
+  wz.media.push(m);
+}
+$('#wLink').addEventListener('click', async () => {
+  if (!window.lcb) { $('#wErr').textContent = tr('w_noServer'); return; }
+  try { for (const c of await window.lcb.clips.link()) addLinked(c); $('#wErr').textContent = ''; renderWiz(); }
+  catch (e) { $('#wErr').textContent = tr('w_errPick', (e && (e.code || e.message)) || '?'); }
+});
+// ---------- after the final video: offer to delete the drafts in the workspace ----------
+async function offerCleanup() {
+  if (!window.lcb) return;
+  let p;
+  try { p = await window.lcb.cleanup(false, st.project); } catch (e) { return; }
+  if (!p.totalBytes) return;
+  const ul = $('#cleanList'); ul.textContent = '';
+  const row = (t) => { const li = document.createElement('li'); li.textContent = t; ul.append(li); };
+  if (p.clips.length) row(tr('clean_clips', p.clips.length, fmtMB(p.clips.reduce((s, c) => s + c.bytes, 0))));
+  if (p.referenceBytes) row(tr('clean_ref', fmtMB(p.referenceBytes)));
+  if (p.workBytes) row(tr('clean_work', fmtMB(p.workBytes)));
+  $('#cleanKeep').textContent = tr('clean_keep', p.keep.replace(/^.*\/workspace\//, 'workspace/') + '/final.mp4');
+  $('#cleanErr').textContent = ''; $('#cleanModal').hidden = false;
+}
+$('#cleanKeepBtn').addEventListener('click', () => { $('#cleanModal').hidden = true; });
+$('#cleanGo').addEventListener('click', async () => {
+  try { const r = await window.lcb.cleanup(true, st.project); $('#cleanModal').hidden = true; toast(tr('clean_done', fmtMB(r.totalBytes))); checkClips(); }
+  catch (e) { $('#cleanErr').textContent = tr('clean_fail', (e && (e.code || e.message)) || '?'); }
+});
+// ---------- clips whose files are gone: tell the person, and let them point at the new location ----------
+st.missing = [];
+// The clip list (workspace/videos.json) is also what the AI reads to know each clip: id, length, about.
+st.clips = [];
+async function loadClips() {
+  if (!window.lcb) return st.clips;
+  try { st.clips = await window.lcb.clips.list(); } catch (e) { /* keep the last list */ }
+  return st.clips;
+}
+const clipFor = (file) => { const f = str(file); return f ? st.clips.find((c) => c.abs === f) || null : null; };
+const clipLine = (c) => [c.id, c.abs, (c.durationSec != null ? r3(c.durationSec) + ' s' : '?'), (c.width && c.height ? c.width + 'x' + c.height : ''), c.hasAudio === false ? '无声' : '有声', c.about || '（没写 about）'].join(' | ');
+async function checkClips() {
+  if (!window.lcb) return;
+  st.missing = (await loadClips()).filter((c) => c.missing);
+  renderMissing();
+}
+function renderMissing() {
+  $('#missBar').hidden = !st.missing.length;
+  $('#missMsg').textContent = tr('miss_msg', st.missing.length);
+  const ul = $('#missList'); ul.textContent = '';
+  st.missing.forEach((c) => {
+    const li = document.createElement('li');
+    const nm = document.createElement('code'); nm.textContent = base(c.abs); nm.title = c.abs;
+    const where = document.createElement('span'); where.className = 'fpath'; where.textContent = c.abs.replace(/\/[^/]*$/, ''); where.title = c.abs;
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = tr('miss_btn');
+    b.onclick = () => relinkClip(c);
+    li.append(nm, where, b); ul.append(li);
+  });
+}
+function swapPath(from, to) { // the timeline and the new-project setup point at the new file
+  let hit = false;
+  if (st.doc) for (const it of [...st.doc.video, ...st.doc.audio]) if (it.file === from) { it.file = to; hit = true; }
+  if (st.setup && st.setup.media) for (const m of st.setup.media) if (m.path === from) { m.path = to; hit = true; }
+  if (hit) { save(); saveSetup(); renderAll(); bindLocalMedia(); }
+}
+async function relinkClip(c) {
+  try {
+    const n = await window.lcb.clips.relink(c.id);
+    if (!n) return; // cancelled
+    swapPath(c.abs, n.abs);
+    st.missing = st.missing.filter((x) => x.id !== c.id); renderMissing();
+    if (!st.missing.length) $('#missModal').hidden = true;
+  } catch (e) { toast(tr('miss_fail', (e && (e.code || e.message)) || '?')); }
+}
+$('#missBtn').addEventListener('click', () => { renderMissing(); $('#missModal').hidden = false; });
+$('#missClose').addEventListener('click', () => { $('#missModal').hidden = true; });
 function openWiz(files) {
   $('#wRunner').textContent = (window.lcb ? tr('w_ai', aiName()) : tr('w_noServer')) + (st.doc && st.doc.video.length ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
@@ -1222,10 +1327,11 @@ function renderWiz() {
     const nm = document.createElement('code'); nm.textContent = m.name; nm.title = m.path || m.name;
     const meta = document.createElement('span'); meta.className = 'fmeta';
     meta.textContent = fmtMB(m.size) + ' · ' + (m.state === 'ok' ? tr('up_ok') : m.state === 'fail' ? tr('up_fail') : tr('up_ing', Math.round(m.progress * 100)));
+    const tag = document.createElement('span'); tag.className = 'fmode ' + (m.mode || ''); tag.textContent = m.mode ? tr('mode_' + m.mode) : '';
     const bar = document.createElement('i'); bar.className = 'fbar s-' + m.state; bar.style.setProperty('--p', String(m.state === 'ok' ? 1 : m.progress));
     const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', tr('del'));
     x.onclick = () => { wz.media.splice(i, 1); renderWiz(); };
-    li.append(nm, meta, x, bar); ul.append(li);
+    li.append(nm, tag, meta, x, bar); ul.append(li);
   });
   $('#wDrop').classList.toggle('has', wz.media.length > 0);
   document.querySelectorAll('#wTypes .type').forEach((b) => b.classList.toggle('on', b.dataset.style === wz.style));
@@ -1244,7 +1350,7 @@ $('#wTarget').addEventListener('click', (e) => { const b = e.target.closest('but
 $('#wPickTpl').addEventListener('click', () => $('#wTplFile').click());
 $('#wTplFile').addEventListener('change', (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  const m = importFile(f); wz.template = m; renderWiz();
+  const m = importFile(f, 'template'); wz.template = m; renderWiz();
 });
 $('#wCancel').addEventListener('click', () => { $('#wiz').hidden = true; });
 function probeFile(url) {
@@ -1261,7 +1367,10 @@ $('#wGo').addEventListener('click', async () => {
   const desc = $('#wDesc').value.trim();
   const err = !window.lcb ? 'w_noServer' : !media.length ? 'w_errMedia' : !wz.style ? 'w_errStyle' : (wz.style === 'other' && !desc && !wz.template) ? 'w_errOther' : '';
   if (err) { $('#wErr').textContent = tr(err); return; }
+  if (jobBusy()) { $('#wErr').textContent = tr('t_busy'); return; }
   const title = base(media[0].name).replace(/\.[^.]+$/, '') + '_' + tr('ty_' + wz.style);
+  // every rough cut is its own project: the one open now stays in the project list
+  try { await newProject(title); } catch (e) { $('#wErr').textContent = tr('t_projFail', (e && (e.code || e.message)) || '?'); return; }
   st.setup = {
     title, media: media.map((m) => ({ name: m.name, path: m.path })), style: wz.style,
     theme: $('#wTheme').value.trim(), mood: $('#wMood').value, other: wz.style === 'other' ? { text: desc } : null,
@@ -1280,13 +1389,46 @@ $('#wGo').addEventListener('click', async () => {
   wz.media = []; wz.template = null;
   startJob('rough_cut');
 });
-$('#btnNew').addEventListener('click', () => openWiz());
+$('#btnNew').addEventListener('click', () => { $('#projMenu').open = false; openWiz(); });
+// ---------- project menu: every project in workspace/projects/, newest first ----------
+async function renderProjects() {
+  const ol = $('#projList'); ol.textContent = '';
+  $('#btnDup').hidden = !window.lcb || !st.doc; ol.hidden = !window.lcb;
+  if (!window.lcb) return;
+  let list = [];
+  try { list = await window.lcb.projects.list(); } catch (e) { return; }
+  const when = (ms) => new Date(ms).toLocaleString(LANG === 'zh' ? 'zh-CN' : 'en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  for (const p of list) {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.className = 'mi' + (p.id === st.project ? ' cur' : '');
+    const t = document.createElement('span'); t.textContent = p.id === st.project && st.doc ? st.doc.title : p.title;
+    const m = document.createElement('small');
+    m.append(when(p.updatedAt) + ' · ' + tr('pj_clips', p.clips) + (p.id === st.project ? ' · ' + tr('pj_now') : ''));
+    const js = p.id === st.project && st.job ? st.job.status : p.job && p.job.status;
+    if (js === 'running' || js === 'interrupted' || js === 'error') { const w = document.createElement('span'); w.className = 'warn'; w.textContent = ' · ' + tr(js === 'error' ? 'pj_err' : 'pj_int'); m.append(w); }
+    b.append(t, m);
+    if (p.id !== st.project) b.onclick = () => { $('#projMenu').open = false; switchProject(p.id); };
+    li.append(b); ol.append(li);
+  }
+  if (list.length < 2) { const li = document.createElement('li'); li.className = 'none'; li.textContent = tr('pj_none'); ol.append(li); }
+}
+$('#projMenu').addEventListener('toggle', () => { if ($('#projMenu').open) { $('#more').open = false; renderProjects(); } });
+document.addEventListener('click', (e) => { if (!e.target.closest('#projMenu')) $('#projMenu').open = false; });
+$('#btnDup').addEventListener('click', async () => {
+  $('#projMenu').open = false;
+  if (jobBusy()) { toast(tr('t_busy')); return; }
+  try {
+    await flushSave();
+    const r = await window.lcb.projects.duplicate(st.project, st.doc.title + ' ' + tr('copySuffix'));
+    await switchProject(r.id);
+  } catch (e) { toast(tr('t_projFail', (e && (e.code || e.message)) || '?')); }
+});
 $('#btnNew2').addEventListener('click', () => openWiz());
 
 // ---------- progress card ----------
 $('#progLogBtn').addEventListener('click', () => { const p = $('#jobLog'); p.hidden = !p.hidden; });
 $('#progClose').addEventListener('click', () => { if (st.job) { st.job.hidden = true; renderJob(); } });
-$('#progRetry').addEventListener('click', () => { if (st.job && st.job.action) startJob(st.job.action); });
+$('#progRetry').addEventListener('click', () => { if (st.job && st.job.action) startJob(st.job.action, true); });
 $('#btnRender').addEventListener('click', () => startJob('render'));
 $('#btnJy').addEventListener('click', () => startJob('jianying'));
 
@@ -1298,7 +1440,17 @@ async function openSettings() {
 }
 function renderSettings() {
   document.querySelectorAll('#sAi button').forEach((b) => b.classList.toggle('on', b.dataset.v === SET.ai));
+  const mi = $('#sModel'), dl = $('#sModelList');
+  if (document.activeElement !== mi) mi.value = aiModel();
+  mi.placeholder = tr('s_modelDef');
+  dl.textContent = '';
+  for (const m of MODEL_SUGGEST[SET.ai] || []) { const o = document.createElement('option'); o.value = m; dl.append(o); }
+  $('#sModelNote').textContent = tr('s_modelHint_' + SET.ai);
 }
+$('#sModel').addEventListener('input', () => {
+  SET.models = Object.assign({}, SET.models, { [SET.ai]: $('#sModel').value.trim() });
+  saveSet(); renderJob();
+});
 $('#btnSettings').addEventListener('click', openSettings);
 $('#sClose').addEventListener('click', () => { SET.skillDir = $('#sSkill').value.trim() || SET.skillDir; SET.py = $('#sPy').value.trim() || SET.py; saveSet(); $('#setModal').hidden = true; renderClaude(); });
 $('#sAi').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; SET.ai = b.dataset.v; SET.aiChosen = true; saveSet(); renderSettings(); });
@@ -1374,9 +1526,9 @@ function compact() {
   const d = st.doc; if (!d) return { empty: true };
   return {
     title: d.title, size: d.width + 'x' + d.height, duration: total(d),
-    video: d.video.map((v) => ({ id: v.id, start: r3(v.start), dur: r3(dur(v)), in: r3(v.in), out: r3(v.out), file: base(v.file), why: v.why || '' })),
+    video: d.video.map((v) => ({ id: v.id, clip: (clipFor(v.file) || {}).id || '', start: r3(v.start), dur: r3(dur(v)), in: r3(v.in), out: r3(v.out), file: base(v.file), why: v.why || '' })),
     text: d.text.map((x) => ({ id: x.id, start: r3(x.start), dur: r3(x.dur), text: x.text, kind: x.kind || '', pos: x.pos })),
-    audio: d.audio.map((a) => ({ id: a.id, start: r3(a.start), dur: r3(dur(a)), gain: a.gain, file: base(a.file) })),
+    audio: d.audio.map((a) => ({ id: a.id, clip: (clipFor(a.file) || {}).id || '', start: r3(a.start), dur: r3(dur(a)), gain: a.gain, file: base(a.file) })),
   };
 }
 function claudeEdited(summary, layer) {
@@ -1386,6 +1538,20 @@ function claudeEdited(summary, layer) {
 function chatTools() {
   const NUM = { type: 'number' }, STR = { type: 'string' };
   const T = [
+    { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, length in seconds, size, whether it has sound, the user\'s one-line about, keep, missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
+      execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
+    { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). Later pieces are not moved. Returns the new piece.',
+      inputSchema: { type: 'object', properties: { clip: STR, in: NUM, out: NUM, start: NUM, why: STR, summary: STR }, required: ['clip', 'in', 'out', 'summary'] },
+      execute: async (i) => {
+        const c = (await loadClips()).find((x) => x.id === str(i.clip));
+        if (!c) throw new Error('no clip with id ' + str(i.clip) + '; call get_clips');
+        if (c.missing) throw new Error('that clip\'s file is missing');
+        const max = c.durationSec || 1e9, a = clamp(num(i.in, 0), 0, max), b = clamp(num(i.out, a + 2), a + 0.05, max);
+        const it = { id: uid('v'), label: c.about || base(c.abs), file: c.abs, in: r3(a), out: r3(b), start: r3(i.start != null ? Math.max(0, num(i.start, 0)) : total(st.doc)) };
+        if (i.why) it.why = str(i.why);
+        st.doc.video.push(it); st.doc.video.sort((x, y) => x.start - y.start);
+        claudeEdited(i.summary, 'video'); bindLocalMedia(); return it;
+      } },
     { name: 'get_timeline', description: 'Read the current timeline: every piece with id, start (s, in the finished video), dur, source in/out, file, text, gain and Claude\'s reason. Returns JSON.', execute: () => compact() },
     { name: 'edit_items', description: 'Change pieces. Each change has an id plus the fields to set: start/in/out (picture & sound, seconds), dur/text/pos (top|center|bottom)/size (text), gain (sound 0-2), why. Returns the changed pieces.',
       inputSchema: { type: 'object', properties: { changes: { type: 'array', items: { type: 'object', properties: { id: STR, start: NUM, in: NUM, out: NUM, dur: NUM, text: STR, pos: STR, size: NUM, gain: NUM, why: STR }, required: ['id'] } }, summary: { type: 'string', description: 'one short sentence in the user\'s language: what changed' } }, required: ['changes', 'summary'] },
@@ -1425,7 +1591,7 @@ function chatTools() {
   if (canLocal() && st.setup && st.setup.work) T.push({ name: 'read_transcript', description: 'Read the speech transcript of the raw footage (line number, source time, words) to find where something was said.', execute: async () => (await st.desk.fs.readFile(st.setup.work + '/transcript.md', 'utf8')).slice(0, 30000) });
   return T;
 }
-const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
+const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
 async function sendChat(textIn) {
   const box = $('#chatIn'), text = str(textIn != null ? textIn : box.value).trim();
   if (!text) { $('#chatErr').textContent = tr('c_empty'); return; }
@@ -1481,19 +1647,62 @@ async function localMode(key, args) {
   setSync(key || 's_local', args, 'warn');
   let d = null;
   if (window.lcb) {
-    let p = null;
-    try { p = await window.lcb.ws.read(PROJECT_FILE); } catch (e) { /* treated as no project yet */ }
+    st.project = /^[A-Za-z0-9_-]{1,64}$/.test(SET.project || '') ? SET.project : 'default';
+    let p = await readProject();
+    if (!p && st.project !== 'default') { st.project = 'default'; p = await readProject(); } // last project was deleted by hand
     if (!p) { // first run with the workspace: bring over what an older version kept in this browser
       const draft = lsGet(LKEY), setup = lsGet('cutboard-setup');
       if (draft || setup) p = { schemaVersion: 1, timeline: draft, setup };
     }
-    if (p) { d = p.timeline; if (p.setup && !st.setup) st.setup = p.setup; }
+    if (p) d = applyProject(p);
   } else { d = lsGet(LKEY); if (!st.setup) st.setup = lsGet('cutboard-setup'); }
   if (!d) { try { d = await (await fetch('examples/sample-timeline.json')).json(); } catch (e) { d = {}; } }
   st.doc = normalize(d); renderAll(); renderJob();
   if (window.lcb) setSync('s_ws', [], 'ok');
   bindLocalMedia();
 }
+// ---------- projects ----------
+async function readProject() { try { return await window.lcb.ws.read(projFile()); } catch (e) { return null; } }
+// Take a loaded project.json into the page; returns its timeline (may be null).
+function applyProject(p) {
+  st.projMeta = { title: p.title || null, createdAt: p.createdAt || null };
+  st.setup = p.setup || null;
+  st.job = p.job || null;
+  if (st.job && st.job.status === 'running') { // the page was closed or reloaded mid-job: nothing is running any more
+    st.job = Object.assign({}, st.job, { status: 'interrupted', hidden: false, message: tr('m_interrupted') });
+  }
+  return p.timeline || null;
+}
+// Everything that belongs to one project, cleared before another is opened.
+function resetProject() {
+  st.doc = null; st.setup = null; st.job = null; st.undo = []; st.changes = []; st.chat = []; st.sel = null;
+  st.t = 0; st.fitted = false; st.rev++; st.jobLog = []; $('#jobLog').textContent = ''; st.projMeta = {};
+  pause();
+}
+function rememberProject(id) { st.project = id; SET.project = id; saveSet(); }
+const jobBusy = () => !!(st.job && st.job.status === 'running');
+async function switchProject(id) {
+  if (!window.lcb || id === st.project) return;
+  if (jobBusy()) { toast(tr('t_busy')); return; }
+  await flushSave();
+  resetProject(); rememberProject(id);
+  const p = await readProject();
+  const d = p ? applyProject(p) : null;
+  st.doc = normalize(d || { title: (p && p.title) || id });
+  renderAll(); renderInspector(true); renderJob(); renderLog(); renderClaude();
+  bindLocalMedia(); checkClips();
+  toast(tr('t_opened', st.doc.title));
+}
+// A new, empty project folder; the wizard fills it.
+async function newProject(title) {
+  await flushSave();
+  const r = await window.lcb.projects.create(title);
+  resetProject(); rememberProject(r.id);
+  st.projMeta = { title: r.title, createdAt: Date.now() };
+  renderAll(); renderJob(); renderLog(); renderClaude();
+  return r;
+}
+
 async function boot() {
   applyI18n();
   requestAnimationFrame(frame);
@@ -1519,7 +1728,7 @@ async function boot() {
   renderClaude(); renderJob();
   st.user = user;
   if (user) { try { st.uid = await user.id(); } catch (e) {} }
-  if (!db) { localMode(); return; }
+  if (!db) { localMode(); checkClips(); return; }
   st.db = db; st.mode = 'db'; setSync('s_reading');
   let got = false;
   const timer = setTimeout(() => { if (!got) localMode('s_slow'); }, 10000);

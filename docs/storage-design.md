@@ -1,6 +1,6 @@
 # Storage design: where user data lives
 
-Status: branch 1 (`feat/workspace-storage`) is implemented: `workspace/`, `prefs.json`, `projects/default/project.json`. Uploaded videos still go to `videos/` until branch 2.
+Status: branches 1, 2, 3 and 4 are implemented: `workspace/`, `prefs.json`, one folder per project under `projects/<id>/`, automatic clip registration, link or copy import, reconnecting lost clips, cleanup after the final video, reopening the last project, and Continue after an interruption. The rough cut and chat read the clip list (branch 3).
 
 ## Principle
 
@@ -19,11 +19,12 @@ workspace/                    (gitignored, created on first run)
   music.json                  music list (same idea)
   prefs.json                  AI provider, skill and Python paths, last opened project
                               (display language and panel state stay in the browser)
-  media/                      only if the user chose "copy"
+  media/                      clips copied in by drag and drop (reference videos in media/_templates/)
   projects/<name>/
-    project.json              timeline + wizard settings
+    project.json              title, timeline, wizard settings, last job status
     chat.json                 chat history (optional)
-  .cache/<name>/              transcript, scene table, proxies; safe to delete
+  projects/<name>/work/       transcript, scene sheets, proxies, layers; out/ holds the finished video
+  .cache/                     reserved for later
 
 examples/                     (tracked)
   videos.example.json
@@ -57,12 +58,18 @@ Paths: relative to `workspace/` when the file is inside it, absolute when it is 
 
 ## Importing a video: link or copy
 
-The user picks one when importing. Default is link.
+A web page cannot see where a dragged file lives, so the two ways are two different controls:
 
-- **Link (default):** 直接使用素材文件，当素材被移动或删除后需重新连接
-- **Copy:** 创建素材副本并保存到工作区，需要更多磁盘空间。
+- **Drag and drop / click the drop area = copy.** The wizard says so under the drop area and tags each clip "已复制到工作区": 创建素材副本并保存到工作区，需要更多磁盘空间。
+- **"Use existing files…" = link (the default for linking).** Opens the macOS file dialog and records the original path: 直接使用素材文件，当素材被移动或删除后需重新连接
 
-A missing linked clip shows as missing in the clip list, with a **Relink** action.
+Linked clips are never copied, moved or deleted by the tool.
+
+A clip whose file is gone shows a notice bar with a **Reconnect** action (file dialog for the new location; the timeline and setup are updated to the new path). Clips removed by cleanup are marked `cleaned` and are not reported as lost.
+
+## After the final video
+
+After "render" the board lists what it can delete and asks first: copied clips (`workspace/media/`), the reference video, and the working files in `projects/<name>/work/` except `out/`. The finished video and linked originals are never deleted. It is not offered after a JianYing draft, because the draft still points at the clips. After cleanup the timeline cannot preview those clips until they are imported again.
 
 ## Resume after closing the app
 
@@ -75,11 +82,23 @@ On startup:
 
 Writing: the server writes the files (the page only sends requests). Write to a temp file, then rename, so a crash never leaves half a file. Autosave is debounced.
 
+Implemented in branch 4: the open project is `prefs.json` → `project`. The job status is saved in `project.json`; a job still marked running when the page opens is shown as interrupted, with **从中断处继续 / Continue**. Continue (also after an error) skips transcription, footage analysis, the reference video and the AI plan when `transcript.json`, `scenes.json`, `template/scenes.json` or `cutlist.json` is already in the work folder; preview copies were already skipped. Clips that are missing are flagged by the notice bar from branch 2.
+
+## What the AI reads (branch 3)
+
+- The rough-cut prompt lists each clip from `videos.json` as `id | path | length | size | sound | about`.
+- Chat has `get_clips` (the clip list, with `used` for clips on the timeline) and `add_clip` (put part of a clip on the picture track by id). `get_timeline` pieces carry `clip`, the clip's id.
+- The chat rules say to read the clip list instead of asking for paths.
+- `prefs.json` → `models.<provider>` is the model passed to Claude Code (`--model`), Codex (`-m`) or GPT; empty keeps the tool's default.
+
 ## Several projects
 
-- One folder per project under `workspace/projects/`.
+- One folder per project under `workspace/projects/`. The folder name is the id, made from the date (`2026-12-05_1830`, then `-2`, `-3`); the title is in `project.json`. The first project is `default`.
 - All projects share `videos.json`.
-- Actions: new, switch, duplicate, export as zip (for backup or moving computers).
+- Every rough cut from the wizard is a new project; the one that was open stays as it was.
+- The **项目 / Projects** menu lists projects newest first (updated time, clip count, interrupted or stopped) and has New project and Duplicate this project. A duplicate copies the timeline and settings, not the work folder or the job.
+- Cleanup after the final video only offers copied clips and the reference video that no other project uses.
+- Not yet: export as zip (for backup or moving computers), rename by folder, delete a project.
 - Users who want version history can run `git init` inside `workspace/` themselves. The tool does not require it.
 
 ## Work plan: 5 branches

@@ -1,79 +1,40 @@
-// Builds workspace/videos.json: one entry per video with path, length, size, frame rate.
+// Adds clips to workspace/videos.json: path, length, size, frame rate, audio.
 //
-//   node server/make-metadata.js                 scan videos/
-//   node server/make-metadata.js ~/Movies/clips  scan another folder
-//   node server/make-metadata.js ~/Movies/clips --copy   ...and copy the files into videos/
+//   node server/make-metadata.js                        scan workspace/media/
+//   node server/make-metadata.js ~/Movies/clips         link the clips where they are (not copied)
+//   node server/make-metadata.js ~/Movies/clips --copy  copy them into workspace/media/ first
 //
-// Re-running is safe: what you wrote by hand ("about", "keep", "tags") is kept.
-// Needs ffprobe (comes with FFmpeg).
+// Re-running is safe: what you wrote by hand ("about", "keep", "tags") is kept, and clips
+// already in the list stay. Needs ffprobe (comes with FFmpeg).
 
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const clips = require('./clips');
 
-const ROOT = path.resolve(__dirname, '..');
-const OUT = path.join(ROOT, 'workspace', 'videos.json');
-const VIDEO_RE = /\.(mp4|mov|m4v|mkv|avi|mts|webm|insv)$/i;
+(async () => {
+  const args = process.argv.slice(2);
+  const copy = args.includes('--copy');
+  const given = args.find((a) => !a.startsWith('--'));
+  const srcDir = given ? path.resolve(given.replace(/^~(?=\/|$)/, os.homedir())) : clips.MEDIA;
 
-const args = process.argv.slice(2);
-const copy = args.includes('--copy');
-const given = args.find((a) => !a.startsWith('--'));
-const srcDir = given ? path.resolve(given.replace(/^~(?=\/|$)/, os.homedir())) : path.join(ROOT, 'videos');
-const vidDir = path.join(ROOT, 'videos');
+  if (!fs.existsSync(srcDir)) { console.error('Folder not found: ' + srcDir); process.exit(1); }
+  fs.mkdirSync(clips.MEDIA, { recursive: true });
+  const files = fs.readdirSync(srcDir).filter((n) => clips.VIDEO_RE.test(n) && !n.startsWith('.')).sort();
+  if (!files.length) { console.error('No video files in ' + srcDir); process.exit(1); }
 
-if (!fs.existsSync(srcDir)) { console.error('Folder not found: ' + srcDir); process.exit(1); }
-fs.mkdirSync(vidDir, { recursive: true });
-fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  for (const name of files) {
+    let file = path.join(srcDir, name), mode = srcDir === clips.MEDIA ? 'copy' : 'link';
+    if (copy && srcDir !== clips.MEDIA) { fs.copyFileSync(file, path.join(clips.MEDIA, name)); file = path.join(clips.MEDIA, name); mode = 'copy'; }
+    const e = await clips.register(file, mode);
+    if (e.probeError) console.error('ffprobe failed for ' + name + ': ' + e.probeError);
+  }
 
-let old = { videos: [] };
-try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) { /* first run */ }
-const byPath = new Map((old.videos || []).map((v) => [v.path, v]));
-
-const files = fs.readdirSync(srcDir).filter((n) => VIDEO_RE.test(n) && !n.startsWith('.')).sort();
-if (!files.length) { console.error('No video files in ' + srcDir); process.exit(1); }
-
-const videos = [];
-for (const name of files) {
-  let file = path.join(srcDir, name);
-  if (copy && srcDir !== vidDir) { fs.copyFileSync(file, path.join(vidDir, name)); file = path.join(vidDir, name); }
-  // inside the project -> relative path; outside -> absolute (and a warning)
-  const inside = file.startsWith(ROOT + path.sep);
-  const rel = inside ? path.relative(ROOT, file) : file;
-  let info = {};
-  try {
-    const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file], { maxBuffer: 1 << 24 }).toString());
-    const v = (j.streams || []).find((s) => s.codec_type === 'video') || {};
-    const a = (j.streams || []).find((s) => s.codec_type === 'audio');
-    const [n, d] = String(v.avg_frame_rate || '0/1').split('/').map(Number);
-    info = {
-      durationSec: Math.round(Number(j.format.duration || 0) * 100) / 100,
-      width: v.width || 0, height: v.height || 0,
-      fps: d ? Math.round((n / d) * 100) / 100 : 0,
-      hasAudio: !!a,
-      sizeMB: Math.round(Number(j.format.size || 0) / 1e4) / 100,
-    };
-  } catch (e) { console.error('ffprobe failed for ' + name + ': ' + e.message.split('\n')[0]); }
-  const prev = byPath.get(rel) || {};
-  videos.push({
-    id: prev.id || name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
-    path: rel,
-    ...info,
-    about: prev.about || '',   // <- you fill this: what happens in this clip, in one line
-    tags: prev.tags || [],
-    keep: prev.keep !== false,
-  });
-  if (!inside) console.warn('Note: ' + name + ' is outside the project; use --copy to bring it into videos/');
-}
-
-const total = videos.reduce((s, v) => s + (v.durationSec || 0), 0);
-fs.writeFileSync(OUT, JSON.stringify({
-  _note: 'Generated by server/make-metadata.js. Fill in "about" by hand; re-running keeps it. Paths are relative to the project folder.',
-  generatedAt: new Date().toISOString(),
-  totalDurationSec: Math.round(total * 100) / 100,
-  videos,
-}, null, 2) + '\n');
-console.log('Wrote ' + videos.length + ' videos (' + Math.round(total) + ' s) to workspace/videos.json');
-const blank = videos.filter((v) => !v.about).length;
-if (blank) console.log(blank + ' still need an "about" line.');
+  const all = await clips.list();
+  const blank = all.filter((v) => !v.about).length;
+  console.log('workspace/videos.json now lists ' + all.length + ' clips (' + Math.round(all.reduce((s, v) => s + (v.durationSec || 0), 0)) + ' s).');
+  if (blank) console.log(blank + ' still need an "about" line.');
+  const lost = all.filter((v) => v.missing).length;
+  if (lost) console.log(lost + ' listed clips can no longer be found; check their paths.');
+})();
