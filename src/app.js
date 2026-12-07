@@ -1516,7 +1516,6 @@ function renderWiz() {
   document.querySelectorAll('#wTarget button').forEach((b) => b.classList.toggle('on', +b.dataset.v === +wz.target));
   $('#wTplName').textContent = wz.template ? wz.template.name : '';
 }
-$('#wFiles').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
 ['dragenter', 'dragover'].forEach((ev) => $('#wDrop').addEventListener(ev, (e) => { e.preventDefault(); $('#wDrop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => $('#wDrop').addEventListener(ev, () => $('#wDrop').classList.remove('over')));
 $('#wDrop').addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); addFiles((e.dataTransfer && e.dataTransfer.files) || []); });
