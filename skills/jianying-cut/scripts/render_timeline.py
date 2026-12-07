@@ -5,7 +5,9 @@
 
 画面层（裁切铺满或留边）+ 文字层（透明 PNG 叠加）+ 声音层（配乐 + 保留原声的画面片段）。
 """
-import argparse, json, os, subprocess, sys, tempfile
+import argparse, json, os, re, subprocess, sys, tempfile
+
+IMAGE_RE = re.compile(r"\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$", re.I)  # photos are looped for their length
 
 FONT = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 
@@ -67,7 +69,10 @@ def main():
     # 画面层
     args, g, last = ["-f", "lavfi", "-i", f"color=c=black:s={W}x{H}:r={fps}:d={r3(T)}"], [], "0:v"
     for n, v in enumerate(d.get("video", []), 1):
-        args += ["-i", v["file"]]
+        if IMAGE_RE.search(v["file"]):
+            args += ["-loop", "1", "-framerate", str(fps), "-t", str(r3(v["out"])), "-i", v["file"]]
+        else:
+            args += ["-i", v["file"]]
         fit = f"force_original_aspect_ratio=increase,crop={W}:{H}" if v.get("fill") else f"force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2"
         g.append(f"[{n}:v]trim=start={r3(v['in'])}:end={r3(v['out'])},setpts=PTS-STARTPTS+{r3(v['start'])}/TB,scale={W}:{H}:{fit},setsar=1[c{n}]")
         g.append(f"[{last}][c{n}]overlay=eof_action=pass[o{n}]"); last = f"o{n}"
@@ -76,7 +81,7 @@ def main():
 
     # 声音层：配乐 + 保留原声的画面片段
     A = list(d.get("audio", [])) + [{"file": v["file"], "in": v["in"], "out": v["out"], "start": v["start"], "gain": v["vol"]}
-                                    for v in d.get("video", []) if float(v.get("vol", 0) or 0) > 0]
+                                    for v in d.get("video", []) if float(v.get("vol", 0) or 0) > 0 and not IMAGE_RE.search(v["file"])]
     if A:
         args, g = [], []
         for i, x in enumerate(A):

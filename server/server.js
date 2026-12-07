@@ -198,7 +198,7 @@ function pickFiles(multiple) {
   return new Promise((resolve, reject) => {
     if (process.platform !== 'darwin') return reject(Object.assign(new Error('Choosing files this way needs macOS.'), { code: 'pick_unsupported' }));
     const script = [
-      'set picked to choose file of type {"public.movie"} with prompt "Choose videos"' + (multiple ? ' with multiple selections allowed' : ''),
+      'set picked to choose file of type {"public.movie", "public.image"} with prompt "Choose videos or photos"' + (multiple ? ' with multiple selections allowed' : ''),
       'if class of picked is not list then set picked to {picked}',
       'set out to ""',
       'repeat with f in picked',
@@ -220,7 +220,7 @@ function pickFiles(multiple) {
 async function registerLinked(paths) {
   const out = [];
   for (const p of paths) {
-    if (!path.isAbsolute(p) || !clipList.VIDEO_RE.test(p) || !(await fsp.stat(p).then((s) => s.isFile(), () => false))) continue;
+    if (!path.isAbsolute(p) || !(clipList.VIDEO_RE.test(p) || clipList.IMAGE_RE.test(p)) || !(await fsp.stat(p).then((s) => s.isFile(), () => false))) continue;
     out.push(await clipList.register(p, p.startsWith(clipList.WORKSPACE + path.sep) ? 'copy' : 'link'));
   }
   return out;
@@ -447,7 +447,7 @@ async function media(req, res, u) {
   let stat;
   try { stat = await fsp.stat(file); } catch (e) { return send(res, 404, 'not found', 'text/plain'); }
   const ext = path.extname(file).toLowerCase();
-  const type = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.aac': 'audio/aac' }[ext] || 'application/octet-stream';
+  const type = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.wav': 'audio/wav', '.aac': 'audio/aac', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.bmp': 'image/bmp', '.heic': 'image/heic', '.heif': 'image/heif' }[ext] || 'application/octet-stream';
   const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
   if (range) {
     const start = range[1] ? Number(range[1]) : 0, last = range[2] ? Math.min(Number(range[2]), stat.size - 1) : stat.size - 1;
