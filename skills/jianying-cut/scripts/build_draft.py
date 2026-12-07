@@ -28,7 +28,11 @@ def probe(path):
     out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,r_frame_rate:stream_side_data=rotation",
                           "-of", "json", path], capture_output=True, text=True, check=True).stdout
     d = json.loads(out)
-    info = {"duration": float(d["format"]["duration"])}
+    try:
+        dur = float(d["format"]["duration"])
+    except (KeyError, ValueError):
+        dur = 0.0  # a photo has no duration
+    info = {"duration": dur}
     for s in d.get("streams", []):
         if s.get("codec_type") == "video" and "width" in s:
             w, h = s["width"], s["height"]

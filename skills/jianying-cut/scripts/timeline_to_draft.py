@@ -10,12 +10,14 @@
    audio: [{file, in, out, start, gain, fadeIn?, fadeOut?}]}
 片段按位置原样放置，有重叠的自动分到多条轨道。同名草稿已存在且没加 --replace 时，自动加 _v2、_v3…
 """
-import argparse, json, os, shutil, sys
+import argparse, json, os, re, shutil, sys
 import pyJianYingDraft as jy
 from pyJianYingDraft import TrackSpec, TrackType, Timerange
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_draft import probe, us, DEFAULT_ROOT  # noqa: E402
+
+IMAGE_RE = re.compile(r"\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$", re.I)  # a photo is an image material, shown for out-in seconds
 
 POS_Y = {"top": 0.72, "center": 0.0, "bottom": -0.75}
 
@@ -83,8 +85,12 @@ def main():
                 k = max(W / inf["width"], H / inf["height"]) / min(W / inf["width"], H / inf["height"])
                 if k > 1.001:
                     cs = jy.ClipSettings(scale_x=k, scale_y=k)
-            script.add_segment(jy.VideoSegment(mat, Timerange(us(it["start"]), dur), source_timerange=Timerange(us(it["in"]), dur),
-                                               volume=float(it.get("vol", 1.0)), clip_settings=cs), tr)
+            if IMAGE_RE.search(p):  # no source range or sound for a photo
+                seg = jy.VideoSegment(mat, Timerange(us(it["start"]), dur), clip_settings=cs)
+            else:
+                seg = jy.VideoSegment(mat, Timerange(us(it["start"]), dur), source_timerange=Timerange(us(it["in"]), dur),
+                                      volume=float(it.get("vol", 1.0)), clip_settings=cs)
+            script.add_segment(seg, tr)
             n_v += 1
 
     for li, lane in enumerate(lanes(d.get("text", []), lambda x: x["start"] + x["dur"])):
