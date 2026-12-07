@@ -46,7 +46,7 @@
           <button id="btnGuide" class="mi" type="button" data-i18n="guideBtn">How to use</button>
         </div>
       </details>
-      <input id="mediaIn" type="file" multiple accept="video/*,audio/*" hidden>
+      <input id="mediaIn" type="file" multiple accept="video/*,audio/*,image/*" hidden>
       <button id="btnLang" class="btn lang" type="button" aria-label="Switch language / 切换语言">中文</button>
     </div>
   </header>
@@ -160,9 +160,8 @@
     <div class="wiz-body">
       <section class="wsec">
         <h4 data-i18n="w_s1"></h4>
-        <label class="drop" id="wDrop" for="wFiles"><b data-i18n="w_dropT"></b><span data-i18n="w_dropS"></span></label>
-        <input id="wFiles" type="file" multiple accept="video/*" hidden>
-        <div class="wlink"><button class="btn" id="wLink" type="button" data-i18n="w_linkBtn"></button><span class="note" data-i18n="w_linkNote"></span></div>
+        <button class="pick" id="wLink" type="button"><b data-i18n="w_linkBtn"></b><span data-i18n="w_linkNote"></span></button>
+        <div class="drop" id="wDrop"><b data-i18n="w_dropT"></b><span data-i18n="w_dropS"></span></div>
         <ul class="flist" id="wList"></ul>
       </section>
       <section class="wsec">

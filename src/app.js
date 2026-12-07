@@ -8,7 +8,7 @@ const L10N = {
   en: {
     gTech: 'Technical notes (for Claude)',
     gFolderPre: 'my-project/\n  media/      your video files\n  music/      your music\n  layers/     the 3 parts, made one by one\n  out/        the finished video',
-    appName: 'Layered Cut Board', projName: 'Project name', bind: 'Choose video files', import: 'Open project file', export: 'Save project file', guideBtn: 'How to use',
+    appName: 'Layered Cut Board', projName: 'Project name', bind: 'Choose video or photo files', import: 'Open project file', export: 'Save project file', guideBtn: 'How to use',
     pipeline: 'Steps to make the video', copy: 'Copy', previewAria: 'Preview', timeline: 'Timeline',
     cmdNote: 'These are instructions for FFmpeg, a free video tool. The easiest way: ask Claude to run them for you. To do it yourself, open the Terminal app, go to the folder with your videos, paste, and press Return.',
     fromSample: 'Start from the example', blank: 'Blank timeline', back1: '−1 frame', fwd1: '+1 frame', zoom: 'Zoom', fit: 'Fit',
@@ -60,19 +60,19 @@ const L10N = {
     gClaudeP2: 'When Claude is done, this page updates on its own, and “Change history” on the right shows what it changed.',
     w_folderPh: '/Users/…/Movies/footage', ask_piece: 'Piece {0}, {1}, at {2} in the video. I want to: ', ask_text: 'text “{0}”', ask_media: '{0} “{1}” (source {2} {3}–{4}s)', board_prefix: 'Editing board {0}: ', ask_job: 'Use jianying-cut to handle the editing board request: ', osa_files: 'Choose raw videos', osa_folder: 'Choose a footage folder', osa_tpl: 'Choose a reference video',
     newProj: 'New project', projects: 'Projects', dupProj: 'Duplicate this project', copySuffix: 'copy', pj_clips: '{0} clips', pj_now: 'open now', pj_int: 'interrupted', pj_err: 'stopped', pj_none: 'No other projects yet', pj_del: 'Delete', pj_delAria: 'Delete project {0}', del_title: 'Delete “{0}” for good?', del_folder: 'Project folder: timeline, chat, working files ({0})', del_folderVideo: 'Project folder: timeline, chat, working files and the finished video ({0})', del_clips: 'Copied clips only this project uses: {0} ({1})', del_ref: 'Reference video ({0})', del_keep: 'Clips you chose with “Use existing files” stay where they are. Copied clips another project still uses are kept.', del_warn: 'This cannot be undone.', del_yes: 'Delete project', del_done: 'Deleted, freed {0}', del_fail: 'Could not delete ({0})', more: 'More', retry: 'Try again', advanced: 'Advanced: layers and commands',
-    w_dropT: 'Drop videos here', w_dropS: 'or click to choose. This copies the videos into the workspace folder (workspace/media), which needs more disk space.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
+    w_dropT: 'Or drop videos and photos here', w_dropS: 'Dropped files are copied into the workspace folder (workspace/media), which needs more disk space. Choosing files above does not copy anything.', dropHint: 'Drop the videos to start a new project (they are copied into the workspace)',
     clean_title: 'Video saved. Delete the drafts in the workspace?', clean_clips: 'Copied clips: {0} ({1})', clean_ref: 'Reference video ({0})', clean_work: 'Working files: transcript, preview sheets, layers ({0})', clean_keep: 'The finished video is kept: {0}. Clips you chose with “Use existing files” are never touched.', clean_warn: 'After deleting, the timeline cannot preview these clips or make the video again until you import them again. A JianYing draft also needs the clips, so only delete after you are done.', clean_no: 'Keep', clean_yes: 'Delete drafts', clean_done: 'Deleted {0}', clean_fail: 'Could not delete ({0})',
-    lib_btn: 'Clips', lib_title: 'Clip library', lib_hint: 'Every clip you have added, shared by all projects. The AI reads the one-line “about” to know what a clip shows, so a good about means a better rough cut. Unticked clips are not used by the AI.', lib_find: 'Search name, about, tags', lib_hideOff: 'Hide unused', lib_link: 'Add existing files…', lib_aiAll: 'AI: fill empty abouts', lib_aiOne: 'AI writes', lib_keep: 'Use', lib_aboutPh: 'What is in this clip? e.g. close-up of pouring the milk tea, talking to camera', lib_tagsPh: 'Tags, separated by commas', lib_copy: 'copied', lib_linkMode: 'linked', lib_used: 'on timeline', lib_lost: 'missing', lib_cleaned: 'cleaned up', lib_sound: 'sound', lib_mute: 'no sound', lib_none: 'No clips yet. Drop videos on the board or use “Add existing files…”.', lib_noMatch: 'No clip matches.', lib_sum: '{0} clips · {1} with an about · {2} in use', lib_saved: 'Saved', lib_saveFail: 'Could not save ({0})', lib_noServer: 'Open the board through the local server (node server/server.js) to see the clip list.',
+    lib_btn: 'Clips', lib_title: 'Clip library', lib_hint: 'Every clip you have added, shared by all projects. The AI reads the one-line “about” to know what a clip shows, so a good about means a better rough cut. Unticked clips are not used by the AI.', lib_find: 'Search name, about, tags', lib_hideOff: 'Hide unused', lib_link: 'Add videos and photos…', lib_aiAll: 'AI: fill empty abouts', lib_aiOne: 'AI writes', lib_keep: 'Use', lib_aboutPh: 'What is in this clip? e.g. close-up of pouring the milk tea, talking to camera', lib_tagsPh: 'Tags, separated by commas', lib_copy: 'copied', lib_photo: 'photo', lib_linkMode: 'linked', lib_used: 'on timeline', lib_lost: 'missing', lib_cleaned: 'cleaned up', lib_sound: 'sound', lib_mute: 'no sound', lib_none: 'No clips yet. Drop videos on the board or use “Add existing files…”.', lib_noMatch: 'No clip matches.', lib_sum: '{0} clips · {1} with an about · {2} in use', lib_saved: 'Saved', lib_saveFail: 'Could not save ({0})', lib_noServer: 'Open the board through the local server (node server/server.js) to see the clip list.',
     e_oldServer: 'The running server is older than this page. Stop it (Ctrl+C) and start it again: node server/server.js', lib_aiStop: 'Stop', lib_aiNone: 'Every clip that can be found already has an about.', lib_aiNeedApp: 'AI needs the local server and FFmpeg to look at the clips.', lib_aiStep: 'AI is writing {0}/{1}: {2}', lib_aiFrames: 'taking frames', lib_aiSpeech: 'listening to the speech', lib_aiThink: 'writing', lib_aiDone: 'AI wrote {0} about(s).', lib_aiStopped: 'Stopped after {0} about(s).', lib_aiFail: 'Could not write about for {0}: {1}',
     miss_msg: '{0} clip(s) cannot be found', miss_btn: 'Reconnect…', miss_title: 'Reconnect clips', miss_hint: 'The original files were moved or deleted. Choose where each one is now.', miss_fail: 'Could not reconnect ({0})',
-    w_linkBtn: 'Use existing files…', w_linkNote: 'Uses the video files where they are. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
+    w_linkBtn: 'Choose videos and photos…', w_linkNote: 'Uses the files where they are, nothing is copied. If they are moved or deleted, you will need to reconnect them.', mode_copy: 'copied to workspace', mode_link: 'original file', w_errPick: 'Could not open the file dialog ({0})',
     up_ing: 'importing {0}%', up_ok: 'ready', up_fail: 'could not import', w_ai: 'Cut by {0} · change it in Settings', w_noServer: 'Open the board with node server/server.js to use AI and import videos.',
     st_import: 'Import videos', p_rough_cut: '{0} is making the rough cut', p_render: 'Rendering the video', p_jianying: 'Writing the JianYing draft', p_done_rough_cut: 'Rough cut ready', p_done_render: 'Video ready', p_done_jianying: 'JianYing draft ready', p_err: 'Stopped', p_int: 'Interrupted', p_continue: 'Continue', p_skip: 'already done, skipped ({0})', m_interrupted: 'The page was closed or the computer slept while this was running.', t_opened: 'Opened “{0}”', t_projFail: 'Could not create the project ({0})', p_planHint: 'reading the footage and choosing clips, usually 30 s to 2 min',
     busy: 'Cutting…', l_newProj: 'New project “{0}”', why_raw: 'raw clip, before the AI cut',
     c_hello: 'The rough cut is ready: {0} s, {1} pieces. Click a piece on the timeline to see why I chose it. Tell me what to change, for example “faster pace” or “a stronger opening”.',
     ai_noneT: 'AI is not connected yet', ai_noneP: 'The board uses the AI you pick in Settings ({0}). Sign in once in Terminal, then reload this page:', ai_open: 'Open Settings', ai_reload: 'Reload',
      settings: 'Settings', copyAsk: 'Copy message for Claude', log: 'Log', cancel: 'Cancel', done: 'Done',
-    w_title: 'New project', w_s1: '1 · Raw videos', w_pickFiles: 'Choose videos…', w_pickFolder: 'Choose a folder…', w_folder: 'Folder these files are in (needed when Claude Code does the work)', w_folderHint: 'In Finder select the folder and press ⌥⌘C to copy its path, then paste here.', w_folderApp: 'Or paste the footage folder path (uses every video in it)', w_errNoFolder: 'Could not open that folder. Check the path.',
+    w_title: 'New project', w_s1: '1 · Raw videos and photos', w_pickFiles: 'Choose videos…', w_pickFolder: 'Choose a folder…', w_folder: 'Folder these files are in (needed when Claude Code does the work)', w_folderHint: 'In Finder select the folder and press ⌥⌘C to copy its path, then paste here.', w_folderApp: 'Or paste the footage folder path (uses every video in it)', w_errNoFolder: 'Could not open that folder. Check the path.',
     w_s2: '2 · What kind of video', ty_koubo: 'Talking head', tyd_koubo: '~1 min. Hook first, cut filler words and pauses, proofread captions.', ty_pov: 'First-person experience', tyd_pov: '~1 min. Claude picks highlights by looking at the footage, keeps live sound.', ty_vlog: 'Vlog beat-sync', tyd_vlog: '~1 min. Cuts land on the music beats; music picked by theme.', ty_other: 'Other', tyd_other: 'Describe what you want, or give a reference video to copy its pace.',
     w_theme: 'Theme', w_themePh: 'e.g. weekend camping', w_mood: 'Mood', mood_auto: 'Pick by theme', mood_happy: 'Happy', mood_calm: 'Calm', mood_hype: 'Hype',
     w_desc: 'Describe the video you want', w_descPh: 'e.g. a 45 s product intro, fast cuts, big captions', w_tpl: 'Reference video (optional)', w_pickTpl: 'Choose reference video…', w_tplHint: 'Claude copies its pace: shot length and rhythm.',
@@ -100,7 +100,7 @@ const L10N = {
   zh: {
     gTech: '技术说明（给 Claude 看的）',
     gFolderPre: '我的项目/\n  media/      你的视频文件\n  music/      你的音乐\n  layers/     三个部分，分别生成\n  out/        做好的成片',
-    appName: '分层剪辑台', projName: '项目名称', bind: '选择视频文件', import: '打开项目文件', export: '保存项目文件', guideBtn: '使用说明',
+    appName: '分层剪辑台', projName: '项目名称', bind: '选择视频或照片文件', import: '打开项目文件', export: '保存项目文件', guideBtn: '使用说明',
     pipeline: '生成步骤', copy: '复制', previewAria: '预览画面', timeline: '时间线',
     cmdNote: '这是给 FFmpeg（一个免费的视频工具）的指令。最简单的办法：让 Claude 帮你运行。自己来的话：打开 Mac 上的“终端”App，进入放视频的文件夹，粘贴，按回车。',
     fromSample: '从示例开始', blank: '空白时间线', back1: '−1 帧', fwd1: '+1 帧', zoom: '缩放', fit: '适应',
@@ -152,19 +152,19 @@ const L10N = {
     gClaudeP2: 'Claude 改完，这个页面会自己更新，右边的“修改记录”会写上它改了什么。',
     w_folderPh: '/Users/…/Movies/素材', ask_piece: '片段 {0}，{1}，在成片 {2}。我想：', ask_text: '文字「{0}」', ask_media: '{0}「{1}」（素材 {2} {3}–{4}s）', board_prefix: '剪辑台 {0} ：', ask_job: '用 jianying-cut 处理剪辑台的请求：', osa_files: '选择原始视频', osa_folder: '选择素材文件夹', osa_tpl: '选择参考视频',
     newProj: '新建项目', projects: '项目', dupProj: '复制当前项目', copySuffix: '副本', pj_clips: '{0} 段', pj_now: '当前', pj_int: '已中断', pj_err: '停下了', pj_none: '还没有其他项目', pj_del: '删除', pj_delAria: '删除项目 {0}', del_title: '彻底删除「{0}」？', del_folder: '项目文件夹：时间线、对话、工作文件（{0}）', del_folderVideo: '项目文件夹：时间线、对话、工作文件和做好的成片（{0}）', del_clips: '只有这个项目用到的已复制素材：{0} 个（{1}）', del_ref: '参考视频（{0}）', del_keep: '用“使用已有文件”选的素材留在原处，不会删。其他项目还在用的已复制素材也会保留。', del_warn: '删除后不能恢复。', del_yes: '删除项目', del_done: '已删除，释放了 {0}', del_fail: '删除失败（{0}）', more: '更多', retry: '重试', advanced: '高级：分层生成与指令',
-    w_dropT: '把视频拖到这里', w_dropS: '或点击选择。这样会创建素材副本并保存到工作区（workspace/media），需要更多磁盘空间。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
+    w_dropT: '或者把视频和照片拖到这里', w_dropS: '拖进来的文件会复制到工作区（workspace/media），占用更多磁盘空间。上面的“选择文件”不会复制。', dropHint: '松开就用这些视频新建项目（会复制到工作区）',
     clean_title: '成片已保存。要删除工作区里的草稿吗？', clean_clips: '复制的素材：{0} 个（{1}）', clean_ref: '参考视频（{0}）', clean_work: '中间文件：转写、预览小样、分层文件（{0}）', clean_keep: '成片会保留：{0}。用「选择已有文件」直接使用的原文件不会被动。', clean_warn: '删除后，时间线无法预览这些素材，也不能再次出片，需要重新导入。剪映草稿同样需要这些素材，所以请确认用完再删。', clean_no: '保留', clean_yes: '删除草稿', clean_done: '已删除 {0}', clean_fail: '删除失败（{0}）',
-    lib_btn: '素材库', lib_title: '素材库', lib_hint: '你加过的所有素材，所有项目共用。AI 靠每条的一句话说明（about）知道素材拍了什么，说明写得好，粗剪就更准。取消“使用”的素材 AI 不会用。', lib_find: '搜索文件名、说明、标签', lib_hideOff: '隐藏不用的', lib_link: '添加已有文件…', lib_aiAll: 'AI 填写空白说明', lib_aiOne: 'AI 写', lib_keep: '使用', lib_aboutPh: '这段素材拍了什么？例如：倒奶茶的特写、对着镜头讲话', lib_tagsPh: '标签，用逗号分开', lib_copy: '已复制', lib_linkMode: '链接', lib_used: '时间线在用', lib_lost: '找不到', lib_cleaned: '已清理', lib_sound: '有声', lib_mute: '无声', lib_none: '还没有素材。把视频拖到剪辑台上，或点“添加已有文件…”。', lib_noMatch: '没有符合的素材。', lib_sum: '{0} 个素材 · {1} 个写了说明 · {2} 个在用', lib_saved: '已保存', lib_saveFail: '保存失败（{0}）', lib_noServer: '通过本地服务器打开剪辑台（node server/server.js）才能看到素材库。',
+    lib_btn: '素材库', lib_title: '素材库', lib_hint: '你加过的所有素材，所有项目共用。AI 靠每条的一句话说明（about）知道素材拍了什么，说明写得好，粗剪就更准。取消“使用”的素材 AI 不会用。', lib_find: '搜索文件名、说明、标签', lib_hideOff: '隐藏不用的', lib_link: '添加视频和照片…', lib_aiAll: 'AI 填写空白说明', lib_aiOne: 'AI 写', lib_keep: '使用', lib_aboutPh: '这段素材拍了什么？例如：倒奶茶的特写、对着镜头讲话', lib_tagsPh: '标签，用逗号分开', lib_copy: '已复制', lib_photo: '照片', lib_linkMode: '链接', lib_used: '时间线在用', lib_lost: '找不到', lib_cleaned: '已清理', lib_sound: '有声', lib_mute: '无声', lib_none: '还没有素材。把视频拖到剪辑台上，或点“添加已有文件…”。', lib_noMatch: '没有符合的素材。', lib_sum: '{0} 个素材 · {1} 个写了说明 · {2} 个在用', lib_saved: '已保存', lib_saveFail: '保存失败（{0}）', lib_noServer: '通过本地服务器打开剪辑台（node server/server.js）才能看到素材库。',
     e_oldServer: '正在运行的服务器比页面旧。先停掉它（Ctrl+C），再重新运行：node server/server.js', lib_aiStop: '停止', lib_aiNone: '能找到的素材都已经写了说明。', lib_aiNeedApp: 'AI 要通过本地服务器和 FFmpeg 才能看素材。', lib_aiStep: 'AI 正在写 {0}/{1}：{2}', lib_aiFrames: '截取画面', lib_aiSpeech: '听里面说的话', lib_aiThink: '写说明', lib_aiDone: 'AI 写好了 {0} 条说明。', lib_aiStopped: '已停止，写好了 {0} 条。', lib_aiFail: '{0} 的说明没写成：{1}',
     miss_msg: '有 {0} 个素材找不到了', miss_btn: '重新连接…', miss_title: '重新连接素材', miss_hint: '这些素材的原文件被移动或删除了。请选择它们现在的位置。', miss_fail: '重新连接失败（{0}）',
-    w_linkBtn: '选择已有文件…', w_linkNote: '直接使用素材文件，当素材被移动或删除后需重新连接', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
+    w_linkBtn: '选择视频和照片…', w_linkNote: '直接使用原文件，不复制。当文件被移动或删除后需重新连接。', mode_copy: '已复制到工作区', mode_link: '使用原文件', w_errPick: '打不开文件选择框（{0}）',
     up_ing: '导入中 {0}%', up_ok: '已就绪', up_fail: '导入失败', w_ai: '由 {0} 来剪 · 可以在设置里换', w_noServer: '要用 AI 和导入视频，请用 node server/server.js 打开剪辑台。',
     st_import: '导入视频', p_rough_cut: '{0} 正在粗剪', p_render: '正在出片', p_jianying: '正在写剪映草稿', p_done_rough_cut: '粗剪完成', p_done_render: '成片已生成', p_done_jianying: '剪映草稿已生成', p_err: '停下了', p_int: '被中断了', p_continue: '从中断处继续', p_skip: '已有结果，跳过（{0}）', m_interrupted: '运行途中页面被关闭，或电脑进入了睡眠。', t_opened: '已打开「{0}」', t_projFail: '无法新建项目（{0}）', p_planHint: '正在看素材、挑片段，通常 30 秒到 2 分钟',
     busy: '剪辑中…', l_newProj: '新建项目「{0}」', why_raw: '原始素材，AI 剪之前的样子',
     c_hello: '粗剪好了：{0} 秒，{1} 段。点时间线上的任意一段，能看到我为什么这样选。想怎么改直接告诉我，比如“节奏快一点”“换个更抓人的开头”。',
     ai_noneT: 'AI 还没连上', ai_noneP: '剪辑台用的是设置里选的 AI（{0}）。先在“终端”里登录一次，再刷新页面：', ai_open: '打开设置', ai_reload: '刷新',
      settings: '设置', copyAsk: '复制给 Claude 的话', log: '日志', cancel: '取消', done: '完成',
-    w_title: '新建剪辑项目', w_s1: '① 原始视频', w_pickFiles: '选择视频…', w_pickFolder: '选择文件夹…', w_folder: '这些视频所在的文件夹（交给 Claude Code 处理时需要）', w_folderHint: '在访达里选中文件夹，按 ⌥⌘C 复制路径，粘贴到这里。', w_folderApp: '或者直接粘贴素材文件夹路径（会用里面所有视频）', w_errNoFolder: '打不开这个文件夹，检查一下路径',
+    w_title: '新建剪辑项目', w_s1: '① 原始视频和照片', w_pickFiles: '选择视频…', w_pickFolder: '选择文件夹…', w_folder: '这些视频所在的文件夹（交给 Claude Code 处理时需要）', w_folderHint: '在访达里选中文件夹，按 ⌥⌘C 复制路径，粘贴到这里。', w_folderApp: '或者直接粘贴素材文件夹路径（会用里面所有视频）', w_errNoFolder: '打不开这个文件夹，检查一下路径',
     w_s2: '② 想要的视频类型', ty_koubo: '口播干货', tyd_koubo: '约 1 分钟。开头放钩子，去口头禅和停顿，校对字幕。', ty_pov: '第一人称体验', tyd_pov: '约 1 分钟。Claude 看画面挑高光，保留现场原声。', ty_vlog: 'Vlog 卡点', tyd_vlog: '约 1 分钟。按音乐节拍切换画面，按主题选 BGM。', ty_other: '其他', tyd_other: '直接描述你想要的效果，或者给一个参考视频，照着它的节奏剪。',
     w_theme: '主题', w_themePh: '比如：周末露营', w_mood: '音乐情绪', mood_auto: '按主题自动选', mood_happy: '欢快', mood_calm: '治愈', mood_hype: '热血',
     w_desc: '描述你想要的视频', w_descPh: '比如：45 秒产品介绍，快切，大字幕', w_tpl: '参考视频模板（可选）', w_pickTpl: '选择参考视频…', w_tplHint: 'Claude 会模仿它的节奏：镜头长短和切换频率。',
@@ -339,7 +339,7 @@ function cmdFor(k) {
   const d = st.doc, T = f3(total(d)), W = d.width, H = d.height, fps = d.fps;
   if (k === 'video') {
     if (!d.video.length) return tr('c_noVideo');
-    const ins = d.video.map((v) => '  -i ' + sh(v.file)).join(' \\\n');
+    const ins = d.video.map((v) => '  ' + (isImg(v.file) ? '-loop 1 -framerate ' + fps + ' -t ' + f3(v.out) + ' ' : '') + '-i ' + sh(v.file)).join(' \\\n');
     const g = []; let last = '0:v';
     d.video.forEach((v, i) => {
       const n = i + 1;
@@ -536,14 +536,16 @@ async function resolveNames() {
 // ---------- preview ----------
 const cv = $('#cv'), ctx = cv.getContext('2d');
 function topActive(list, t) { let r = null; for (const it of list) if (t >= it.start && t < end(it)) r = it; return r; }
+const pz = (el) => { if (el.pause && !el.paused) el.pause(); }; // photos are <img>: nothing to pause
 function getEl(it, k) {
   const key = base(it.file), url = st.urls[key];
   let e = st.els[it.id];
-  if (!url) { if (e && !e.el.paused) e.el.pause(); return null; }
+  if (!url) { if (e) pz(e.el); return null; }
   if (!e || e.key !== key || e.url !== url) {
-    if (e) e.el.pause();
-    const el = document.createElement(k === 'video' ? 'video' : 'audio');
-    el.preload = 'auto'; el.playsInline = true; el.muted = k === 'video'; el.src = url;
+    if (e) pz(e.el);
+    const el = document.createElement(k === 'video' && isImg(it.file) ? 'img' : k === 'video' ? 'video' : 'audio');
+    if (el.tagName !== 'IMG') { el.preload = 'auto'; el.playsInline = true; el.muted = k === 'video'; }
+    el.src = url;
     e = st.els[it.id] = { el, key, url };
   }
   return e.el;
@@ -551,7 +553,7 @@ function getEl(it, k) {
 function syncList(list, k) {
   const t = st.t;
   for (const it of list) {
-    const el = getEl(it, k); if (!el) continue;
+    const el = getEl(it, k); if (!el || el.tagName === 'IMG') continue;
     if (k === 'audio') el.volume = clamp(it.gain, 0, 1);
     const active = t >= it.start && t < end(it);
     if (!active) { if (!el.paused) el.pause(); if (k === 'video' && it.start > t && it.start - t < 2 && !el.seeking && Math.abs(el.currentTime - it.in) > 0.05) { try { el.currentTime = it.in; } catch (e) {} } continue; }
@@ -564,7 +566,7 @@ function syncList(list, k) {
       if (k === 'video' && !el.seeking && Math.abs(el.currentTime - want) > 0.5 / st.doc.fps) { try { el.currentTime = want; } catch (e) {} }
     }
   }
-  for (const id in st.els) if (!find(id)) { st.els[id].el.pause(); delete st.els[id]; }
+  for (const id in st.els) if (!find(id)) { pz(st.els[id].el); delete st.els[id]; }
 }
 function hueOf(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; }
 function draw() {
@@ -574,9 +576,10 @@ function draw() {
   ctx.fillStyle = '#05070b'; ctx.fillRect(0, 0, W, H);
   if (v) {
     const e = st.els[v.id], el = e && e.el;
-    const ready = el && el.readyState >= 2 && el.videoWidth;
+    const isI = el && el.tagName === 'IMG', ew = el && (isI ? el.naturalWidth : el.videoWidth), eh = el && (isI ? el.naturalHeight : el.videoHeight);
+    const ready = el && (isI ? el.complete : el.readyState >= 2) && ew;
     if (st.urls[base(v.file)] && ready) {
-      const r = Math.min(W / el.videoWidth, H / el.videoHeight), w = el.videoWidth * r, h = el.videoHeight * r;
+      const r = Math.min(W / ew, H / eh), w = ew * r, h = eh * r;
       ctx.drawImage(el, (W - w) / 2, (H - h) / 2, w, h);
       const hc = st.hold; if (hc.width !== W || hc.height !== H) { hc.width = W; hc.height = H; }
       hc.getContext('2d').drawImage(cv, 0, 0); st.holdOk = true;
@@ -693,7 +696,7 @@ function addItem(k) {
   let it;
   if (k === 'text') it = { id: uid('t'), text: tr('newText'), start: t, dur: 3, pos: 'bottom', size: 64 };
   else {
-    const want = k === 'video' ? /\.(mp4|mov|webm|m4v)$/i : /\.(mp3|wav|m4a|aac|ogg|mp4|mov)$/i;
+    const want = k === 'video' ? /\.(mp4|mov|webm|m4v|jpe?g|png|webp|gif)$/i : /\.(mp3|wav|m4a|aac|ogg|mp4|mov)$/i;
     const file = Object.keys(st.urls).find((n) => want.test(n)) || (k === 'video' ? 'media/new-clip.mp4' : 'music/new-sound.mp3');
     const len = Math.min(st.durs[file] || 5, 5);
     it = { id: uid(k[0]), label: tr(k === 'video' ? 'newClip' : 'newSound'), file, in: 0, out: r3(len), start: t };
@@ -732,11 +735,11 @@ function setDoc(d, summary, actor) {
 }
 
 // ---------- media binding ----------
-function probeDur(key) { const el = document.createElement('video'); el.preload = 'metadata'; el.onloadedmetadata = () => { if (Number.isFinite(el.duration)) st.durs[key] = el.duration; }; el.src = st.urls[key]; }
+function probeDur(key) { if (isImg(key)) { st.durs[key] = IMAGE_SEC; return; } const el = document.createElement('video'); el.preload = 'metadata'; el.onloadedmetadata = () => { if (Number.isFinite(el.duration)) st.durs[key] = el.duration; }; el.src = st.urls[key]; }
 function bindFiles(files) {
   let n = 0;
   for (const f of files) {
-    if (!/^(video|audio)\//.test(f.type) && !/\.(mp4|mov|webm|m4v|mp3|wav|m4a|aac|ogg)$/i.test(f.name)) continue;
+    if (!/^(video|audio|image)\//.test(f.type) && !/\.(mp4|mov|webm|m4v|mp3|wav|m4a|aac|ogg)$/i.test(f.name) && !IMAGE_RE.test(f.name)) continue;
     if (st.urls[f.name]) URL.revokeObjectURL(st.urls[f.name]);
     st.urls[f.name] = URL.createObjectURL(f); probeDur(f.name); n++;
   }
@@ -909,7 +912,7 @@ window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('#dropHint
 window.addEventListener('drop', (e) => {
   e.preventDefault(); const files = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (!files.length) return;
   $('#dropHint').hidden = true;
-  if (files.some((f) => VIDEO_RE.test(f.name) || /^video\//.test(f.type)) && !files.some((f) => /\.json$/i.test(f.name))) { if ($('#wiz').hidden) openWiz(files); else addFiles(files); return; }
+  if (files.some(isPicFile) && !files.some((f) => /\.json$/i.test(f.name))) { if ($('#wiz').hidden) openWiz(files); else addFiles(files); return; }
   const json = files.find((f) => /\.json$/i.test(f.name));
   if (json) { json.text().then((t) => { openModal('import', 'm_import', t); importText(t); }); return; }
   bindFiles(files);
@@ -933,6 +936,10 @@ const aiName = () => (AI_NAME[SET.ai] || 'AI') + (aiModel() ? ' · ' + aiModel()
 const canLocal = () => !!(st.desk && st.desk.fs && st.desk.childProcess);
 const appMode = () => canLocal();
 const VIDEO_RE = /\.(mp4|mov|m4v|mkv|avi|mts|webm|insv)$/i;
+const IMAGE_RE = /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i; // a photo is a clip with no length of its own
+const IMAGE_SEC = 4;
+const isImg = (f) => IMAGE_RE.test(str(f));
+const isPicFile = (f) => VIDEO_RE.test(f.name) || IMAGE_RE.test(f.name) || /^(video|image)\//.test(f.type);
 const slug = (t) => str(t).replace(/[\/\\:*?"<>|\n]/g, '_').trim().slice(0, 60) || 'project';
 async function home() { if (!st.home) st.home = await st.desk.os.homedir(); return st.home; }
 async function xp(p) { p = str(p).trim(); return p.startsWith('~/') ? (await home()) + p.slice(1) : p; }
@@ -1246,7 +1253,7 @@ function importFile(f, kind) {
   return m;
 }
 function addFiles(files) {
-  const vids = [...files].filter((f) => VIDEO_RE.test(f.name) || /^video\//.test(f.type));
+  const vids = [...files].filter(isPicFile);
   const have = new Set(wz.media.map((m) => m.name));
   for (const f of vids) if (!have.has(f.name)) wz.media.push(importFile(f));
   $('#wErr').textContent = ''; renderWiz();
@@ -1363,13 +1370,14 @@ function libRow(c, used) {
   keep.append(cb, tr('lib_keep'));
   const nm = document.createElement('code'); nm.textContent = base(c.abs); nm.title = c.abs;
   const meta = document.createElement('span'); meta.className = 'fmeta';
-  meta.textContent = [c.durationSec != null ? fmtDur(c.durationSec) : '', c.width && c.height ? c.width + '×' + c.height : '', c.hasAudio === false ? tr('lib_mute') : c.hasAudio ? tr('lib_sound') : ''].filter(Boolean).join(' · ');
+  meta.textContent = [c.kind !== 'image' && c.durationSec != null ? fmtDur(c.durationSec) : '', c.width && c.height ? c.width + '×' + c.height : '', c.kind === 'image' ? '' : c.hasAudio === false ? tr('lib_mute') : c.hasAudio ? tr('lib_sound') : ''].filter(Boolean).join(' · ');
   const sp = document.createElement('span'); sp.className = 'spacer';
   const badge = (cls, key) => { const b = document.createElement('span'); b.className = 'badge ' + cls; b.textContent = tr(key); return b; };
   top.append(keep, nm, meta, sp);
   if (used.has(c.abs)) top.append(badge('used', 'lib_used'));
   if (c.cleaned) top.append(badge('', 'lib_cleaned'));
   else if (c.missing) top.append(badge('lost', 'lib_lost'));
+  if (c.kind === 'image') top.append(badge('', 'lib_photo'));
   top.append(badge(c.mode === 'link' ? 'linked' : '', c.mode === 'link' ? 'lib_linkMode' : 'lib_copy'));
   const ai = document.createElement('button'); ai.className = 'mini'; ai.type = 'button'; ai.textContent = tr('lib_aiOne'); ai.dataset.ai = c.id;
   ai.disabled = !!(c.missing || c.cleaned || st.libRun);
@@ -1412,6 +1420,11 @@ async function clipEvidence(c, say) {
   await fs.mkdir(dir, { recursive: true });
   say('lib_aiFrames');
   const images = [];
+  if (c.kind === 'image') { // a photo is sent as it is (shrunk by FFmpeg: also turns HEIC into JPEG), no frames or speech
+    const f = dir + '/photo.jpg';
+    if (!(await fs.exists(f))) await must('ffmpeg -v error -y -i ' + sh(c.abs) + ' -frames:v 1 -vf scale=\'min(1280,iw)\':-2 -q:v 3 ' + sh(f), { what: 'ffmpeg', quiet: true });
+    return { images: [new Blob([await fs.readFile(f)], { type: 'image/jpeg' })], speech: '' };
+  }
   for (let i = 0; i < AI_FRAMES; i++) {
     const f = dir + '/frame' + i + '.jpg';
     if (!(await fs.exists(f))) await must('ffmpeg -v error -y -ss ' + r3(dur * (i + 0.5) / AI_FRAMES) + ' -i ' + sh(c.abs) + ' -frames:v 1 -vf scale=640:-2 -q:v 4 ' + sh(f), { what: 'ffmpeg', quiet: true });
@@ -1435,14 +1448,15 @@ async function describeClip(c, say) {
   const { images, speech } = await clipEvidence(c, say);
   say('lib_aiThink');
   const zh = LANG === 'zh';
+  const photo = c.kind === 'image';
   const prompt = [
-    'You label raw video clips for a rough-cut editor. Below are ' + images.length + ' frames taken evenly through one clip, in order' + (speech ? ', and what is said in its first ' + AI_SPEECH_SEC + ' seconds' : '') + '.',
-    'File: ' + base(c.abs) + ' | length ' + r3(c.durationSec || 0) + ' s | ' + (c.width && c.height ? c.width + 'x' + c.height : '') + ' | ' + (c.hasAudio === false ? 'no sound' : 'has sound'),
-    speech ? 'Speech: ' + speech : 'No speech was found.',
+    photo ? 'You label photos for a rough-cut editor. Below is one photo that will be shown as a still in the video.' : 'You label raw video clips for a rough-cut editor. Below are ' + images.length + ' frames taken evenly through one clip, in order' + (speech ? ', and what is said in its first ' + AI_SPEECH_SEC + ' seconds' : '') + '.',
+    'File: ' + base(c.abs) + (photo ? ' | photo | ' : ' | length ' + r3(c.durationSec || 0) + ' s | ') + (c.width && c.height ? c.width + 'x' + c.height : '') + (photo ? '' : ' | ' + (c.hasAudio === false ? 'no sound' : 'has sound')),
+    photo ? '' : speech ? 'Speech: ' + speech : 'No speech was found.',
     'Write "about": ONE short line (' + (zh ? 'in Chinese, at most 40 characters' : 'in English, at most 20 words') + ') saying what the clip shows and what it is good for in an edit: subject, action, shot type (close-up, wide, talking to camera, B-roll), and the gist of any speech. No filler like "this video shows".',
     'Write "tags": 2 to 5 short ' + (zh ? 'Chinese' : 'English') + ' tags (subject, place, shot type).',
     'Return JSON: {"about": "...", "tags": ["..."]}',
-  ].join('\n');
+  ].filter(Boolean).join('\n');
   const r = await st.sample.json(prompt, { images });
   const about = str(r && r.about).replace(/\s+/g, ' ').trim();
   if (!about) throw new Error('empty answer');
@@ -1515,8 +1529,9 @@ $('#wTplFile').addEventListener('change', (e) => {
   const m = importFile(f, 'template'); wz.template = m; renderWiz();
 });
 $('#wCancel').addEventListener('click', () => { $('#wiz').hidden = true; });
-function probeFile(url) {
+function probeFile(url, name) {
   return new Promise((res) => {
+    if (isImg(name)) { const im = new Image(); im.onload = () => res({ duration: IMAGE_SEC, width: im.naturalWidth, height: im.naturalHeight }); im.onerror = () => res({ duration: IMAGE_SEC, width: 1920, height: 1080 }); im.src = url; return; }
     const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
     const done = (o) => { v.removeAttribute('src'); v.load(); res(o); };
     v.onloadedmetadata = () => done({ duration: v.duration, width: v.videoWidth, height: v.videoHeight });
@@ -1542,7 +1557,7 @@ $('#wGo').addEventListener('click', async () => {
   if (st.setup.template) wz.template.promise.then((p) => { if (st.setup && st.setup.template) st.setup.template.path = p; }).catch(() => {});
   $('#wiz').hidden = true;
   // Show the new project right away: the raw clips in order, at the chosen frame. The AI cut replaces it when ready.
-  const metas = await Promise.all(media.map((m) => probeFile(m.url)));
+  const metas = await Promise.all(media.map((m) => probeFile(m.url, m.name)));
   const m0 = metas[0] || {}, k = Math.min(1, 1920 / Math.max(m0.width || 1920, m0.height || 1080));
   const size = { '9:16': [1080, 1920], '16:9': [1920, 1080] }[wz.aspect] || [Math.round((m0.width || 1920) * k / 2) * 2, Math.round((m0.height || 1080) * k / 2) * 2];
   let t = 0;
@@ -1742,15 +1757,15 @@ function claudeEdited(summary, layer) {
 function chatTools() {
   const NUM = { type: 'number' }, STR = { type: 'string' };
   const T = [
-    { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, length in seconds, size, whether it has sound, the one-line about, tags, keep (false = the user does not want it used), missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
-      execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', tags: c.tags || [], keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
+    { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, kind (video or image: an image is a photo, shown as a still for as many seconds as you give it, default 4, with in = 0), length in seconds, size, whether it has sound, the one-line about, tags, keep (false = the user does not want it used), missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
+      execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), kind: c.kind === 'image' ? 'image' : 'video', sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', tags: c.tags || [], keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
     { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). Later pieces are not moved. Returns the new piece.',
       inputSchema: { type: 'object', properties: { clip: STR, in: NUM, out: NUM, start: NUM, why: STR, summary: STR }, required: ['clip', 'in', 'out', 'summary'] },
       execute: async (i) => {
         const c = (await loadClips()).find((x) => x.id === str(i.clip));
         if (!c) throw new Error('no clip with id ' + str(i.clip) + '; call get_clips');
         if (c.missing) throw new Error('that clip\'s file is missing');
-        const max = c.durationSec || 1e9, a = clamp(num(i.in, 0), 0, max), b = clamp(num(i.out, a + 2), a + 0.05, max);
+        const photo = c.kind === 'image', max = photo ? 1e9 : c.durationSec || 1e9, a = photo ? 0 : clamp(num(i.in, 0), 0, max), b = clamp(num(i.out, a + (photo ? IMAGE_SEC : 2)), a + 0.05, max);
         const it = { id: uid('v'), label: c.about || base(c.abs), file: c.abs, in: r3(a), out: r3(b), start: r3(i.start != null ? Math.max(0, num(i.start, 0)) : total(st.doc)) };
         if (i.why) it.why = str(i.why);
         st.doc.video.push(it); st.doc.video.sort((x, y) => x.start - y.start);
@@ -1795,7 +1810,7 @@ function chatTools() {
   if (canLocal() && st.setup && st.setup.work) T.push({ name: 'read_transcript', description: 'Read the speech transcript of the raw footage (line number, source time, words) to find where something was said.', execute: async () => (await st.desk.fs.readFile(st.setup.work + '/transcript.md', 'utf8')).slice(0, 30000) });
   return T;
 }
-const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
+const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. A clip may be a photo (kind image): it has no sound and no source range, use in 0 and out = how many seconds to show it. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
 async function sendChat(textIn) {
   const box = $('#chatIn'), text = str(textIn != null ? textIn : box.value).trim();
   if (!text) { $('#chatErr').textContent = tr('c_empty'); return; }
