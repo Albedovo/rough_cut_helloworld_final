@@ -13,7 +13,7 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - `workspace/`      the user's own data, never in Git: `videos.json` (clip metadata: path, length, size, `about`, `tags`, `keep`), `prefs.json`, `projects/<name>/project.json`, `.cache/clips/` (frames and speech the AI used to write an about; safe to delete)
 - `examples/`       templates that ship with the code: `videos.example.json`, `sample-timeline.json`
 - `server/clips.js` reads, probes (ffprobe) and writes `workspace/videos.json`; `server/make-metadata.js` is its command line (keeps hand-written `about`)
-- `workspace/media/` clips copied in by drag and drop; clips chosen with "use existing files" stay where they are (`mode: "link"`, absolute path)
+- `workspace/media/` clips copied in by drag and drop; the main "Choose videos and photos…" button links files where they are (`mode: "link"`, absolute path, nothing copied); photos are clips with `kind: "image"` and a default `durationSec` of 4 (shown as a still, no sound)
 - `music/` raw music (not in Git)
 - `docs/`           system diagram, notes
 
