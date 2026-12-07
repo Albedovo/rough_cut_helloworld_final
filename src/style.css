@@ -217,7 +217,12 @@ body:not(.drawer-open) .app { padding-left:max(44px, env(safe-area-inset-left, 0
 .checks li .ok { color:var(--main) } .checks li .no { color:#C2412D }
 
 /* ---- new project: drop zone + import list ---- */
-.drop { display:grid; gap:6px; place-items:center; text-align:center; border:2px dashed var(--line); border-radius:14px; padding:34px 16px; cursor:pointer; background:var(--panel2); transition:border-color .15s, background .15s }
+.pick { display:grid; gap:6px; place-items:center; width:100%; text-align:center; border:2px solid var(--main); border-radius:14px; padding:38px 16px; margin-bottom:10px; cursor:pointer; background:var(--main-soft); color:inherit; font:inherit; transition:transform .1s, box-shadow .15s }
+.pick b { font-family:var(--display); font-weight:600; font-size:22px; color:var(--main) }
+.pick span { font-size:13px; color:var(--muted); max-width:46ch }
+.pick:hover { box-shadow:0 0 0 4px var(--main-soft) }
+.pick:active { transform:scale(.99) }
+.drop { display:grid; gap:6px; place-items:center; text-align:center; border:2px dashed var(--line); border-radius:14px; padding:18px 16px; background:var(--panel2); transition:border-color .15s, background .15s }
 .drop b { font-family:var(--display); font-weight:500; font-size:18px }
 .drop span { font-size:13px; color:var(--muted); max-width:46ch }
 .drop:hover, .drop.over { border-color:var(--main); background:var(--main-soft) }
