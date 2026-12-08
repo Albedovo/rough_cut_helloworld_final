@@ -56,7 +56,7 @@ def main():
     ap.add_argument("inputs", nargs="+")
     ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--model", default="mlx-community/whisper-large-v3-turbo")
-    ap.add_argument("--lang", default="zh")
+    ap.add_argument("--lang", default="zh", help="zh / en / auto（自动识别）")
     ap.add_argument("--max-chars", type=int, default=16)
     ap.add_argument("--each", action="store_true", help="批量：每个素材单独输出到 <工作目录>/<文件名>/")
     ap.add_argument("--gap-split", type=float, default=0.45, help="停顿超过多少秒强制断句")
@@ -81,7 +81,7 @@ def run(a, inputs):
     for src in inputs:
         src = os.path.abspath(src)
         print(f"转写中: {src}", file=sys.stderr)
-        r = mlx_whisper.transcribe(src, path_or_hf_repo=a.model, language=a.lang,
+        r = mlx_whisper.transcribe(src, path_or_hf_repo=a.model, language=None if a.lang == "auto" else a.lang,
                                    word_timestamps=True, initial_prompt=prompt,
                                    condition_on_previous_text=False)
         words = [w for seg in r["segments"] for w in seg.get("words", [])]
