@@ -166,25 +166,23 @@
       </section>
       <section class="wsec">
         <h4 data-i18n="w_s2"></h4>
-        <div class="types" id="wTypes">
-          <button class="type" type="button" data-style="koubo"><b data-i18n="ty_koubo"></b><span data-i18n="tyd_koubo"></span></button>
-          <button class="type" type="button" data-style="pov"><b data-i18n="ty_pov"></b><span data-i18n="tyd_pov"></span></button>
-          <button class="type" type="button" data-style="vlog"><b data-i18n="ty_vlog"></b><span data-i18n="tyd_vlog"></span></button>
-          <button class="type" type="button" data-style="other"><b data-i18n="ty_other"></b><span data-i18n="tyd_other"></span></button>
-        </div>
-        <div class="fields" id="wVlog" hidden>
-          <div class="f"><label for="wTheme" data-i18n="w_theme"></label><input id="wTheme" type="text" data-i18n-ph="w_themePh"></div>
-          <div class="f"><label for="wMood" data-i18n="w_mood"></label><select id="wMood"><option value="auto" data-i18n="mood_auto"></option><option value="欢快" data-i18n="mood_happy"></option><option value="治愈" data-i18n="mood_calm"></option><option value="热血" data-i18n="mood_hype"></option></select></div>
-        </div>
-        <div class="fields" id="wOther" hidden>
-          <div class="f wide"><label for="wDesc" data-i18n="w_desc"></label><textarea id="wDesc" rows="3" data-i18n-ph="w_descPh"></textarea></div>
-          <div class="f wide"><label data-i18n="w_tpl"></label><div class="row"><button class="btn" id="wPickTpl" type="button" data-i18n="w_pickTpl"></button><input id="wTplFile" type="file" accept="video/*" hidden><code id="wTplName" class="note"></code></div><p class="note" data-i18n="w_tplHint"></p></div>
-        </div>
+        <div class="types" id="wTypes"></div>
+        <div class="opts" id="wSub"></div>
       </section>
       <section class="wsec">
         <h4 data-i18n="w_s3"></h4>
+        <div class="opts" id="wPlat"></div>
         <div class="seg-row"><span data-i18n="w_aspect"></span><div class="seg" id="wAspect"><button type="button" data-v="9:16" data-i18n="asp_v"></button><button type="button" data-v="16:9" data-i18n="asp_h"></button><button type="button" data-v="auto" data-i18n="asp_auto"></button></div>
         <span data-i18n="w_target"></span><div class="seg" id="wTarget"><button type="button" data-v="30">30s</button><button type="button" data-v="60">60s</button><button type="button" data-v="90">90s</button></div></div>
+      </section>
+      <section class="wsec">
+        <h4 data-i18n="w_s4"></h4>
+        <div class="opts" id="wFeel"></div>
+        <details class="wmore"><summary data-i18n="w_more"></summary>
+          <div class="opts" id="wMore"></div>
+          <div class="f wide"><label data-i18n="w_tpl"></label><div class="row"><button class="btn" id="wPickTpl" type="button" data-i18n="w_pickTpl"></button><input id="wTplFile" type="file" accept="video/*" hidden><code id="wTplName" class="note"></code></div><p class="note" data-i18n="w_tplHint"></p></div>
+        </details>
+        <div class="f wide"><label for="wDesc" data-i18n="w_desc"></label><textarea id="wDesc" rows="2" data-i18n-ph="w_descPh"></textarea></div>
       </section>
       <details class="wsec wprev"><summary data-i18n="w_prev"></summary><pre id="wPrev"></pre></details>
     </div>
