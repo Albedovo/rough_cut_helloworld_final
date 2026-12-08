@@ -621,7 +621,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function play() { if (!st.doc) return; if (st.t >= total(st.doc) - 0.01) st.t = 0; st.playing = true; st.t0 = st.t; st.wall = performance.now(); $('#playIcon').setAttribute('d', 'M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z'); $('#btnPlay').setAttribute('aria-label', tr('pause')); }
-function pause() { st.playing = false; for (const id in st.els) st.els[id].el.pause(); $('#playIcon').setAttribute('d', 'M4 2.5v11l9-5.5z'); $('#btnPlay').setAttribute('aria-label', tr('play')); }
+function pause() { st.playing = false; for (const id in st.els) pz(st.els[id].el); $('#playIcon').setAttribute('d', 'M4 2.5v11l9-5.5z'); $('#btnPlay').setAttribute('aria-label', tr('play')); }
 function seek(t) { st.t = clamp(t, 0, total(st.doc)); if (st.playing) { st.t0 = st.t; st.wall = performance.now(); } }
 function fit() { const box = $('#tl'); const w = Math.max(200, (box.clientWidth || 900) - HEAD - 24); st.pps = clamp(w / (total(st.doc) + 2), 4, 160); $('#zoom').value = Math.round(st.pps); }
 
