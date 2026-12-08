@@ -40,6 +40,12 @@
     energy: { zh: '音乐能量', en: 'Music energy', def: 'auto', key: '音乐能量', choices: [
       C('auto', '自动', 'Auto'), C('low', '低', 'Low', '低'), C('mid', '中', 'Medium', '中'), C('high', '高', 'High', '高'),
     ] },
+    // subtitles: the code writes and translates them, so these add nothing to the prompt
+    subs: { zh: '字幕', en: 'Subtitles', key: '字幕', choices: [C('on', '开', 'On'), C('off', '关', 'Off')] },
+    sublang: { zh: '字幕语言', en: 'Subtitle language', def: 'orig', key: '字幕语言', choices: [
+      C('orig', '原文', 'As spoken'), C('zh', '仅中文', 'Chinese'), C('en', '仅英文', 'English'), C('bi', '中英双语', 'Chinese + English'),
+    ] },
+    speechlang: { zh: '说话语言', en: 'Spoken language', def: 'zh', key: '说话语言', choices: [C('zh', '中文', 'Chinese'), C('en', 'English', 'English'), C('auto', '自动识别', 'Auto')] },
   };
 
   // ---------- the five structures ----------
@@ -108,10 +114,16 @@
   function pick(s, key) {
     const o = OPTS[key], v = (s.o || {})[key];
     if (o.multi) return Array.isArray(v) ? v : [];
-    return v != null ? v : key === 'sound' ? (STRUCT[sid(s)] || STRUCT.talk).sound : o.def;
+    if (v != null) return v;
+    const d = STRUCT[sid(s)] || STRUCT.talk;
+    return key === 'sound' ? d.sound : key === 'subs' ? (d.defaults.subtitles ? 'on' : 'off') : o.def;
   }
   function subPick(s, d) { const v = (s.sub || {})[d.key]; return find(d.choices, v) ? v : d.def; }
-  function flags(s) { const t = STRUCT[sid(s)] || STRUCT.story, f = t.flags; return { speech: f.speech, visual: f.visual, beat: f.beat, music: pick(s, 'sound') !== 'orig' }; }
+  // speech = the structure picks lines by what is said, or subtitles are wanted; either way the speech must be transcribed
+function flags(s) {
+  const t = STRUCT[sid(s)] || STRUCT.story, f = t.flags, subs = pick(s, 'subs') === 'on';
+  return { speech: f.speech || subs, visual: f.visual, beat: f.beat, music: pick(s, 'sound') !== 'orig', subs, sublang: pick(s, 'sublang'), lang: pick(s, 'speechlang') };
+}
   const nameOf = (s, lang) => (STRUCT[sid(s)] || STRUCT.story)[lang === 'en' ? 'en' : 'zh'];
 
   // ---------- the prompt ----------
@@ -151,7 +163,7 @@
   function applyDefaults(cut, s) {
     const t = STRUCT[sid(s)] || STRUCT.story, d = t.defaults, st = {};
     cut.fill = true;
-    cut.subtitles = d.subtitles;
+    cut.subtitles = pick(s, 'subs') === 'on';
     cut.clip_volume = d.clip_volume;
     ['tighten', 'subtitle_style', 'beat_sync'].forEach((k) => { if (d[k]) cut[k] = clone(d[k]); else delete cut[k]; });
     if (t.flags.beat) cut.max_duration = (s.target || 60) + 15; else delete cut.max_duration;
