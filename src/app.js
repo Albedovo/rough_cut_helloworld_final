@@ -76,7 +76,7 @@ const L10N = {
     w_s2: '2 · What kind of video', ty_koubo: 'Talking head', tyd_koubo: '~1 min. Hook first, cut filler words and pauses, proofread captions.', ty_pov: 'First-person experience', tyd_pov: '~1 min. Claude picks highlights by looking at the footage, keeps live sound.', ty_vlog: 'Vlog beat-sync', tyd_vlog: '~1 min. Cuts land on the music beats; music picked by theme.', ty_other: 'Other', tyd_other: 'Describe what you want, or give a reference video to copy its pace.',
     w_theme: 'Theme', w_themePh: 'e.g. weekend camping', w_mood: 'Mood', mood_auto: 'Pick by theme', mood_happy: 'Happy', mood_calm: 'Calm', mood_hype: 'Hype',
     w_desc: 'Describe the video you want', w_descPh: 'e.g. a 45 s product intro, fast cuts, big captions', w_tpl: 'Reference video (optional)', w_pickTpl: 'Choose reference video…', w_tplHint: 'Claude copies its pace: shot length and rhythm.',
-    w_s3: '3 · Format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut',
+    w_s3: '3 · Format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut', w_prev: 'What the AI will be told',
     w_errMedia: 'Choose at least one video first', w_errStyle: 'Pick a kind of video', w_errOther: 'Describe the video or choose a reference video', w_errFolder: 'Paste the folder path so Claude Code can find the files',
     w_runApp: 'Runs here on this Mac', w_runClaude: 'Claude Code will do the work', w_replace: 'starts a new project; the current one stays under Projects',
     j_rough_cut: 'Rough cut', j_jianying: 'To JianYing draft', j_render: 'Render video', js_pending: 'waiting for Claude Code', js_running: 'working', js_done: 'done', js_error: 'failed',
@@ -168,7 +168,7 @@ const L10N = {
     w_s2: '② 想要的视频类型', ty_koubo: '口播干货', tyd_koubo: '约 1 分钟。开头放钩子，去口头禅和停顿，校对字幕。', ty_pov: '第一人称体验', tyd_pov: '约 1 分钟。Claude 看画面挑高光，保留现场原声。', ty_vlog: 'Vlog 卡点', tyd_vlog: '约 1 分钟。按音乐节拍切换画面，按主题选 BGM。', ty_other: '其他', tyd_other: '直接描述你想要的效果，或者给一个参考视频，照着它的节奏剪。',
     w_theme: '主题', w_themePh: '比如：周末露营', w_mood: '音乐情绪', mood_auto: '按主题自动选', mood_happy: '欢快', mood_calm: '治愈', mood_hype: '热血',
     w_desc: '描述你想要的视频', w_descPh: '比如：45 秒产品介绍，快切，大字幕', w_tpl: '参考视频模板（可选）', w_pickTpl: '选择参考视频…', w_tplHint: 'Claude 会模仿它的节奏：镜头长短和切换频率。',
-    w_s3: '③ 画幅和时长', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪',
+    w_s3: '③ 画幅和时长', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪', w_prev: 'AI 将收到的需求',
     w_errMedia: '先选至少一个视频', w_errStyle: '选一个视频类型', w_errOther: '写一句描述，或者选一个参考视频', w_errFolder: '粘贴素材所在的文件夹路径，Claude Code 才找得到文件',
     w_runApp: '在这台 Mac 上直接运行', w_runClaude: '交给 Claude Code 处理', w_replace: '会新建一个项目，当前项目保留在「项目」列表里',
     j_rough_cut: '粗剪', j_jianying: '转剪映草稿', j_render: '直接出片', js_pending: '等 Claude Code 处理', js_running: '进行中', js_done: '完成', js_error: '出错了',
@@ -1119,25 +1119,18 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
       for (const e of ents) { if (images.length >= max) break; images.push(new Blob([await fs.readFile(dir + '/' + e.name)], { type: 'image/jpeg' })); }
     }
   }
-  const styleName = { koubo: '口播干货', pov: '第一人称体验', vlog: 'Vlog 卡点', other: '其他（按用户描述）' }[s.style];
-  const need = [
-    '- 视频类型：' + styleName,
-    '- 目标时长：约 ' + (s.target || 60) + ' 秒（允许 ±30 秒）',
-    '- 画幅：' + ({ '9:16': '竖屏 9:16', '16:9': '横屏 16:9' }[s.aspect] || '跟随素材'),
-  ];
-  if (s.style === 'vlog') need.push('- 主题：' + (s.theme || '未填') + '；音乐情绪：' + (s.mood && s.mood !== 'auto' ? s.mood : '按主题选'));
-  if (s.other && s.other.text) need.push('- 用户描述：' + s.other.text);
-  if (tplNote) need.push('- ' + tplNote + (images.length ? '（最后几张拼图是参考视频）' : ''));
+  const need = PLAN.needLines(s, { tplNote: tplNote ? tplNote + (images.length ? '（最后几张拼图是参考视频）' : '') : '' });
   const prompt = [
     '你是视频剪辑师，为「分层剪辑台」做一版粗剪方案。只输出一个 JSON 对象（cutlist），不要任何解释。',
     '## 需求\n' + need.join('\n'),
     preset ? '## 风格规则\n' + preset : '## 风格规则\n按用户描述剪；开头 3 秒要抓人；删掉口头禅、重复和废镜头；每段 1–4 秒为主。',
-    '## cutlist 格式\n{"clips":[{"lines":[起始编号,结束编号],"why":"…"} 或 {"scene":"S12","beats":4,"why":"…"} 或 {"src":"素材绝对路径","in":秒,"out":秒,"why":"…"}],\n "tighten":{"enabled":true,"gap":0.4,"pad":0.1}, "clip_volume":1, "fill":true, "subtitles":true,\n "subtitle_overrides":{"编号":"改正后的字"}, "drop_subtitles":[编号], "subtitle_style":{"size":7,"y":-0.55,"bold":true},\n "texts":[{"text":"标题","start":0,"end":3,"y":0.72,"size":11,"why":"…"}],\n "music":[{"src":"曲库里的绝对路径","volume":0.2,"fade_in":1,"fade_out":2,"why":"…"}],\n "beat_sync":{"every":2,"start":"downbeat"}, "max_duration":75}\n规则：clips 按成片顺序；每个 clip、text、music 都要有 why（一句中文，≤24 字，说明为什么这样选）；lines 编号来自转写表，scene 编号来自画面表；只有 Vlog 卡点才写 beat_sync；没有合适的音乐就不写 music。',
+    '## cutlist 格式（只写这些；音量、淡入淡出、去停顿、字幕样式、卡点由程序设置，不要写）\n{"clips":[{"lines":[起始编号,结束编号],"why":"…"} 或 {"scene":"S12","beats":4,"why":"…"} 或 {"src":"素材绝对路径","in":秒,"out":秒,"why":"…"}],\n "subtitle_overrides":{"编号":"改正后的字"}, "drop_subtitles":[编号],\n "texts":[{"text":"标题","start":0,"end":3,"y":0.72,"size":11,"why":"…"}],\n "music":[{"src":"曲库里的绝对路径","why":"…"}]}\n规则：clips 按成片顺序；每个 clip、text、music 都要有 why（一句中文，≤24 字，说明为什么这样选）；lines 编号来自转写表，scene 编号来自画面表；没有合适的音乐就不写 music。',
     '## 素材（来自 workspace/videos.json：id | 路径 | 时长 | 分辨率 | 声音 | about。about 是一句话说明，挑片段时优先参考；标了“不要用”的素材不要选）\n' + s.media.map((m) => { const c = clipFor(m.path); return c ? clipLine(c) : m.path; }).join('\n'),
     transcript ? '## 转写表\n' + transcript : '',
     scenes ? '## 画面表（附缩略图拼图，每格标了编号）\n' + scenes : '',
     bgmTable ? '## 曲库\n' + bgmTable : '',
   ].filter(Boolean).join('\n\n');
+  jobLog('  prompt: ' + prompt.length + ' chars (transcript ' + transcript.length + ', scenes ' + scenes.length + ', preset ' + preset.length + ', clips ' + s.media.length + ')');
   const opts = { modelTier: 'default' };
   if (images.length) opts.images = images;
   let cut;
@@ -1185,8 +1178,7 @@ async function roughCutApp(resume) {
   cut.draft_name = slug(s.title);
   const canvas = { '9:16': { width: 1080, height: 1920, fps: 30 }, '16:9': { width: 1920, height: 1080, fps: 30 } }[s.aspect];
   if (canvas) cut.canvas = canvas; else delete cut.canvas;
-  if (cut.fill == null) cut.fill = true;
-  if (s.style !== 'vlog') delete cut.beat_sync;
+  PLAN.applyDefaults(cut, s);
   await fs.writeFile(work + '/cutlist.json', JSON.stringify(cut, null, 1), 'utf8');
   step('st_layout');
   const r = await must(PY + SC('build_draft.py') + sh(work + '/cutlist.json') + ' --plan-only --timeline-out ' + sh(work + '/timeline.json'), { what: tr('st_layout'), quiet: true });
@@ -1493,8 +1485,20 @@ $('#libList').addEventListener('click', (e) => {
 function openWiz(files) {
   $('#wRunner').textContent = (window.lcb ? tr('w_ai', aiName()) : tr('w_noServer')) + (st.doc && st.doc.video.length ? ' · ' + tr('w_replace') : '');
   $('#wErr').textContent = '';
+  if (!wz.style && SET.wiz) { // first open since the page loaded: start from last time's choices
+    const w = SET.wiz; wz.style = STYLE[w.style] ? w.style : null; wz.aspect = w.aspect || wz.aspect; wz.target = +w.target || wz.target;
+    $('#wTheme').value = w.theme || ''; $('#wMood').value = w.mood || 'auto';
+  }
   renderWiz(); $('#wiz').hidden = false;
   if (files) addFiles(files);
+}
+// The wizard's choices as the setup object the job (and PLAN.needLines) reads.
+function wizSetup(desc) {
+  return {
+    style: wz.style, theme: $('#wTheme').value.trim(), mood: $('#wMood').value,
+    other: wz.style === 'other' ? { text: desc == null ? $('#wDesc').value.trim() : desc } : null,
+    aspect: wz.aspect, target: wz.target,
+  };
 }
 function renderWiz() {
   const ul = $('#wList'); ul.textContent = '';
@@ -1515,7 +1519,9 @@ function renderWiz() {
   document.querySelectorAll('#wAspect button').forEach((b) => b.classList.toggle('on', b.dataset.v === wz.aspect));
   document.querySelectorAll('#wTarget button').forEach((b) => b.classList.toggle('on', +b.dataset.v === +wz.target));
   $('#wTplName').textContent = wz.template ? wz.template.name : '';
+  $('#wPrev').textContent = wz.style ? PLAN.needLines(wizSetup(), { tplNote: wz.template ? '已选参考视频：' + wz.template.name : '' }).join('\n') : '';
 }
+['#wTheme', '#wMood', '#wDesc'].forEach((id) => $(id).addEventListener('input', renderWiz));
 ['dragenter', 'dragover'].forEach((ev) => $('#wDrop').addEventListener(ev, (e) => { e.preventDefault(); $('#wDrop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => $('#wDrop').addEventListener(ev, () => $('#wDrop').classList.remove('over')));
 $('#wDrop').addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); addFiles((e.dataTransfer && e.dataTransfer.files) || []); });
@@ -1547,11 +1553,11 @@ $('#wGo').addEventListener('click', async () => {
   const title = base(media[0].name).replace(/\.[^.]+$/, '') + '_' + tr('ty_' + wz.style);
   // every rough cut is its own project: the one open now stays in the project list
   try { await newProject(title); } catch (e) { $('#wErr').textContent = tr('t_projFail', (e && (e.code || e.message)) || '?'); return; }
+  SET.wiz = { style: wz.style, aspect: wz.aspect, target: wz.target, theme: $('#wTheme').value.trim(), mood: $('#wMood').value }; saveSet();
   st.setup = {
-    title, media: media.map((m) => ({ name: m.name, path: m.path })), style: wz.style,
-    theme: $('#wTheme').value.trim(), mood: $('#wMood').value, other: wz.style === 'other' ? { text: desc } : null,
+    title, media: media.map((m) => ({ name: m.name, path: m.path })), ...wizSetup(desc),
     template: wz.style === 'other' && wz.template ? { name: wz.template.name, path: '' } : null,
-    aspect: wz.aspect, target: wz.target, at: Date.now(), work: null,
+    at: Date.now(), work: null,
   };
   if (st.setup.template) wz.template.promise.then((p) => { if (st.setup && st.setup.template) st.setup.template.path = p; }).catch(() => {});
   $('#wiz').hidden = true;
