@@ -15,6 +15,8 @@ const WORKSPACE = path.join(ROOT, 'workspace');
 const MEDIA = path.join(WORKSPACE, 'media');
 const FILE = path.join(WORKSPACE, 'videos.json');
 const VIDEO_RE = /\.(mp4|mov|m4v|mkv|avi|mts|webm|insv)$/i;
+const IMAGE_RE = /\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
+const IMAGE_SEC = 4; // default length of a photo on the timeline
 const NOTE = 'Your clip list. Fill in "about" by hand or let the AI do it; re-running make-metadata keeps it. ' +
   'Paths inside workspace/ are relative to workspace/; linked files use their absolute path. mode: "copy" = copied into workspace/media, "link" = used where it is.';
 
@@ -59,6 +61,13 @@ function probe(file) { // length, size, frame rate, audio; {} if ffprobe is miss
   });
 }
 
+// Photos have no length: ffprobe only gives size; the clip gets a default time to sit on the timeline.
+async function probeAny(file) {
+  if (!IMAGE_RE.test(file)) return { ...(await probe(file)), kind: 'video' };
+  const info = await probe(file), { error, ...rest } = info;
+  const size = Math.round((await fsp.stat(file)).size / 1e4) / 100;
+  return { kind: 'image', durationSec: IMAGE_SEC, width: rest.width || 0, height: rest.height || 0, fps: 0, hasAudio: false, sizeMB: size };
+}
 const slugOf = (name) => name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'clip';
 
 // Adds or refreshes the entry for one file. Keeps what the user wrote (about, tags, keep).
@@ -66,7 +75,7 @@ function register(absFile, mode) {
   return locked(async () => {
     const list = await load();
     const stored = toStored(absFile);
-    const info = await probe(absFile);
+    const info = await probeAny(absFile);
     const stat = await fsp.stat(absFile);
     let entry = list.videos.find((v) => v.path === stored);
     if (!entry) {
@@ -96,7 +105,7 @@ function relink(id, absFile) {
     const j = await load();
     const entry = j.videos.find((v) => v.id === id);
     if (!entry) throw Object.assign(new Error('no such clip'), { code: 'no_clip' });
-    const info = await probe(absFile), stat = await fsp.stat(absFile);
+    const info = await probeAny(absFile), stat = await fsp.stat(absFile);
     const { error, ...fields } = info;
     Object.assign(entry, { path: toStored(absFile), mode: absFile.startsWith(WORKSPACE + path.sep) ? 'copy' : 'link' }, fields, { mtime: stat.mtime.toISOString() });
     delete entry.cleaned;
@@ -137,4 +146,4 @@ function remove(ids) {
   });
 }
 
-module.exports = { ROOT, WORKSPACE, MEDIA, FILE, VIDEO_RE, load, save, locked, probe, register, list, relink, markCleaned, update, remove, toAbs, toStored };
+module.exports = { ROOT, WORKSPACE, MEDIA, FILE, VIDEO_RE, IMAGE_RE, IMAGE_SEC, load, save, locked, probe, register, list, relink, markCleaned, update, remove, toAbs, toStored };
