@@ -82,7 +82,7 @@ const L10N = {
     out_jy: 'To JianYing draft', out_render: 'Render video',
     e_noMedia: 'No videos in this project yet', e_noPy: 'Python environment not found. Open Settings → Check setup.', e_noSkill: 'jianying-cut not found. Open Settings → Check setup.', e_noSample: 'Claude is not available on this page', e_badPlan: 'Claude did not return a usable plan', e_noDoc: 'No timeline yet',
     m_draftDone: 'Draft “{0}” is in JianYing. Open JianYing to see it.', m_missing: '{0} files had no path and were left out', m_renderDone: 'Saved to out/final.mp4', m_roughDone: '{0} s · {1} pieces',
-    st_transcribe: 'Transcribing speech', st_visual: 'Looking at the footage', st_tpl: 'Studying the reference video', st_bgm: 'Reading the music library', st_proxy: 'Making preview copies', st_plan: 'AI chooses the clips', st_layout: 'Laying out the timeline', st_draft: 'Writing the JianYing draft', st_textpng: 'Drawing captions', st_vlayer: 'Picture layer', st_alayer: 'Sound layer', st_final: 'Putting it together',
+    st_transcribe: 'Transcribing speech', st_translate: 'Translating subtitles', sp_on: 'Has speech', sp_off: 'No speech · skip', sp_tip: 'Click to change: clips with no talking are not transcribed', st_visual: 'Looking at the footage', st_tpl: 'Studying the reference video', st_bgm: 'Reading the music library', st_proxy: 'Making preview copies', st_plan: 'AI chooses the clips', st_layout: 'Laying out the timeline', st_draft: 'Writing the JianYing draft', st_textpng: 'Drawing captions', st_vlayer: 'Picture layer', st_alayer: 'Sound layer', st_final: 'Putting it together',
     c_title: 'AI', c_hint: 'Edits this timeline', c_ph: 'What should change? e.g. faster pace, a stronger opening line', c_send: 'Send', c_stop: 'Stop', c_empty: 'Type something first', c_think: 'Thinking…',
     c_err: 'Could not reach Claude ({0}). Try again in a moment.', e_aiSetup: 'The AI is not ready yet. Do this once: {0}', c_noTools: 'Claude can only advise here, not edit.',
     sug1: 'Make the pace faster', sug2: 'Open with a stronger line', sug3: 'Check captions for typos', sug4: 'Make the JianYing draft',
@@ -172,7 +172,7 @@ const L10N = {
     out_jy: '转剪映草稿', out_render: '直接出片',
     e_noMedia: '这个项目还没有视频', e_noPy: '找不到 Python 环境，打开设置 → 检测环境', e_noSkill: '找不到 jianying-cut，打开设置 → 检测环境', e_noSample: '这个页面里用不了 Claude', e_badPlan: 'Claude 没有给出能用的方案', e_noDoc: '还没有时间线',
     m_draftDone: '草稿「{0}」已在剪映里，打开剪映就能看到', m_missing: '{0} 个文件没有路径，没放进去', m_renderDone: '已保存到 out/final.mp4', m_roughDone: '{0} 秒 · {1} 段',
-    st_transcribe: '转写语音', st_visual: '分析画面', st_tpl: '分析参考视频', st_bgm: '读取曲库', st_proxy: '生成预览小样', st_plan: 'AI 挑选片段', st_layout: '排时间线', st_draft: '写入剪映草稿', st_textpng: '绘制字幕', st_vlayer: '画面层', st_alayer: '声音层', st_final: '合成成片',
+    st_transcribe: '转写语音', st_translate: '翻译字幕', sp_on: '有人声', sp_off: '无人声·不转写', sp_tip: '点一下切换：没人说话的素材不用转写', st_visual: '分析画面', st_tpl: '分析参考视频', st_bgm: '读取曲库', st_proxy: '生成预览小样', st_plan: 'AI 挑选片段', st_layout: '排时间线', st_draft: '写入剪映草稿', st_textpng: '绘制字幕', st_vlayer: '画面层', st_alayer: '声音层', st_final: '合成成片',
     c_title: 'AI', c_hint: '改的就是这条时间线', c_ph: '想改什么？比如：节奏快一点、开头换句更抓人的', c_send: '发送', c_stop: '停止', c_empty: '先输入要改的内容', c_think: '思考中…',
     c_err: '没连上 Claude（{0}），稍后再试。', e_aiSetup: 'AI 还不能用，先按这个做一次：{0}', c_noTools: '这里的 Claude 只能给建议，不能直接改。',
     sug1: '节奏再快一点', sug2: '开头换成更抓人的一句', sug3: '检查字幕错别字', sug4: '生成剪映草稿',
@@ -275,7 +275,7 @@ function paintText(c, x, W, H, sc) {
   const size = Math.max(8, x.size * sc);
   c.font = '600 ' + size.toFixed(1) + 'px Inter, "PingFang SC", "Hiragino Sans GB", sans-serif';
   c.textAlign = 'center'; c.textBaseline = 'top';
-  const lines = wrapLines(c, x.text, W * 0.86), lh = size * 1.18, bh = lines.length * lh;
+  const lines = String(x.text).split('\n').flatMap((l) => wrapLines(c, l, W * 0.86)), lh = size * 1.18, bh = lines.length * lh;
   let y = x.pos === 'top' ? H * 0.08 : x.pos === 'center' ? (H - bh) / 2 : H - bh - H * 0.08;
   for (const ln of lines) {
     c.lineJoin = 'round'; c.lineWidth = Math.max(2, size * 0.12); c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeText(ln, W / 2, y);
@@ -989,7 +989,7 @@ function stepsFor(action) {
   if (action === 'render') { const d = st.doc; return [].concat(d.text.length ? ['st_textpng'] : [], d.video.length ? ['st_vlayer'] : [], audioItems(d).length ? ['st_alayer'] : [], ['st_final']); }
   if (action === 'jianying') return ['st_draft'];
   const s = st.setup || {}, S = PLAN.flags(s);
-  return ['st_import'].concat(S.speech ? ['st_transcribe'] : [], S.visual ? ['st_visual'] : [], s.template && s.template.path ? ['st_tpl'] : [], S.music ? ['st_bgm'] : [], ['st_proxy', 'st_plan', 'st_layout']);
+  return ['st_import'].concat(S.speech ? ['st_transcribe'] : [], S.visual ? ['st_visual'] : [], s.template && s.template.path ? ['st_tpl'] : [], S.music ? ['st_bgm'] : [], ['st_proxy', 'st_plan', 'st_layout'], S.subs && S.sublang !== 'orig' ? ['st_translate'] : []);
 }
 const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 function renderJob() {
@@ -1130,6 +1130,32 @@ async function planWithClaude(s, S, work, bgmTable, tplNote) {
   return cut;
 }
 // resume: skip the slow steps whose results are already in the work folder (Continue after an interruption).
+// Subtitle language: ask the AI to translate only the subtitle lines that made it into the cut.
+// Answers are kept in work/translations.json (source text -> {zh, en}) so a re-run costs nothing.
+async function translateSubs(tl, mode, work) {
+  const fs = st.desk.fs, file = work + '/translations.json', keys = mode === 'bi' ? ['zh', 'en'] : [mode];
+  let cache = {};
+  try { cache = JSON.parse(await fs.readFile(file, 'utf8')); } catch (e) {}
+  const items = tl.text.filter((x) => x.kind === 'subtitle' && x.text);
+  const todo = [...new Set(items.map((x) => x.text))].filter((tx) => !keys.every((k) => cache[tx] && cache[tx][k]));
+  const NAME = { zh: '简体中文', en: 'English' };
+  for (let i = 0; i < todo.length; i += 100) {
+    const part = todo.slice(i, i + 100);
+    const prompt = '把下面的字幕逐条翻译。每条给出 ' + keys.map((k) => '"' + k + '"（' + NAME[k] + '）').join(' 和 ') + '；原文已经是该语言就原样返回。译文口语、简短，适合做字幕。只输出 JSON 数组：[{"i":编号,' + keys.map((k) => '"' + k + '":"…"').join(',') + '}]\n' + part.map((tx, j) => (j + 1) + '|' + tx).join('\n');
+    let out;
+    try { out = await st.sample.json(prompt, { modelTier: 'default' }); } catch (e) { throw new Error(aiErr(e)); }
+    for (const r of Array.isArray(out) ? out : []) { const tx = part[(r && r.i) - 1]; if (tx) cache[tx] = Object.assign(cache[tx] || {}, r); }
+  }
+  try { await fs.writeFile(file, JSON.stringify(cache, null, 1), 'utf8'); } catch (e) {}
+  let miss = 0;
+  for (const x of items) {
+    const c = cache[x.text] || {};
+    if (!keys.every((k) => c[k])) { miss++; continue; } // no translation came back: keep the original
+    x.text = keys.map((k) => c[k]).join('\n');
+    if (mode === 'bi') x.size = Math.round(x.size * 0.85);
+  }
+  jobLog('  ' + items.length + ' subtitles' + (miss ? ', ' + miss + ' left as spoken' : ''));
+}
 async function roughCutApp(resume) {
   const s = st.setup;
   if (!s || !s.media || !s.media.length) throw new Error(tr('e_noMedia'));
@@ -1148,7 +1174,10 @@ async function roughCutApp(resume) {
   const S = PLAN.flags(s), files = paths.map(sh).join(' '), PY = sh(py) + ' ', SC = (n) => sh(sk + '/scripts/' + n) + ' ';
   // the scripts write their JSON once, at the end, so a file that exists is a finished result
   const have = async (f) => { if (!resume || !(await fs.exists(work + '/' + f))) return false; jobLog('  ' + tr('p_skip', f)); return true; };
-  if (S.speech) { step('st_transcribe'); if (!(await have('transcript.json'))) await must(PY + SC('transcribe.py') + files + ' -o ' + sh(work), { what: tr('st_transcribe'), quiet: true }); }
+  // only the clips with someone talking are transcribed (the wizard marks them); none = nothing to transcribe
+  const talk = s.media.filter((m) => m.path && m.speech !== false && !isImg(m.path)).map((m) => sh(m.path)).join(' ');
+  if (S.speech && talk) { step('st_transcribe'); if (!(await have('transcript.json'))) await must(PY + SC('transcribe.py') + talk + ' --lang ' + S.lang + ' -o ' + sh(work), { what: tr('st_transcribe'), quiet: true }); }
+  else if (S.speech) jobLog('  ' + tr('sp_off'));
   if (S.visual) { step('st_visual'); if (!(await have('scenes.json'))) await must(PY + SC('analyze_visual.py') + files + ' -o ' + sh(work) + (S.beat ? ' --max-shot 2' : ''), { what: tr('st_visual'), quiet: true }); }
   let tplNote = '';
   if (s.template && s.template.path) {
@@ -1175,6 +1204,7 @@ async function roughCutApp(resume) {
   const res = lastJson(r.out);
   const tl = JSON.parse(await fs.readFile(work + '/timeline.json', 'utf8'));
   tl.title = s.title;
+  if (S.subs && S.sublang !== 'orig') { step('st_translate'); await translateSubs(tl, S.sublang, work); }
   await loadClips(); aboutLabels(tl);
   setDoc(tl, tr('l_rough'), 'claude');
   await bindLocalMedia();
@@ -1522,10 +1552,16 @@ function renderChoices() {
   };
   const beat = t && t.flags.beat;
   fill($('#wPlat'), ['platform']);
-  fill($('#wFeel'), ['genre', 'mood'].concat(beat ? [] : ['pace'], ['sound']));
-  fill($('#wMore'), (beat ? [] : ['hook']).concat(PLAN.pick(s, 'sound') === 'orig' ? [] : ['energy']));
+  fill($('#wFeel'), ['genre', 'mood'].concat(beat ? [] : ['pace'], ['sound', 'subs'], PLAN.pick(s, 'subs') === 'on' ? ['sublang'] : []));
+  fill($('#wMore'), (beat ? [] : ['hook']).concat(PLAN.pick(s, 'sound') === 'orig' ? [] : ['energy'], ['speechlang']));
   const sub = $('#wSub'); sub.textContent = '';
   if (t) t.sub.forEach((d) => sub.append(optRow(lbl(d), d.choices, PLAN.subPick(s, d), false, (id) => { wz.sub[d.key] = id; renderWiz(); })));
+}
+// Does this file have anyone talking? The user's choice wins; otherwise "has an audio track" from the clip list.
+function speechOf(m) {
+  if (m.speech != null) return m.speech;
+  const c = m.path ? clipFor(m.path) : null;
+  return c ? c.hasAudio !== false : true;
 }
 function renderWiz() {
   const ul = $('#wList'); ul.textContent = '';
@@ -1538,7 +1574,9 @@ function renderWiz() {
     const bar = document.createElement('i'); bar.className = 'fbar s-' + m.state; bar.style.setProperty('--p', String(m.state === 'ok' ? 1 : m.progress));
     const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', tr('del'));
     x.onclick = () => { wz.media.splice(i, 1); renderWiz(); };
-    li.append(nm, tag, meta, x, bar); ul.append(li);
+    const sp = document.createElement('button'); sp.type = 'button'; sp.className = 'fmode fspeech' + (speechOf(m) ? '' : ' off'); sp.title = tr('sp_tip'); sp.textContent = tr(speechOf(m) ? 'sp_on' : 'sp_off');
+    sp.hidden = isImg(m.name); sp.onclick = () => { m.speech = !speechOf(m); renderWiz(); };
+    li.append(nm, tag, sp, meta, x, bar); ul.append(li);
   });
   $('#wDrop').classList.toggle('has', wz.media.length > 0);
   renderChoices();
@@ -1580,7 +1618,7 @@ $('#wGo').addEventListener('click', async () => {
   try { await newProject(title); } catch (e) { $('#wErr').textContent = tr('t_projFail', (e && (e.code || e.message)) || '?'); return; }
   SET.wiz = JSON.parse(JSON.stringify({ style: wz.style, aspect: wz.aspect, target: wz.target, o: wz.o, sub: wz.sub })); saveSet();
   st.setup = {
-    title, media: media.map((m) => ({ name: m.name, path: m.path })), ...JSON.parse(JSON.stringify(wizSetup(desc))),
+    title, media: media.map((m) => ({ name: m.name, path: m.path, speech: !isImg(m.name) && speechOf(m) })), ...JSON.parse(JSON.stringify(wizSetup(desc))),
     template: wz.template ? { name: wz.template.name, path: '' } : null,
     at: Date.now(), work: null,
   };
