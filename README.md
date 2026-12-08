@@ -23,10 +23,10 @@ Under the provider, **Model** picks the model (empty = the tool's own default; f
 ## Video metadata
 There are two ways to bring clips in, and they behave differently:
 
-- **Drag and drop (or click the drop area):** the clips are **copied** into `workspace/media/`. This needs more disk space.
-- **“Use existing files…”:** the clips are used **where they are**, nothing is copied. If you move or delete them, the board shows a notice and lets you reconnect them.
+- **Drag and drop:** the clips are **copied** into `workspace/media/`. This needs more disk space.
+- **“Choose videos and photos…” (the big button, the default):** the clips are used **where they are**, nothing is copied. If you move or delete them, the board shows a notice and lets you reconnect them.
 
-Either way the clip is added to `workspace/videos.json` (path, length, size, frame rate, audio). From the command line, `node server/make-metadata.js ~/path/to/clips [--copy]` does the same. After you export the final video the board offers to delete the copied clips and working files (the finished video and linked originals are kept).
+Photos (jpg, png, webp, gif; heic only if your browser can show it) work the same way: they become clips with `kind: "image"`, 4 s by default, and you change their time on the timeline. Either way the clip is added to `workspace/videos.json` (path, length, size, frame rate, audio). From the command line, `node server/make-metadata.js ~/path/to/clips [--copy]` does the same. After you export the final video the board offers to delete the copied clips and working files (the finished video and linked originals are kept).
 
 Fill in each clip's one-line `about` in the **Clips** panel (top bar), or press **AI: fill empty abouts** / **AI writes** there: the AI looks at four frames and the first two minutes of speech and writes the about and a few tags. Untick **Use** for clips the AI should leave out. Re-running make-metadata keeps what you wrote. The AI reads `workspace/videos.json` instead of searching your computer for paths.
 
