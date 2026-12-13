@@ -13,7 +13,7 @@ const L10N = {
     cmdNote: 'These are instructions for FFmpeg, a free video tool. The easiest way: ask Claude to run them for you. To do it yourself, open the Terminal app, go to the folder with your videos, paste, and press Return.',
     fromSample: 'Start from the example', blank: 'Blank timeline', back1: '−1 frame', fwd1: '+1 frame', zoom: 'Zoom', fit: 'Fit',
     history: 'Change history', historyEmpty: 'No changes yet. Drags, text edits and Claude’s edits all show up here.',
-    addVideo: '+ Picture', addText: '+ Text', addAudio: '+ Sound', split: 'Cut at the red line', del: 'Delete', undo: 'Undo',
+    addVideo: '+ Picture', addText: '+ Text', addAudio: '+ Sound', split: 'Cut at the red line', magnet: 'Main track snaps', magnetTip: 'On: picture pieces sit end to end from 0:00, no gaps. Dragging a piece changes the order.', del: 'Delete', undo: 'Undo',
     keys: 'Pinch / ⌘+wheel zoom ·Space play · S cut · Delete remove · ⌘Z undo', pickJson: 'Choose a .json file', download: 'Download', close: 'Close',
     L_video: 'Picture', L_text: 'Text', L_audio: 'Sound', L_final: 'Final', L_all: 'Project',
     N_video: 'Picture', N_text: 'Text', N_audio: 'Sound', N_final: 'Final video',
@@ -103,7 +103,7 @@ const L10N = {
     cmdNote: '这是给 FFmpeg（一个免费的视频工具）的指令。最简单的办法：让 Claude 帮你运行。自己来的话：打开 Mac 上的“终端”App，进入放视频的文件夹，粘贴，按回车。',
     fromSample: '从示例开始', blank: '空白时间线', back1: '−1 帧', fwd1: '+1 帧', zoom: '缩放', fit: '适应',
     history: '修改记录', historyEmpty: '还没有修改。拖动片段、改字幕或让 Claude 改时间线，都会记在这里。',
-    addVideo: '+ 画面', addText: '+ 文字', addAudio: '+ 声音', split: '在红线处剪开', del: '删除', undo: '撤回',
+    addVideo: '+ 画面', addText: '+ 文字', addAudio: '+ 声音', split: '在红线处剪开', magnet: '主轨吸附', magnetTip: '开：画面片段从 0:00 起首尾相接，不留空；拖动片段会调整顺序。', del: '删除', undo: '撤回',
     keys: '双指捏合 / ⌘+滚轮 缩放 ·空格 播放 · S 剪开 · Delete 删除 · ⌘Z 撤回', pickJson: '选择 .json 文件', download: '下载', close: '关闭',
     L_video: '画面', L_text: '文字', L_audio: '声音', L_final: '成片', L_all: '项目',
     N_video: '画面', N_text: '文字', N_audio: '声音', N_final: '合成成片',
@@ -622,8 +622,24 @@ function seek(t) { st.t = clamp(t, 0, total(st.doc)); if (st.playing) { st.t0 = 
 function fit() { const box = $('#tl'); const w = Math.max(200, (box.clientWidth || 900) - HEAD - 24); st.pps = clamp(w / (total(st.doc) + 2), 4, 160); $('#zoom').value = Math.round(st.pps); }
 
 // ---------- editing ----------
+// The picture track is magnetic by default: pieces sit end to end from 0, no gaps.
+// The order is where each piece's middle is; a piece being dragged counts by its leading edge,
+// so it swaps with a neighbour once that edge passes the neighbour's middle.
+const magnet = () => SET.magnet !== false;
+function packMain(d, moved) {
+  if (!d || !magnet()) return;
+  const key = (it) => (moved && it.id === moved.id ? (moved.dir < 0 ? it.start : end(it)) : it.start + dur(it) / 2);
+  let t = 0;
+  d.video.sort((a, b) => key(a) - key(b)).forEach((it) => { it.start = r3(t); t += dur(it); });
+}
+function renderMagnet() { const b = $('#btnMagnet'); b.classList.toggle('on', magnet()); b.setAttribute('aria-pressed', String(magnet())); b.title = tr('magnetTip'); }
+$('#btnMagnet').addEventListener('click', () => {
+  SET.magnet = !magnet(); saveSet(); renderMagnet();
+  if (magnet() && st.doc) { const before = JSON.stringify(st.doc); packMain(st.doc); if (JSON.stringify(st.doc) !== before) commit(before, tr('magnet'), 'video'); }
+});
 function commit(before, summary, layer) {
   st.undo.push(before); if (st.undo.length > 80) st.undo.shift();
+  packMain(st.doc, st.moved); st.moved = null;
   st.rev++; renderAll(); save(); logChange(summary, layer);
 }
 // ---------- local saving: workspace/projects/<id>/project.json (browser localStorage if there is no server) ----------
@@ -767,7 +783,7 @@ function importText(txt) {
 $('#btnLang').addEventListener('click', () => {
   LANG = LANG === 'en' ? 'zh' : 'en';
   try { localStorage.setItem('cutboard-lang', LANG); } catch (e) {}
-  applyI18n(); renderAll(); renderInspector(true); renderLog(); if (!$('#wiz').hidden) renderWiz();
+  applyI18n(); renderAll(); renderInspector(true); renderLog(); renderMagnet(); if (!$('#wiz').hidden) renderWiz();
 });
 $('#btnGuide').addEventListener('click', () => $('#guide').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 $('#flow').addEventListener('click', async (e) => {
@@ -886,6 +902,7 @@ window.addEventListener('pointerup', () => {
     const g = st.drag; st.drag = null;
     if (g.moved) {
       const f = find(g.id);
+      if (f && g.mode === 'm') st.moved = { id: g.id, dir: Math.sign(f.it.start - g.orig.start) };
       if (f) commit(g.before, g.mode === 'm' ? tr('l_move', name(f.it), fmtTC(f.it.start, st.doc.fps)) : tr('l_trim', name(f.it), r3(dur(f.it))), g.k);
     }
     if (st.queued) { const q = st.queued; st.queued = null; applyRemote(q); }
@@ -1830,6 +1847,7 @@ function compact() {
 }
 function claudeEdited(summary, layer) {
   if (!st.chatSnap) { st.chatSnap = true; st.undo.push(st.chatBefore); }
+  packMain(st.doc);
   st.rev++; renderAll(); renderInspector(true); save(); logChange(str(summary).slice(0, 200) || 'Claude', layer || 'all', 'claude');
 }
 function chatTools() {
@@ -2027,7 +2045,7 @@ async function boot() {
   if (st.sample) { try { st.sLim = await st.sample.limits(); } catch (e) { st.sLim = null; } }
   if (!window.lcb) { const su = lsGet('cutboard-setup'); if (su && !st.setup) st.setup = su; }
   if (st.desk && st.desk.app && st.desk.fs) st.desk.app.dock.setIcon(drawIcon()).catch(() => {});
-  renderClaude(); renderJob();
+  renderClaude(); renderJob(); renderMagnet();
   st.user = user;
   if (user) { try { st.uid = await user.id(); } catch (e) {} }
   if (!db) { localMode(); checkClips(); return; }
