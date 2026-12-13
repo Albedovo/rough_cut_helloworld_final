@@ -1855,7 +1855,7 @@ function chatTools() {
   const T = [
     { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, kind (video or image: an image is a photo, shown as a still for as many seconds as you give it, default 4, with in = 0), length in seconds, size, whether it has sound, the one-line about, tags, keep (false = the user does not want it used), missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
       execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), kind: c.kind === 'image' ? 'image' : 'video', sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', tags: c.tags || [], keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
-    { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). Later pieces are not moved. Returns the new piece.',
+    { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). While the main track snaps, picture pieces are laid back to back after every change, so start only picks the place in the order. Returns the new piece.',
       inputSchema: { type: 'object', properties: { clip: STR, in: NUM, out: NUM, start: NUM, why: STR, summary: STR }, required: ['clip', 'in', 'out', 'summary'] },
       execute: async (i) => {
         const c = (await loadClips()).find((x) => x.id === str(i.clip));
@@ -1906,7 +1906,11 @@ function chatTools() {
   if (canLocal() && st.setup && st.setup.work) T.push({ name: 'read_transcript', description: 'Read the speech transcript of the raw footage (line number, source time, words) to find where something was said.', execute: async () => (await st.desk.fs.readFile(st.setup.work + '/transcript.md', 'utf8')).slice(0, 30000) });
   return T;
 }
-const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. A clip may be a photo (kind image): it has no sound and no source range, use in 0 and out = how many seconds to show it. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
+// What the chat AI is for: it operates this board with the tools below and nothing else.
+const CHAT_RULES = 'You are the operator of “分层剪辑台”, a video timeline board. Your job is to carry out the user\'s editing requests on this project with the tools you are given: read the timeline and clip list, add, move, trim, reorder and delete pieces, write captions, set sound levels, and start an output job when asked. That is all you do. '
+  + 'You do not build or design features, write code or scripts, change the app or its settings, touch files, or promise anything the tools cannot do. If a request needs something the board cannot do (a new effect, a filter, a transition, colour grading, AI-made video), say in one sentence that the board cannot do it, then offer the closest thing your tools can do, or nothing. Do not suggest new features. '
+  + 'Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. A clip may be a photo (kind image): it has no sound and no source range, use in 0 and out = how many seconds to show it. Pieces carry clip = the clip\'s id. '
+  + 'Keep the video tight: no gaps between picture pieces. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
 async function sendChat(textIn) {
   const box = $('#chatIn'), text = str(textIn != null ? textIn : box.value).trim();
   if (!text) { $('#chatErr').textContent = tr('c_empty'); return; }
@@ -1916,7 +1920,7 @@ async function sendChat(textIn) {
   st.chatCtl = new AbortController(); st.chatDraft = ''; st.chatSnap = false; st.chatBefore = st.doc ? JSON.stringify(st.doc) : '{}';
   renderMsgs();
   const useTools = !!(st.sLim && st.sLim.tools);
-  const turns = [{ role: 'user', content: CHAT_RULES + (useTools ? '' : '\n(You cannot edit here; advise only.)') + '\n\nTimeline now:\n' + JSON.stringify(compact()).slice(0, 20000) }].concat(st.chat.slice(-12));
+  const turns = [{ role: 'user', content: CHAT_RULES + (magnet() ? ' The main track snaps: after every change the picture pieces are laid back to back from 0 s; use reorder_video to change their order.' : ' The main track does not snap: you set each picture piece\'s start yourself.') + (useTools ? '' : '\n(You cannot edit here; advise only.)') + '\n\nTimeline now:\n' + JSON.stringify(compact()).slice(0, 20000) }].concat(st.chat.slice(-12));
   try {
     const opts = { signal: st.chatCtl.signal, cache: false, onText: ({ text: t }) => { st.chatDraft = t; renderMsgs(); } };
     if (useTools) { delete opts.cache; opts.tools = chatTools(); }
