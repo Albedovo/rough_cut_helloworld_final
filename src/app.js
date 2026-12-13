@@ -918,7 +918,8 @@ window.addEventListener('drop', (e) => {
 const ARTIFACT_URL = location.origin; // this board, served by server/server.js
 const SKEY = 'cutboard-settings';
 // With the server, settings live in workspace/prefs.json (loaded in boot); without it, in localStorage.
-const SET = Object.assign({ ai: 'codex', runner: 'auto', claudeWhere: 'inside', skillDir: '~/.claude/skills/jianying-cut', py: '~/.local/share/jianying-cut/venv/bin/python' },
+const OLD_SKILL_DIR = '~/.claude/skills/jianying-cut'; // the default before the board used the repo's own copy (set in boot)
+const SET = Object.assign({ ai: 'codex', runner: 'auto', claudeWhere: 'inside', skillDir: OLD_SKILL_DIR, py: '~/.local/share/jianying-cut/venv/bin/python' },
   window.lcb ? {} : (() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } })());
 function saveSet() {
   if (window.lcb) { window.lcb.savePrefs(SET).catch(() => {}); return; }
@@ -2005,6 +2006,11 @@ async function boot() {
     const saved = window.lcb.prefs;
     if (Object.keys(saved).length) Object.assign(SET, saved);
     else { const old = lsGet(SKEY); if (old) { Object.assign(SET, old); saveSet(); } }
+    // Use the scripts that ship with this repo, not an older copy installed in ~/.claude/skills.
+    try {
+      const own = (await window.lcb.status()).root + '/skills/jianying-cut';
+      if ((!SET.skillDir || SET.skillDir === OLD_SKILL_DIR) && st.desk && await st.desk.fs.exists(own + '/scripts/transcribe.py')) { SET.skillDir = own; saveSet(); }
+    } catch (e) {}
   }
   if (window.lcb && !SET.aiChosen) { // first run: use an AI that is installed on this Mac
     try { const s = await window.lcb.status(); SET.ai = s.claude ? 'claude' : s.codex ? 'codex' : s.gpt ? 'gpt' : SET.ai; saveSet(); } catch (e) {}
