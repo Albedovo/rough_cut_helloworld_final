@@ -8,6 +8,7 @@ An AI-assisted rough-cut video editor. The rough cut IS the final product: pick 
 - `src/index.html`  the page (structure)
 - `src/style.css`   look and feel
 - `src/app.js`      the board: timeline, inspector, wizard, jobs, AI chat tools
+- `src/plan.js`     the wizard's option table: how each choice is shown, what the AI reads, which cutlist fields code sets
 - `src/runtime.js`  adapter: AI provider switch (Codex / Claude Code / GPT) and local file/command access
 - `server/server.js` local server (Node, no packages): serves the page, calls the AI, runs FFmpeg/Python
 - `workspace/`      the user's own data, never in Git: `videos.json` (clip metadata: path, length, size, `about`, `tags`, `keep`), `prefs.json`, `projects/<name>/project.json`, `.cache/clips/` (frames and speech the AI used to write an about; safe to delete)
