@@ -38,6 +38,7 @@ button, input, select, textarea { font:inherit; color:inherit }
 .btn:disabled { opacity:.45; cursor:default }
 .mini { border:1px solid var(--line); background:transparent; border-radius:7px; padding:3px 8px; font-size:12px; cursor:pointer }
 .mini:hover:not(:disabled) { border-color:var(--muted) } .mini:disabled { opacity:.4; cursor:default }
+.mini.tog.on { border-color:var(--main); background:var(--main-soft); color:var(--main) }
 
 /* Pipeline */
 .flow { display:flex; align-items:stretch; flex-wrap:wrap; row-gap:10px }
