@@ -74,7 +74,7 @@ const L10N = {
      settings: 'Settings', copyAsk: 'Copy message for Claude', log: 'Log', cancel: 'Cancel', done: 'Done',
     w_title: 'New project', w_s1: '1 · Raw videos and photos', w_pickFiles: 'Choose videos…', w_pickFolder: 'Choose a folder…', w_folder: 'Folder these files are in (needed when Claude Code does the work)', w_folderHint: 'In Finder select the folder and press ⌥⌘C to copy its path, then paste here.', w_folderApp: 'Or paste the footage folder path (uses every video in it)', w_errNoFolder: 'Could not open that folder. Check the path.',
     w_s2: '2 · How to tell it', w_s4: '4 · Feel and sound', w_more: 'More options', w_desc: 'Anything else (overrides the options above)', w_descPh: 'e.g. show the cat more, big captions, no talking in the first 5 s', w_tpl: 'Reference video (optional)', w_pickTpl: 'Choose reference video…', w_tplHint: 'Claude copies its pace: shot length and rhythm.',
-    w_s3: '3 · Post to and format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut', w_prev: 'What the AI will be told',
+    w_s3: '3 · Post to and format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut', w_prev: 'What the AI will be told', w_prevNone: 'Pick a structure above first.',
     w_errMedia: 'Choose at least one video first', w_errStyle: 'Pick how to tell it', w_errFolder: 'Paste the folder path so Claude Code can find the files',
     w_runApp: 'Runs here on this Mac', w_runClaude: 'Claude Code will do the work', w_replace: 'starts a new project; the current one stays under Projects',
     j_rough_cut: 'Rough cut', j_jianying: 'To JianYing draft', j_render: 'Render video', js_pending: 'waiting for Claude Code', js_running: 'working', js_done: 'done', js_error: 'failed',
@@ -164,7 +164,7 @@ const L10N = {
      settings: '设置', copyAsk: '复制给 Claude 的话', log: '日志', cancel: '取消', done: '完成',
     w_title: '新建剪辑项目', w_s1: '① 原始视频和照片', w_pickFiles: '选择视频…', w_pickFolder: '选择文件夹…', w_folder: '这些视频所在的文件夹（交给 Claude Code 处理时需要）', w_folderHint: '在访达里选中文件夹，按 ⌥⌘C 复制路径，粘贴到这里。', w_folderApp: '或者直接粘贴素材文件夹路径（会用里面所有视频）', w_errNoFolder: '打不开这个文件夹，检查一下路径',
     w_s2: '② 怎么讲', w_s4: '④ 感觉和声音', w_more: '更多选项', w_desc: '其他补充（优先级最高，和上面的选项冲突时听你的）', w_descPh: '比如：多放猫的镜头、大字幕、前 5 秒不要说话', w_tpl: '参考视频模板（可选）', w_pickTpl: '选择参考视频…', w_tplHint: 'Claude 会模仿它的节奏：镜头长短和切换频率。',
-    w_s3: '③ 发布到和画幅', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪', w_prev: 'AI 将收到的需求',
+    w_s3: '③ 发布到和画幅', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪', w_prev: 'AI 将收到的需求', w_prevNone: '先在上面选一个叙事结构。',
     w_errMedia: '先选至少一个视频', w_errStyle: '选一个叙事结构', w_errFolder: '粘贴素材所在的文件夹路径，Claude Code 才找得到文件',
     w_runApp: '在这台 Mac 上直接运行', w_runClaude: '交给 Claude Code 处理', w_replace: '会新建一个项目，当前项目保留在「项目」列表里',
     j_rough_cut: '粗剪', j_jianying: '转剪映草稿', j_render: '直接出片', js_pending: '等 Claude Code 处理', js_running: '进行中', js_done: '完成', js_error: '出错了',
@@ -1564,7 +1564,17 @@ function speechOf(m) {
   const c = m.path ? clipFor(m.path) : null;
   return c ? c.hasAudio !== false : true;
 }
+// The "what the AI will be told" box. Filled even if drawing the rest of the wizard fails, and never left blank.
+function renderPrev() {
+  let t;
+  try { t = wz.style ? PLAN.needLines(wizSetup(), { tplNote: wz.template ? '已选参考视频：' + wz.template.name : '' }).join('\n') : ''; }
+  catch (e) { t = String(e && e.message || e); }
+  $('#wPrev').textContent = t || tr('w_prevNone');
+}
 function renderWiz() {
+  try { renderWizParts(); } finally { renderPrev(); }
+}
+function renderWizParts() {
   const ul = $('#wList'); ul.textContent = '';
   wz.media.forEach((m, i) => {
     const li = document.createElement('li');
@@ -1584,7 +1594,6 @@ function renderWiz() {
   document.querySelectorAll('#wAspect button').forEach((b) => b.classList.toggle('on', b.dataset.v === wz.aspect));
   document.querySelectorAll('#wTarget button').forEach((b) => b.classList.toggle('on', +b.dataset.v === +wz.target));
   $('#wTplName').textContent = wz.template ? wz.template.name : '';
-  $('#wPrev').textContent = wz.style ? PLAN.needLines(wizSetup(), { tplNote: wz.template ? '已选参考视频：' + wz.template.name : '' }).join('\n') : '';
 }
 ['#wDesc'].forEach((id) => $(id).addEventListener('input', renderWiz));
 ['dragenter', 'dragover'].forEach((ev) => $('#wDrop').addEventListener(ev, (e) => { e.preventDefault(); $('#wDrop').classList.add('over'); }));
