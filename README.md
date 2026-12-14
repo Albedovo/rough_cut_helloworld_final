@@ -52,5 +52,31 @@ See `docs/system.md` for the system map.
 ## The jianying-cut plugin
 `skills/jianying-cut` turns raw footage into a JianYing draft you can fine-tune: it transcribes speech (mlx-whisper), analyses frames, picks music and beats, and writes the draft. Three styles: talking head, first-person experience, vlog beat-sync. Install with `setup.sh`; details are in `skills/jianying-cut/SKILL.md` and in the Chinese README.
 
+## AI Use
+
+**Building the tool.** I built Layered Cut Board with Claude Code. 64 of the 73 commits are co-authored by Claude (Claude Opus 5.5 and Claude Sonnet 5.5), as their `Co-Authored-By` lines show. The first version of the board (`board/`) was made as a Claude artifact. I chose the direction, the scope and which changes to keep; the reasons are in the PR descriptions, `docs/storage-design.md` and `docs/dry-run.md`. Every AI coding tool reads the same short rule book first: `CLAUDE.md` (Claude Code) and `AGENTS.md` (Codex) say the same thing.
+
+**Inside the tool, while someone uses it.** You pick one AI: Codex, Claude Code or GPT. It does four jobs, and nothing else:
+- writes each clip's one-line `about` and tags, from four frames and the first two minutes of speech;
+- writes the cut list for a rough cut: a small JSON with which transcript lines, moments and music to use, and one reason (`why`) for each;
+- translates subtitles when you ask (cached, so a second run costs nothing);
+- in the chat, edits the timeline with the board's own tools. It does not write code, change settings or files, or propose features.
+
+Everything else runs without the AI you picked. Transcription uses Whisper, a speech model that runs on this Mac. The rest is ordinary code: cutting footage into moments and scoring them (motion, brightness, sharpness, loudness; no classifier), volume, fades, pause removal, subtitle style, frame size, building the timeline, rendering with FFmpeg and writing JianYing drafts.
+
+**What leaves your computer.** Only the text and a few frames the AI needs, sent to the AI you picked. Codex runs with a read-only sandbox; Claude Code gets only the Read tool, or no tools; GPT gets the text and images through the API, with the key kept on the local server (`.env`), never in the page. `workspace/` (your clips, notes, projects) is never in Git.
+
+**The final presentation video** (`workspace/presentation/`, not in Git): the script, the animation code (`anim.html`) and the render scripts were written with Claude Code; the narration is a synthetic voice, Kokoro (`kokoro-onnx`), not my voice; the sound effects in the opening are synthesized in code (`sfx.py`), no downloaded audio.
+
+## Credits
+
+- [pyJianYingDraft](https://github.com/GuanYixuan/pyJianYingDraft): writes JianYing drafts.
+- [Whisper](https://github.com/openai/whisper) through [mlx-whisper](https://github.com/ml-explore/mlx-examples): speech to text, on this Mac.
+- [librosa](https://librosa.org): music tempo and beats.
+- [FFmpeg](https://ffmpeg.org): probing, previews and the final render.
+- [JianYing (剪映)](https://www.capcut.cn): optional, to keep editing a draft.
+- [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx): the presentation narration.
+- Codex CLI, Claude Code and the OpenAI API: the AI providers the board can call.
+
 ## Status
 Week 12 final project: exported from a Claude artifact into a project folder, with a switchable AI provider (Codex / Claude Code / GPT) and clip metadata.
