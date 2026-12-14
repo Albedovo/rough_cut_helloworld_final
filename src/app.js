@@ -335,11 +335,12 @@ function cmdFor(k) {
   const d = st.doc, T = f3(total(d)), W = d.width, H = d.height, fps = d.fps;
   if (k === 'video') {
     if (!d.video.length) return tr('c_noVideo');
-    const ins = d.video.map((v) => '  ' + (isImg(v.file) ? '-loop 1 -framerate ' + fps + ' -t ' + f3(v.out) + ' ' : '') + '-i ' + sh(v.file)).join(' \\\n');
+    // jump to each clip's start on the input (-ss/-t) so FFmpeg does not decode the whole file up to it
+    const ins = d.video.map((v) => '  ' + (isImg(v.file) ? '-loop 1 -framerate ' + fps + ' -t ' + f3(v.out) + ' ' : '-ss ' + f3(v.in) + ' -t ' + f3(v.out - v.in) + ' ') + '-i ' + sh(v.file)).join(' \\\n');
     const g = []; let last = '0:v';
     d.video.forEach((v, i) => {
       const n = i + 1;
-      g.push('[' + n + ':v]trim=start=' + f3(v.in) + ':end=' + f3(v.out) + ',setpts=PTS-STARTPTS+' + f3(v.start) + '/TB,scale=' + W + ':' + H + (v.fill ? ':force_original_aspect_ratio=increase,crop=' + W + ':' + H : ':force_original_aspect_ratio=decrease,pad=' + W + ':' + H + ':(ow-iw)/2:(oh-ih)/2') + ',setsar=1[c' + n + ']');
+      g.push('[' + n + ':v]' + (isImg(v.file) ? 'trim=start=' + f3(v.in) + ':end=' + f3(v.out) : 'trim=duration=' + f3(v.out - v.in)) + ',setpts=PTS-STARTPTS+' + f3(v.start) + '/TB,scale=' + W + ':' + H + (v.fill ? ':force_original_aspect_ratio=increase,crop=' + W + ':' + H : ':force_original_aspect_ratio=decrease,pad=' + W + ':' + H + ':(ow-iw)/2:(oh-ih)/2') + ',setsar=1[c' + n + ']');
       g.push('[' + last + '][c' + n + ']overlay=eof_action=pass[o' + n + ']');
       last = 'o' + n;
     });
@@ -352,8 +353,8 @@ function cmdFor(k) {
   if (k === 'audio') {
     const A = audioItems(d);
     if (!A.length) return tr('c_noAudio');
-    const ins = A.map((a) => '  -i ' + sh(a.file)).join(' \\\n');
-    const g = A.map((a, i) => '[' + i + ':a]atrim=start=' + f3(a.in) + ':end=' + f3(a.out) + ',asetpts=PTS-STARTPTS,volume=' + f3(a.gain) + ',adelay=' + Math.round(a.start * 1000) + ':all=1[a' + i + ']');
+    const ins = A.map((a) => '  -ss ' + f3(a.in) + ' -t ' + f3(a.out - a.in) + ' -i ' + sh(a.file)).join(' \\\n');
+    const g = A.map((a, i) => '[' + i + ':a]atrim=duration=' + f3(a.out - a.in) + ',asetpts=PTS-STARTPTS,volume=' + f3(a.gain) + ',adelay=' + Math.round(a.start * 1000) + ':all=1[a' + i + ']');
     const labels = A.map((_, i) => '[a' + i + ']').join('');
     g.push(A.length > 1 ? labels + 'amix=inputs=' + A.length + ':normalize=0:dropout_transition=0,apad,atrim=end=' + T + '[mix]' : '[a0]apad,atrim=end=' + T + '[mix]');
     return tr('c_audio') + '\nffmpeg -y \\\n' + ins + ' \\\n  -filter_complex ' + sh(g.join(';')) + ' \\\n  -map "[mix]" -ac 2 -ar 48000 layers/audio.wav';
