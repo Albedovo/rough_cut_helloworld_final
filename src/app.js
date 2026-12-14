@@ -13,7 +13,7 @@ const L10N = {
     cmdNote: 'These are instructions for FFmpeg, a free video tool. The easiest way: ask Claude to run them for you. To do it yourself, open the Terminal app, go to the folder with your videos, paste, and press Return.',
     fromSample: 'Start from the example', blank: 'Blank timeline', back1: '−1 frame', fwd1: '+1 frame', zoom: 'Zoom', fit: 'Fit',
     history: 'Change history', historyEmpty: 'No changes yet. Drags, text edits and Claude’s edits all show up here.',
-    addVideo: '+ Picture', addText: '+ Text', addAudio: '+ Sound', split: 'Cut at the red line', del: 'Delete', undo: 'Undo',
+    addVideo: '+ Picture', addText: '+ Text', addAudio: '+ Sound', split: 'Cut at the red line', magnet: 'Main track snaps', magnetTip: 'On: picture pieces sit end to end from 0:00, no gaps. Dragging a piece changes the order.', del: 'Delete', undo: 'Undo',
     keys: 'Pinch / ⌘+wheel zoom ·Space play · S cut · Delete remove · ⌘Z undo', pickJson: 'Choose a .json file', download: 'Download', close: 'Close',
     L_video: 'Picture', L_text: 'Text', L_audio: 'Sound', L_final: 'Final', L_all: 'Project',
     N_video: 'Picture', N_text: 'Text', N_audio: 'Sound', N_final: 'Final video',
@@ -74,7 +74,7 @@ const L10N = {
      settings: 'Settings', copyAsk: 'Copy message for Claude', log: 'Log', cancel: 'Cancel', done: 'Done',
     w_title: 'New project', w_s1: '1 · Raw videos and photos', w_pickFiles: 'Choose videos…', w_pickFolder: 'Choose a folder…', w_folder: 'Folder these files are in (needed when Claude Code does the work)', w_folderHint: 'In Finder select the folder and press ⌥⌘C to copy its path, then paste here.', w_folderApp: 'Or paste the footage folder path (uses every video in it)', w_errNoFolder: 'Could not open that folder. Check the path.',
     w_s2: '2 · How to tell it', w_s4: '4 · Feel and sound', w_more: 'More options', w_desc: 'Anything else (overrides the options above)', w_descPh: 'e.g. show the cat more, big captions, no talking in the first 5 s', w_tpl: 'Reference video (optional)', w_pickTpl: 'Choose reference video…', w_tplHint: 'Claude copies its pace: shot length and rhythm.',
-    w_s3: '3 · Post to and format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut', w_prev: 'What the AI will be told',
+    w_s3: '3 · Post to and format', w_aspect: 'Frame', asp_v: 'Vertical 9:16', asp_h: 'Horizontal 16:9', asp_auto: 'Same as footage', w_target: 'Length', w_go: 'Start rough cut', w_prev: 'What the AI will be told', w_prevNone: 'Pick a structure above first.',
     w_errMedia: 'Choose at least one video first', w_errStyle: 'Pick how to tell it', w_errFolder: 'Paste the folder path so Claude Code can find the files',
     w_runApp: 'Runs here on this Mac', w_runClaude: 'Claude Code will do the work', w_replace: 'starts a new project; the current one stays under Projects',
     j_rough_cut: 'Rough cut', j_jianying: 'To JianYing draft', j_render: 'Render video', js_pending: 'waiting for Claude Code', js_running: 'working', js_done: 'done', js_error: 'failed',
@@ -103,7 +103,7 @@ const L10N = {
     cmdNote: '这是给 FFmpeg（一个免费的视频工具）的指令。最简单的办法：让 Claude 帮你运行。自己来的话：打开 Mac 上的“终端”App，进入放视频的文件夹，粘贴，按回车。',
     fromSample: '从示例开始', blank: '空白时间线', back1: '−1 帧', fwd1: '+1 帧', zoom: '缩放', fit: '适应',
     history: '修改记录', historyEmpty: '还没有修改。拖动片段、改字幕或让 Claude 改时间线，都会记在这里。',
-    addVideo: '+ 画面', addText: '+ 文字', addAudio: '+ 声音', split: '在红线处剪开', del: '删除', undo: '撤回',
+    addVideo: '+ 画面', addText: '+ 文字', addAudio: '+ 声音', split: '在红线处剪开', magnet: '主轨吸附', magnetTip: '开：画面片段从 0:00 起首尾相接，不留空；拖动片段会调整顺序。', del: '删除', undo: '撤回',
     keys: '双指捏合 / ⌘+滚轮 缩放 ·空格 播放 · S 剪开 · Delete 删除 · ⌘Z 撤回', pickJson: '选择 .json 文件', download: '下载', close: '关闭',
     L_video: '画面', L_text: '文字', L_audio: '声音', L_final: '成片', L_all: '项目',
     N_video: '画面', N_text: '文字', N_audio: '声音', N_final: '合成成片',
@@ -164,7 +164,7 @@ const L10N = {
      settings: '设置', copyAsk: '复制给 Claude 的话', log: '日志', cancel: '取消', done: '完成',
     w_title: '新建剪辑项目', w_s1: '① 原始视频和照片', w_pickFiles: '选择视频…', w_pickFolder: '选择文件夹…', w_folder: '这些视频所在的文件夹（交给 Claude Code 处理时需要）', w_folderHint: '在访达里选中文件夹，按 ⌥⌘C 复制路径，粘贴到这里。', w_folderApp: '或者直接粘贴素材文件夹路径（会用里面所有视频）', w_errNoFolder: '打不开这个文件夹，检查一下路径',
     w_s2: '② 怎么讲', w_s4: '④ 感觉和声音', w_more: '更多选项', w_desc: '其他补充（优先级最高，和上面的选项冲突时听你的）', w_descPh: '比如：多放猫的镜头、大字幕、前 5 秒不要说话', w_tpl: '参考视频模板（可选）', w_pickTpl: '选择参考视频…', w_tplHint: 'Claude 会模仿它的节奏：镜头长短和切换频率。',
-    w_s3: '③ 发布到和画幅', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪', w_prev: 'AI 将收到的需求',
+    w_s3: '③ 发布到和画幅', w_aspect: '画幅', asp_v: '竖屏 9:16', asp_h: '横屏 16:9', asp_auto: '跟随素材', w_target: '时长', w_go: '开始粗剪', w_prev: 'AI 将收到的需求', w_prevNone: '先在上面选一个叙事结构。',
     w_errMedia: '先选至少一个视频', w_errStyle: '选一个叙事结构', w_errFolder: '粘贴素材所在的文件夹路径，Claude Code 才找得到文件',
     w_runApp: '在这台 Mac 上直接运行', w_runClaude: '交给 Claude Code 处理', w_replace: '会新建一个项目，当前项目保留在「项目」列表里',
     j_rough_cut: '粗剪', j_jianying: '转剪映草稿', j_render: '直接出片', js_pending: '等 Claude Code 处理', js_running: '进行中', js_done: '完成', js_error: '出错了',
@@ -622,8 +622,24 @@ function seek(t) { st.t = clamp(t, 0, total(st.doc)); if (st.playing) { st.t0 = 
 function fit() { const box = $('#tl'); const w = Math.max(200, (box.clientWidth || 900) - HEAD - 24); st.pps = clamp(w / (total(st.doc) + 2), 4, 160); $('#zoom').value = Math.round(st.pps); }
 
 // ---------- editing ----------
+// The picture track is magnetic by default: pieces sit end to end from 0, no gaps.
+// The order is where each piece's middle is; a piece being dragged counts by its leading edge,
+// so it swaps with a neighbour once that edge passes the neighbour's middle.
+const magnet = () => SET.magnet !== false;
+function packMain(d, moved) {
+  if (!d || !magnet()) return;
+  const key = (it) => (moved && it.id === moved.id ? (moved.dir < 0 ? it.start : end(it)) : it.start + dur(it) / 2);
+  let t = 0;
+  d.video.sort((a, b) => key(a) - key(b)).forEach((it) => { it.start = r3(t); t += dur(it); });
+}
+function renderMagnet() { const b = $('#btnMagnet'); b.classList.toggle('on', magnet()); b.setAttribute('aria-pressed', String(magnet())); b.title = tr('magnetTip'); }
+$('#btnMagnet').addEventListener('click', () => {
+  SET.magnet = !magnet(); saveSet(); renderMagnet();
+  if (magnet() && st.doc) { const before = JSON.stringify(st.doc); packMain(st.doc); if (JSON.stringify(st.doc) !== before) commit(before, tr('magnet'), 'video'); }
+});
 function commit(before, summary, layer) {
   st.undo.push(before); if (st.undo.length > 80) st.undo.shift();
+  packMain(st.doc, st.moved); st.moved = null;
   st.rev++; renderAll(); save(); logChange(summary, layer);
 }
 // ---------- local saving: workspace/projects/<id>/project.json (browser localStorage if there is no server) ----------
@@ -767,7 +783,7 @@ function importText(txt) {
 $('#btnLang').addEventListener('click', () => {
   LANG = LANG === 'en' ? 'zh' : 'en';
   try { localStorage.setItem('cutboard-lang', LANG); } catch (e) {}
-  applyI18n(); renderAll(); renderInspector(true); renderLog(); if (!$('#wiz').hidden) renderWiz();
+  applyI18n(); renderAll(); renderInspector(true); renderLog(); renderMagnet(); if (!$('#wiz').hidden) renderWiz();
 });
 $('#btnGuide').addEventListener('click', () => $('#guide').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 $('#flow').addEventListener('click', async (e) => {
@@ -886,6 +902,7 @@ window.addEventListener('pointerup', () => {
     const g = st.drag; st.drag = null;
     if (g.moved) {
       const f = find(g.id);
+      if (f && g.mode === 'm') st.moved = { id: g.id, dir: Math.sign(f.it.start - g.orig.start) };
       if (f) commit(g.before, g.mode === 'm' ? tr('l_move', name(f.it), fmtTC(f.it.start, st.doc.fps)) : tr('l_trim', name(f.it), r3(dur(f.it))), g.k);
     }
     if (st.queued) { const q = st.queued; st.queued = null; applyRemote(q); }
@@ -918,7 +935,8 @@ window.addEventListener('drop', (e) => {
 const ARTIFACT_URL = location.origin; // this board, served by server/server.js
 const SKEY = 'cutboard-settings';
 // With the server, settings live in workspace/prefs.json (loaded in boot); without it, in localStorage.
-const SET = Object.assign({ ai: 'codex', runner: 'auto', claudeWhere: 'inside', skillDir: '~/.claude/skills/jianying-cut', py: '~/.local/share/jianying-cut/venv/bin/python' },
+const OLD_SKILL_DIR = '~/.claude/skills/jianying-cut'; // the default before the board used the repo's own copy (set in boot)
+const SET = Object.assign({ ai: 'codex', runner: 'auto', claudeWhere: 'inside', skillDir: OLD_SKILL_DIR, py: '~/.local/share/jianying-cut/venv/bin/python' },
   window.lcb ? {} : (() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { return {}; } })());
 function saveSet() {
   if (window.lcb) { window.lcb.savePrefs(SET).catch(() => {}); return; }
@@ -1563,7 +1581,17 @@ function speechOf(m) {
   const c = m.path ? clipFor(m.path) : null;
   return c ? c.hasAudio !== false : true;
 }
+// The "what the AI will be told" box. Filled even if drawing the rest of the wizard fails, and never left blank.
+function renderPrev() {
+  let t;
+  try { t = wz.style ? PLAN.needLines(wizSetup(), { tplNote: wz.template ? '已选参考视频：' + wz.template.name : '' }).join('\n') : ''; }
+  catch (e) { t = String(e && e.message || e); }
+  $('#wPrev').textContent = t || tr('w_prevNone');
+}
 function renderWiz() {
+  try { renderWizParts(); } finally { renderPrev(); }
+}
+function renderWizParts() {
   const ul = $('#wList'); ul.textContent = '';
   wz.media.forEach((m, i) => {
     const li = document.createElement('li');
@@ -1583,7 +1611,6 @@ function renderWiz() {
   document.querySelectorAll('#wAspect button').forEach((b) => b.classList.toggle('on', b.dataset.v === wz.aspect));
   document.querySelectorAll('#wTarget button').forEach((b) => b.classList.toggle('on', +b.dataset.v === +wz.target));
   $('#wTplName').textContent = wz.template ? wz.template.name : '';
-  $('#wPrev').textContent = wz.style ? PLAN.needLines(wizSetup(), { tplNote: wz.template ? '已选参考视频：' + wz.template.name : '' }).join('\n') : '';
 }
 ['#wDesc'].forEach((id) => $(id).addEventListener('input', renderWiz));
 ['dragenter', 'dragover'].forEach((ev) => $('#wDrop').addEventListener(ev, (e) => { e.preventDefault(); $('#wDrop').classList.add('over'); }));
@@ -1820,6 +1847,7 @@ function compact() {
 }
 function claudeEdited(summary, layer) {
   if (!st.chatSnap) { st.chatSnap = true; st.undo.push(st.chatBefore); }
+  packMain(st.doc);
   st.rev++; renderAll(); renderInspector(true); save(); logChange(str(summary).slice(0, 200) || 'Claude', layer || 'all', 'claude');
 }
 function chatTools() {
@@ -1827,7 +1855,7 @@ function chatTools() {
   const T = [
     { name: 'get_clips', description: 'Read the clip list (workspace/videos.json): every clip with id, file, kind (video or image: an image is a photo, shown as a still for as many seconds as you give it, default 4, with in = 0), length in seconds, size, whether it has sound, the one-line about, tags, keep (false = the user does not want it used), missing, and whether the timeline uses it. Read this first to learn what each clip is; never ask the user for paths.',
       execute: async () => { const used = new Set([...st.doc.video, ...st.doc.audio].map((x) => x.file)); return (await loadClips()).map((c) => ({ id: c.id, file: base(c.abs), kind: c.kind === 'image' ? 'image' : 'video', sec: c.durationSec, size: c.width && c.height ? c.width + 'x' + c.height : '', sound: c.hasAudio !== false, about: c.about || '', tags: c.tags || [], keep: c.keep !== false, missing: !!c.missing, used: used.has(c.abs) })); } },
-    { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). Later pieces are not moved. Returns the new piece.',
+    { name: 'add_clip', description: 'Put a part of a clip from the clip list on the picture track. clip = its id from get_clips; in/out = seconds in the source; start = where in the finished video (default: the end). While the main track snaps, picture pieces are laid back to back after every change, so start only picks the place in the order. Returns the new piece.',
       inputSchema: { type: 'object', properties: { clip: STR, in: NUM, out: NUM, start: NUM, why: STR, summary: STR }, required: ['clip', 'in', 'out', 'summary'] },
       execute: async (i) => {
         const c = (await loadClips()).find((x) => x.id === str(i.clip));
@@ -1878,7 +1906,11 @@ function chatTools() {
   if (canLocal() && st.setup && st.setup.work) T.push({ name: 'read_transcript', description: 'Read the speech transcript of the raw footage (line number, source time, words) to find where something was said.', execute: async () => (await st.desk.fs.readFile(st.setup.work + '/transcript.md', 'utf8')).slice(0, 30000) });
   return T;
 }
-const CHAT_RULES = 'You are the editing assistant inside “分层剪辑台”, a video timeline board. The user edits the same timeline you change with your tools. Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. A clip may be a photo (kind image): it has no sound and no source range, use in 0 and out = how many seconds to show it. Pieces carry clip = the clip\'s id. Keep the video tight: no gaps between picture pieces unless asked. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
+// What the chat AI is for: it operates this board with the tools below and nothing else.
+const CHAT_RULES = 'You are the operator of “分层剪辑台”, a video timeline board. Your job is to carry out the user\'s editing requests on this project with the tools you are given: read the timeline and clip list, add, move, trim, reorder and delete pieces, write captions, set sound levels, and start an output job when asked. That is all you do. '
+  + 'You do not build or design features, write code or scripts, change the app or its settings, touch files, or promise anything the tools cannot do. If a request needs something the board cannot do (a new effect, a filter, a transition, colour grading, AI-made video), say in one sentence that the board cannot do it, then offer the closest thing your tools can do, or nothing. Do not suggest new features. '
+  + 'Times are in seconds. Before editing, call get_timeline; to know what a clip shows and how long it is, call get_clips (the clip list, with the user\'s one-line about for each clip) instead of asking for paths. Do not use clips with keep false unless the user asks for them. A clip may be a photo (kind image): it has no sound and no source range, use in 0 and out = how many seconds to show it. Pieces carry clip = the clip\'s id. '
+  + 'Keep the video tight: no gaps between picture pieces. When you change something, write a short reason into why. Reply in the user\'s language, in one or two short sentences saying what you changed.';
 async function sendChat(textIn) {
   const box = $('#chatIn'), text = str(textIn != null ? textIn : box.value).trim();
   if (!text) { $('#chatErr').textContent = tr('c_empty'); return; }
@@ -1888,7 +1920,7 @@ async function sendChat(textIn) {
   st.chatCtl = new AbortController(); st.chatDraft = ''; st.chatSnap = false; st.chatBefore = st.doc ? JSON.stringify(st.doc) : '{}';
   renderMsgs();
   const useTools = !!(st.sLim && st.sLim.tools);
-  const turns = [{ role: 'user', content: CHAT_RULES + (useTools ? '' : '\n(You cannot edit here; advise only.)') + '\n\nTimeline now:\n' + JSON.stringify(compact()).slice(0, 20000) }].concat(st.chat.slice(-12));
+  const turns = [{ role: 'user', content: CHAT_RULES + (magnet() ? ' The main track snaps: after every change the picture pieces are laid back to back from 0 s; use reorder_video to change their order.' : ' The main track does not snap: you set each picture piece\'s start yourself.') + (useTools ? '' : '\n(You cannot edit here; advise only.)') + '\n\nTimeline now:\n' + JSON.stringify(compact()).slice(0, 20000) }].concat(st.chat.slice(-12));
   try {
     const opts = { signal: st.chatCtl.signal, cache: false, onText: ({ text: t }) => { st.chatDraft = t; renderMsgs(); } };
     if (useTools) { delete opts.cache; opts.tools = chatTools(); }
@@ -2005,6 +2037,11 @@ async function boot() {
     const saved = window.lcb.prefs;
     if (Object.keys(saved).length) Object.assign(SET, saved);
     else { const old = lsGet(SKEY); if (old) { Object.assign(SET, old); saveSet(); } }
+    // Use the scripts that ship with this repo, not an older copy installed in ~/.claude/skills.
+    try {
+      const own = (await window.lcb.status()).root + '/skills/jianying-cut';
+      if ((!SET.skillDir || SET.skillDir === OLD_SKILL_DIR) && st.desk && await st.desk.fs.exists(own + '/scripts/transcribe.py')) { SET.skillDir = own; saveSet(); }
+    } catch (e) {}
   }
   if (window.lcb && !SET.aiChosen) { // first run: use an AI that is installed on this Mac
     try { const s = await window.lcb.status(); SET.ai = s.claude ? 'claude' : s.codex ? 'codex' : s.gpt ? 'gpt' : SET.ai; saveSet(); } catch (e) {}
@@ -2012,7 +2049,7 @@ async function boot() {
   if (st.sample) { try { st.sLim = await st.sample.limits(); } catch (e) { st.sLim = null; } }
   if (!window.lcb) { const su = lsGet('cutboard-setup'); if (su && !st.setup) st.setup = su; }
   if (st.desk && st.desk.app && st.desk.fs) st.desk.app.dock.setIcon(drawIcon()).catch(() => {});
-  renderClaude(); renderJob();
+  renderClaude(); renderJob(); renderMagnet();
   st.user = user;
   if (user) { try { st.uid = await user.id(); } catch (e) {} }
   if (!db) { localMode(); checkClips(); return; }
