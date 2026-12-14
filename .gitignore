@@ -3,6 +3,7 @@
 node_modules/
 # your own data: videos, clip notes, projects. Never committed.
 workspace/
+videos/
 music/*
 out/
 layers/
