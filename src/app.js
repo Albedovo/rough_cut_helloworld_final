@@ -604,8 +604,17 @@ function draw() {
   for (const x of d.text) if (t >= x.start && t < end(x) && x.text) paintText(ctx, x, W, H, sc);
 }
 function updateTC() { const d = st.doc; $('#tc').innerHTML = fmtTC(st.t, d.fps) + ' <small>/ ' + fmtTC(total(d), d.fps) + '</small>'; }
+// The preview redraws every frame while playing or right after the person does something;
+// idle it redraws 4 times a second (enough to pick up seeks and AI edits) instead of 60.
+let dirtyUntil = 0, lastIdle = 0;
+const wake = () => { dirtyUntil = performance.now() + 500; };
+['pointerdown', 'wheel', 'keydown', 'input', 'change', 'seeked', 'loadeddata'].forEach((ev) => document.addEventListener(ev, wake, true));
+document.addEventListener('pointermove', (e) => { if (e.buttons) wake(); }, true);
+window.addEventListener('resize', wake);
 function frame(now) {
-  if (st.doc) {
+  const idle = st.doc && !st.playing && now > dirtyUntil && now - lastIdle < 250;
+  if (st.doc && !idle) {
+    if (!st.playing && now > dirtyUntil) lastIdle = now;
     if (st.playing) {
       st.t = st.t0 + (now - st.wall) / 1000;
       if (st.t >= total(st.doc)) { st.t = total(st.doc); pause(); }
