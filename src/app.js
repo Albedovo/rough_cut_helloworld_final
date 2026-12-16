@@ -344,7 +344,7 @@ function cmdFor(k) {
       g.push('[' + last + '][c' + n + ']overlay=eof_action=pass[o' + n + ']');
       last = 'o' + n;
     });
-    return tr('c_video') + '\nffmpeg -y -f lavfi -i color=c=black:s=' + W + 'x' + H + ':r=' + fps + ':d=' + T + ' \\\n' + ins + ' \\\n  -filter_complex ' + sh(g.join(';')) + ' \\\n  -map "[' + last + ']" -an -r ' + fps + ' -c:v libx264 -crf 18 -pix_fmt yuv420p layers/video.mp4';
+    return tr('c_video') + '\nffmpeg -y -f lavfi -i color=c=black:s=' + W + 'x' + H + ':r=' + fps + ':d=' + T + ' \\\n' + ins + ' \\\n  -filter_complex ' + sh(g.join(';')) + ' \\\n  -map "[' + last + ']" -an -r ' + fps + ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p layers/video.mp4';
   }
   if (k === 'text') {
     if (!d.text.length) return tr('c_noText');
@@ -361,18 +361,18 @@ function cmdFor(k) {
   }
   const hasA = audioItems(d).length > 0;
   let c = tr('c_final') + '\nffmpeg -y -i layers/video.mp4';
-  d.text.forEach((x) => { c += ' \\\n  -loop 1 -framerate ' + fps + ' -t ' + T + ' -i ' + sh(pngPath(x)); });
+  d.text.forEach((x) => { c += ' \\\n  -loop 1 -framerate ' + fps + ' -t ' + f3(end(x) - x.start) + ' -i ' + sh(pngPath(x)); });
   if (hasA) c += ' \\\n  -i layers/audio.wav';
   let map = '-map 0:v';
   if (d.text.length) {
     const g = []; let last = '0:v';
-    d.text.forEach((x, i) => { const n = i + 1; g.push('[' + last + '][' + n + ':v]overlay=enable=\'between(t,' + f3(x.start) + ',' + f3(end(x)) + ')\'[v' + n + ']'); last = 'v' + n; });
+    d.text.forEach((x, i) => { const n = i + 1; g.push('[' + n + ':v]setpts=PTS-STARTPTS+' + f3(x.start) + '/TB[p' + n + '];[' + last + '][p' + n + ']overlay=eof_action=pass[v' + n + ']'); last = 'v' + n; });
     c += ' \\\n  -filter_complex ' + sh(g.join(';'));
     map = '-map "[' + last + ']"';
   }
   c += ' \\\n  ' + map;
   if (hasA) c += ' -map ' + (d.text.length + 1) + ':a -c:a aac -b:a 192k';
-  return c + ' \\\n  -c:v libx264 -crf 18 -pix_fmt yuv420p -t ' + T + ' out/final.mp4';
+  return c + ' \\\n  ' + (d.text.length ? '-c:v libx264 -crf 18 -pix_fmt yuv420p' : '-c:v copy') + ' -t ' + T + ' out/final.mp4';
 }
 function dirtyScript() {
   const parts = ['#!/bin/sh', 'set -e', tr('c_head'), 'mkdir -p layers out', ''];
@@ -604,8 +604,17 @@ function draw() {
   for (const x of d.text) if (t >= x.start && t < end(x) && x.text) paintText(ctx, x, W, H, sc);
 }
 function updateTC() { const d = st.doc; $('#tc').innerHTML = fmtTC(st.t, d.fps) + ' <small>/ ' + fmtTC(total(d), d.fps) + '</small>'; }
+// The preview redraws every frame while playing or right after the person does something;
+// idle it redraws 4 times a second (enough to pick up seeks and AI edits) instead of 60.
+let dirtyUntil = 0, lastIdle = 0;
+const wake = () => { dirtyUntil = performance.now() + 500; };
+['pointerdown', 'wheel', 'keydown', 'input', 'change', 'seeked', 'loadeddata'].forEach((ev) => document.addEventListener(ev, wake, true));
+document.addEventListener('pointermove', (e) => { if (e.buttons) wake(); }, true);
+window.addEventListener('resize', wake);
 function frame(now) {
-  if (st.doc) {
+  const idle = st.doc && !st.playing && now > dirtyUntil && now - lastIdle < 250;
+  if (st.doc && !idle) {
+    if (!st.playing && now > dirtyUntil) lastIdle = now;
     if (st.playing) {
       st.t = st.t0 + (now - st.wall) / 1000;
       if (st.t >= total(st.doc)) { st.t = total(st.doc); pause(); }
